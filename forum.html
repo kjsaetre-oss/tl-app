@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="ikon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="ikon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Forum – Tro & Livsstil</title>
+<title>Fellesskap – Tro & Livsstil</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
@@ -209,16 +209,390 @@
   body.tp-missing .pt-nolink { display: block; } body.tp-missing .tl-app, body.tp-missing .tl-nav, body.tp-missing .tl-chat-fab { display: none !important; }
 
 </style>
+<style>
+  body.tl-own { background:#f4efe8; }
+  .fx { --g:#24503b; --g2:#3d7a5c; --gs:#e6efe8; --ink:#16131a; --mut:#7a7480; --line:rgba(22,19,26,.07);
+        --lav:#efe9f8; --lavi:#5b3f86; --sun:#fff3dc; --suni:#8a5a00; --sh:0 1px 2px rgba(22,19,26,.04),0 12px 32px -16px rgba(22,19,26,.22);
+        font:15px/1.5 Inter,-apple-system,system-ui,sans-serif; color:var(--ink); padding-bottom:190px; -webkit-font-smoothing:antialiased; }
+  .fx * { box-sizing:border-box; }
+  .fx [hidden], .fx-sheet [hidden] { display:none !important; }
+  .fx .serif { font-family:"DM Serif Display",Georgia,serif; font-weight:400; }
+  .fx svg.i { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; vertical-align:middle; }
+  .fx-top { position:sticky; top:0; z-index:20; padding:calc(env(safe-area-inset-top) + 14px) 18px 12px 76px; background:rgba(244,239,232,.86);
+        backdrop-filter:saturate(1.6) blur(18px); -webkit-backdrop-filter:saturate(1.6) blur(18px); }
+  .fx-top small { color:var(--mut); font-weight:600; font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; }
+  .fx-top h1 { margin:0; font-size:32px; line-height:1.08; }
+  .fx-seg { display:flex; gap:4px; margin:12px 0 0 -58px; padding:4px; background:rgba(22,19,26,.05); border-radius:16px; }
+  .fx-seg button { flex:1; border:0; background:transparent; padding:9px 4px; border-radius:12px; font:600 13px/1 Inter; color:var(--mut); cursor:pointer; transition:.2s; }
+  .fx-seg button.on { background:#fff; color:var(--ink); box-shadow:0 2px 8px -3px rgba(22,19,26,.25); }
+  .fx-rings { display:flex; gap:14px; overflow-x:auto; padding:8px 18px 16px; scrollbar-width:none; }
+  .fx-rings::-webkit-scrollbar { display:none; }
+  .fx-ring { flex:none; width:64px; text-align:center; font-size:11.5px; font-weight:600; border:0; background:none; padding:0; cursor:pointer; color:var(--ink); }
+  .fx-ring i { display:block; width:64px; height:64px; border-radius:50%; padding:2.5px; margin-bottom:6px; background:conic-gradient(from 200deg,#3d7a5c,#c9a96a,#8f6bc4,#3d7a5c); }
+  .fx-ring i b { display:grid; place-items:center; width:100%; height:100%; border-radius:50%; border:2.5px solid #f4efe8; background:#fff center/cover; font-size:23px; font-style:normal; }
+  .fx-feed { padding:0 14px; display:grid; gap:16px; }
+  .fx-card { background:#fff; border-radius:26px; padding:18px; box-shadow:var(--sh); }
+  .fx-head { display:flex; align-items:center; gap:11px; }
+  .fx-av { width:42px; height:42px; border-radius:50%; flex:none; display:grid; place-items:center; font:800 15px/1 Inter; color:#fff; background:#9aa center/cover; }
+  .fx-who { min-width:0; } .fx-who b { display:block; font-size:15px; } .fx-who small { color:var(--mut); font-size:12.5px; }
+  .fx-tag { margin-left:auto; padding:6px 10px; border-radius:999px; font:700 11px/1 Inter; white-space:nowrap; background:var(--gs); color:var(--g); }
+  .fx-dots { border:0; background:none; color:#b7b1bb; padding:4px; margin-left:4px; cursor:pointer; font-size:18px; line-height:1; }
+  .fx-card p.txt { margin:12px 0 14px; font-size:15.5px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .fx-acts { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .fx-re { display:inline-flex; align-items:center; gap:6px; border:0; background:#f4f1ec; border-radius:999px; padding:9px 13px; font:700 13.5px/1 Inter; color:var(--ink); cursor:pointer; transition:transform .15s, background .2s; }
+  .fx-re:active { transform:scale(.94); } .fx-re.on { background:var(--gs); color:var(--g); }
+  .fx-re .e { font-size:16px; transition:transform .25s cubic-bezier(.3,1.8,.5,1); } .fx-re.pop .e { transform:scale(1.45); }
+  .fx-cm { margin-left:auto; border:0; background:none; display:inline-flex; align-items:center; gap:6px; color:var(--mut); font:600 13.5px Inter; cursor:pointer; }
+  .fx-q { position:relative; border-radius:26px; overflow:hidden; color:#fff; min-height:300px; display:flex; flex-direction:column; justify-content:flex-end; box-shadow:var(--sh); background-size:cover; background-position:center; }
+  .fx-q .in { padding:22px; }
+  .fx-pill { display:inline-flex; gap:6px; padding:6px 11px; border-radius:999px; font:700 11px/1 Inter; letter-spacing:.05em; text-transform:uppercase; background:rgba(255,255,255,.18); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .fx-q h2 { margin:12px 0 14px; font-size:28px; line-height:1.14; }
+  .fx-glass { display:flex; gap:11px; padding:12px; border-radius:18px; background:rgba(255,255,255,.14); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,.16); font-size:14px; line-height:1.45; }
+  .fx-glass .fx-av { width:34px; height:34px; box-shadow:0 0 0 2px rgba(255,255,255,.6); }
+  .fx-q .foot { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:16px; font-size:13px; }
+  .fx-cta { border:0; border-radius:999px; padding:12px 18px; background:#fff; color:var(--g); font:700 14px/1 Inter; cursor:pointer; box-shadow:0 8px 20px -8px rgba(0,0,0,.5); }
+  .fx-pray { background:linear-gradient(160deg,#f5f0fc 0%,#fff 60%); border:1px solid #ece4f7; }
+  .fx-pray .fx-tag { background:var(--lav); color:var(--lavi); }
+  .fx-pray p.txt { font:400 20px/1.38 "DM Serif Display",serif; color:#2a2234; }
+  .fx-pbtn { width:100%; display:flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:16px; padding:14px; background:var(--lavi); color:#fff; font:700 15px/1 Inter; cursor:pointer; transition:.25s; margin-bottom:10px; }
+  .fx-pbtn.on { background:var(--lav); color:var(--lavi); }
+  .fx-pcount { font-size:13px; color:var(--lavi); font-weight:600; }
+  .fx-win { background:linear-gradient(155deg,#fff7e6,#fff 65%); border:1px solid #f6e6c3; }
+  .fx-win .fx-tag { background:var(--sun); color:var(--suni); }
+  .fx-ans .fx-tag { background:#e8eef7; color:#38598a; }
+  .fx-food { padding:0; overflow:hidden; }
+  .fx-food .img { position:relative; }
+  .fx-food .img img { display:block; width:100%; max-height:420px; object-fit:cover; }
+  .fx-food .img .fx-head { position:absolute; left:12px; top:12px; padding:6px 12px 6px 6px; border-radius:999px; background:rgba(255,255,255,.86); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); max-width:calc(100% - 24px); }
+  .fx-food .img .fx-av { width:30px; height:30px; font-size:12px; }
+  .fx-food .img .fx-who b { font-size:13.5px; } .fx-food .img .fx-who small { font-size:11.5px; }
+  .fx-food .body { padding:4px 18px 18px; }
+  .fx-food .fx-dots { position:absolute; right:10px; top:12px; background:rgba(255,255,255,.86); border-radius:50%; width:32px; height:32px; color:#555; }
+  .fx-com { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); display:grid; gap:9px; }
+  .fx-c { display:flex; gap:9px; font-size:14px; }
+  .fx-c .fx-av { width:28px; height:28px; font-size:11px; }
+  .fx-c .bub { background:#f6f3ee; border-radius:4px 16px 16px 16px; padding:8px 12px; min-width:0; overflow-wrap:anywhere; }
+  .fx-c .bub b { font-size:12.5px; display:block; }
+  .fx-c .x { border:0; background:none; color:#c3bdc6; cursor:pointer; align-self:center; font-size:15px; }
+  .fx-more { border:0; background:none; color:var(--g); font:600 13px Inter; cursor:pointer; text-align:left; padding:0; }
+  .fx-write { display:flex; gap:8px; align-items:center; }
+  .fx-write input { flex:1; min-width:0; border:0; background:#f6f3ee; border-radius:999px; padding:10px 14px; font:14px Inter; outline:none; }
+  .fx-write button { border:0; width:36px; height:36px; border-radius:50%; background:var(--g); color:#fff; cursor:pointer; flex:none; font-size:16px; }
+  .fx-empty { text-align:center; color:var(--mut); font-size:14px; padding:30px 20px; }
+  .fx-empty b { display:block; font:400 22px/1.3 "DM Serif Display",serif; color:var(--ink); margin-bottom:6px; }
+  .fx-end { text-align:center; color:var(--mut); font-size:13px; padding:6px 0; }
+  .fx-end b { display:block; font:400 20px/1.3 "DM Serif Display",serif; color:var(--ink); }
+  .fx-compose { position:fixed; left:12px; right:88px; bottom:calc(92px + env(safe-area-inset-bottom)); z-index:8040; display:flex; align-items:center; gap:10px; padding:7px 7px 7px 9px;
+        border-radius:999px; background:rgba(255,255,255,.92); backdrop-filter:saturate(1.6) blur(20px); -webkit-backdrop-filter:saturate(1.6) blur(20px); box-shadow:0 14px 36px -14px rgba(22,19,26,.45); border:1px solid rgba(255,255,255,.7); cursor:pointer; max-width:420px; }
+  .fx-compose .me { flex:none; width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#3d7a5c,#24503b); color:#fff; display:grid; place-items:center; font:800 13px Inter; }
+  .fx-compose .t { flex:1; color:var(--mut); font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fx-compose .go { flex:none; width:38px; height:38px; border-radius:50%; background:#24503b; color:#fff; display:grid; place-items:center; font-size:22px; }
+  .fx-sheet { position:fixed; inset:0; background:rgba(16,14,20,.45); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); display:flex; align-items:flex-end; justify-content:center; z-index:9600; opacity:0; pointer-events:none; transition:opacity .25s; }
+  .fx-sheet.open { opacity:1; pointer-events:auto; }
+  .fx-sheet .in { background:#fff; width:100%; max-width:520px; max-height:92vh; overflow-y:auto; border-radius:30px 30px 0 0; padding:10px 20px calc(24px + env(safe-area-inset-bottom)); transform:translateY(40px); transition:transform .3s cubic-bezier(.2,.9,.3,1);
+        font:15px/1.5 Inter,-apple-system,sans-serif; color:#16131a; }
+  .fx-sheet.open .in { transform:none; }
+  .fx-grab { width:40px; height:5px; border-radius:3px; background:#e3dee6; margin:0 auto 16px; }
+  .fx-sheet h3 { margin:0 0 14px; font:400 26px/1.2 "DM Serif Display",serif; }
+  .fx-types { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  .fx-types button { border:1.5px solid transparent; background:#f6f3ee; border-radius:18px; padding:13px; text-align:left; font:700 14px/1.3 Inter; cursor:pointer; color:#16131a; transition:.2s; }
+  .fx-types button .e { font-size:21px; display:block; margin-bottom:5px; }
+  .fx-types button small { display:block; font-weight:500; color:#7a7480; font-size:12px; margin-top:2px; }
+  .fx-types button.on { border-color:#24503b; background:#e6efe8; }
+  .fx-sheet textarea { width:100%; min-height:110px; border:0; background:#f6f3ee; border-radius:18px; padding:14px; font:16px/1.5 Inter; resize:none; outline:none; box-sizing:border-box; }
+  .fx-photo { display:flex; align-items:center; gap:12px; margin-top:12px; }
+  .fx-photo label { border:1.5px dashed #cfc8d3; border-radius:16px; padding:11px 14px; cursor:pointer; font-weight:600; font-size:14px; color:#24503b; }
+  .fx-photo img { width:64px; height:64px; border-radius:12px; object-fit:cover; }
+  .fx-anon { display:flex; align-items:center; justify-content:space-between; margin:14px 2px 4px; font-size:14px; font-weight:600; }
+  .fx-anon small { display:block; font-weight:500; color:#7a7480; font-size:12px; }
+  .fx-sw { width:50px; height:30px; border-radius:15px; background:#e3dee6; position:relative; cursor:pointer; transition:.2s; flex:none; border:0; }
+  .fx-sw::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.2); transition:.2s; }
+  .fx-sw.on { background:#3d7a5c; } .fx-sw.on::after { left:23px; }
+  .fx-send { width:100%; border:0; border-radius:18px; padding:16px; background:#24503b; color:#fff; font:700 16px/1 Inter; cursor:pointer; margin-top:16px; }
+  .fx-send[disabled] { opacity:.55; }
+  .fx-menu button { display:block; width:100%; border:0; background:#f6f3ee; border-radius:16px; padding:15px; font:600 15px Inter; margin-bottom:8px; cursor:pointer; color:#16131a; }
+  .fx-menu button.red { color:#b4321f; }
+</style>
 </head>
 <body class="tl-standalone tl-own">
 <div class="pt-nolink"><h1 style="font-family:'DM Serif Display',serif;font-weight:400">Tro &amp; Livsstil</h1><p>Denne siden åpnes med lenken du har fått fra Kjetil.<br>Spør ham om å få lenken på nytt.</p></div>
 <script>if (!window.TL_TP_OK) document.body.classList.add("tp-missing");</script>
 <button class="tl-fab-top" type="button" id="tlMenuBtn" aria-label="Meny"><span class="ms">menu</span></button>
 <div class="tl-app">
-<section class="tl-hero small" style="background-image:url('https://images.movement.so/https%3A%2F%2Ffitter-uploads-prod.s3.ap-southeast-2.amazonaws.com%2Fuploads%2F28277%2Fb4353141-1766-44ed-b1b2-99beb0bc067b.png?auto=compress&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&fp-z=1.0&v=0c24af9e-933b-4e37-90fb-a3d379264299-1773700449&w=900')"><h1>Forum</h1></section><div class="tl-page"><div class="tl-soon">💬 Her kommer et fellesskap der du kan dele med andre i Tro &amp; Livsstil.<br><br>Har du noe på hjertet nå? Skriv til Kjetil med chat-knappen.</div></div>
+<div class="fx" id="fx">
+  <header class="fx-top">
+    <small id="fxDate"></small><h1 class="serif">Fellesskap</h1>
+    <div class="fx-seg" id="fxSeg"><button class="on" data-f="alle">Alt</button><button data-f="bonn">Bønn</button><button data-f="takk">Takk</button><button data-f="mat">Mat</button></div>
+  </header>
+  <div class="fx-rings" id="fxRings">
+    <button class="fx-ring" data-go="q"><i><b id="fxRingCoach">✦</b></i>Ukens spørsmål</button>
+    <button class="fx-ring" data-go="bonn"><i><b style="background:#efe9f8">🙏</b></i>Bønn</button>
+    <button class="fx-ring" data-go="takk"><i><b style="background:#fff3dc">✨</b></i>Seire</button>
+    <button class="fx-ring" data-go="mat"><i><b style="background:#fde8e0">🍲</b></i>Matbordet</button>
+    <button class="fx-ring" data-go="new"><i><b style="background:#e6efe8">✏️</b></i>Del noe</button>
+  </div>
+  <main class="fx-feed" id="fxFeed"><div class="fx-empty"><b>Et øyeblikk …</b></div></main>
+  <div class="fx-compose" id="fxCompose"><span class="me" id="fxMe">?</span><span class="t">Del noe med fellesskapet …</span><span class="go">+</span></div>
 </div>
-<nav class="tl-nav" aria-label="Meny"><a href="index.html" data-nav class=""><span class="ms">home</span>Hjem</a><a href="helse.html" data-nav class=""><span class="ms">monitor_weight</span>Min Helse</a><a href="forum.html" data-nav class="on"><span class="ms">grid_view</span>Forum</a><a href="om-oss.html" data-nav class=""><span class="ms">people_alt</span>Om oss</a><a href="min-side.html" data-nav class=""><span class="ms">folder_shared</span>Min side</a></nav>
-<div class="tl-drawer" id="tlDrawer"><div class="bg" data-close></div><nav aria-label="Meny"><a href="index.html" data-nav class=""><span class="ms">home</span>Hjem</a><a href="helse.html" data-nav class=""><span class="ms">monitor_weight</span>Min Helse</a><a href="forum.html" data-nav class="on"><span class="ms">grid_view</span>Forum</a><a href="om-oss.html" data-nav class=""><span class="ms">people_alt</span>Om oss</a><a href="min-side.html" data-nav class=""><span class="ms">folder_shared</span>Min side</a></nav><button class="x" type="button" data-close aria-label="Lukk"><span class="ms">close</span></button></div>
+<div class="fx-sheet" id="fxSheet"><div class="in" id="fxSheetIn"></div></div>
+<script>
+(function () {
+  var URL = "https://cpqbdorxilssxylkqdkt.supabase.co", KEY = "sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd", COACH = "bilder/kjetil-lindefjell-saetre.jpg", QIMG = "https://images.movement.so/https%3A%2F%2Ffitter-uploads-prod.s3.ap-southeast-2.amazonaws.com%2Fuploads%2F28277%2Fe10c4fd8-173d-4941-862c-743a11296475.jpeg?auto=compress&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&fp-z=1.0&v=cba1ff2d-b48a-4767-a3c3-6188c43bfb45-1773088843&w=900";
+  var m = window.MVT_memberData || {}, ME = m.id || "";
+  var $ = function (id) { return document.getElementById(id); };
+  var feedEl = $("fxFeed"), sheet = $("fxSheet"), sheetIn = $("fxSheetIn");
+  var S = { posts: [], question: null, isCoach: false, me: "", filter: "alle", more: true };
+  var EMO = { pray: "🙏", heart: "❤️", amen: "🙌", party: "🎉", yum: "😋" };
+  var SETS = { takk: ["party", "amen", "heart"], mat: ["yum", "heart"], svar: ["heart", "amen"], bonn: ["heart"] };
+  var TAG = { bonn: "🙏 Bønneemne", takk: "✨ Takk og seier", mat: "🍲 Matbordet", svar: "✦ Ukens spørsmål" };
+  var COLORS = ["#c9876b", "#6b8fc9", "#9a7bc4", "#3d7a5c", "#c96b8f", "#b59a4c", "#5a9aa6", "#d08a52"];
+
+  function rpc(name, args, tries) {
+    return fetch(URL + "/rest/v1/rpc/" + name, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify(args) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .catch(function (e) { if ((tries || 0) < 2) return new Promise(function (ok) { setTimeout(ok, 1500 * ((tries || 0) + 1)); }).then(function () { return rpc(name, args, (tries || 0) + 1); }); throw e; });
+  }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function ago(t) {
+    var d = (Date.now() - new Date(t).getTime()) / 1000;
+    if (d < 60) return "nå nettopp"; if (d < 3600) return Math.floor(d / 60) + " min siden";
+    if (d < 86400) return Math.floor(d / 3600) + " t siden"; if (d < 172800) return "i går";
+    if (d < 604800) return Math.floor(d / 86400) + " dager siden";
+    return new Date(t).toLocaleDateString("nb-NO", { day: "numeric", month: "long" });
+  }
+  function color(n) { var h = 0; String(n || "").split("").forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return COLORS[h % COLORS.length]; }
+  function av(name, isCoach, anon) {
+    if (isCoach) return '<span class="fx-av" style="background-image:url(\'' + COACH + '\')"></span>';
+    if (anon) return '<span class="fx-av" style="background:linear-gradient(135deg,#b9a6d8,#8f6bc4)">?</span>';
+    return '<span class="fx-av" style="background:' + color(name) + '">' + esc(String(name || "?").charAt(0).toUpperCase()) + '</span>';
+  }
+  function head(p, extra) {
+    var who = p.anonymous && p.author !== "Anonym" ? esc(p.author) + " · anonymt" : esc(p.author);
+    return '<div class="fx-head">' + av(p.author, p.is_coach_post, p.anonymous && p.author === "Anonym") + '<div class="fx-who"><b>' + who + '</b><small>' + (extra || ago(p.created_at)) + '</small></div>' +
+      (TAG[p.kind] ? '<span class="fx-tag">' + TAG[p.kind] + '</span>' : '') + ((p.mine || S.isCoach) ? '<button class="fx-dots" data-menu="' + p.id + '">⋯</button>' : '') + '</div>';
+  }
+  function reacts(p) {
+    return (SETS[p.kind] || ["heart"]).map(function (k) {
+      var on = (p.my_reactions || []).indexOf(k) >= 0, n = (p.reactions || {})[k] || 0;
+      return '<button class="fx-re' + (on ? ' on' : '') + '" data-re="' + k + '" data-id="' + p.id + '"><span class="e">' + EMO[k] + '</span><span class="n">' + (n || "") + '</span></button>';
+    }).join("");
+  }
+  function comments(p) {
+    var list = (p.comments || []).map(function (c) {
+      return '<div class="fx-c">' + av(c.author, c.is_coach) + '<div class="bub"><b>' + esc(c.author) + '</b>' + esc(c.body) + '</div>' + ((c.mine || S.isCoach) ? '<button class="x" data-hide="' + c.id + '" aria-label="Fjern">×</button>' : '') + '</div>';
+    }).join("");
+    var more = p.comment_count > (p.comments || []).length ? '<button class="fx-more" data-all="' + p.id + '">Se alle ' + p.comment_count + ' kommentarer</button>' : '';
+    return '<div class="fx-com" id="com-' + p.id + '"' + (list || p.open ? '' : ' hidden') + '>' + more + list +
+      '<form class="fx-write" data-com="' + p.id + '"><input placeholder="Skriv en kommentar …" maxlength="1000" enterkeyhint="send"><button aria-label="Send">↑</button></form></div>';
+  }
+  function cmBtn(p) { return '<button class="fx-cm" data-open-com="' + p.id + '"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>' + (p.comment_count || "") + '</button>'; }
+  function card(p) {
+    if (p.kind === "bonn") {
+      var pr = (p.reactions || {}).pray || 0, on = (p.my_reactions || []).indexOf("pray") >= 0;
+      return '<article class="fx-card fx-pray" data-k="bonn" id="p-' + p.id + '">' + head(p) + '<p class="txt">«' + esc(p.body) + '»</p>' +
+        '<button class="fx-pbtn' + (on ? ' on' : '') + '" data-pray="' + p.id + '">' + (on ? '✓ Du ber for dette' : '🙏 Jeg ber for deg') + '</button>' +
+        '<div class="fx-acts"><span class="fx-pcount" id="pc-' + p.id + '">' + (pr ? pr + (pr === 1 ? ' ber' : ' ber') + ' for dette' : 'Bli den første som ber') + '</span>' + cmBtn(p) + '</div>' + comments(p) + '</article>';
+    }
+    if (p.kind === "mat" && p.image) {
+      return '<article class="fx-card fx-food" data-k="mat" id="p-' + p.id + '"><div class="img"><img src="' + p.image + '" alt="" loading="lazy">' + head(p).replace('<span class="fx-tag">' + TAG.mat + '</span>', '') + '</div>' +
+        '<div class="body">' + (p.body ? '<p class="txt">' + esc(p.body) + '</p>' : '<div style="height:12px"></div>') + '<div class="fx-acts">' + reacts(p) + cmBtn(p) + '</div>' + comments(p) + '</div></article>';
+    }
+    var cls = p.kind === "takk" ? " fx-win" : p.kind === "svar" ? " fx-ans" : "";
+    return '<article class="fx-card' + cls + '" data-k="' + p.kind + '" id="p-' + p.id + '">' + head(p, p.kind === "svar" ? "svarte på ukens spørsmål · " + ago(p.created_at) : "") +
+      '<p class="txt">' + esc(p.body) + '</p>' + (p.image ? '<img src="' + p.image + '" alt="" loading="lazy" style="width:100%;border-radius:16px;margin:-4px 0 12px">' : '') +
+      '<div class="fx-acts">' + reacts(p) + cmBtn(p) + '</div>' + comments(p) + '</article>';
+  }
+  function qCard() {
+    var q = S.question;
+    if (!q) {
+      if (S.isCoach) return '<section class="fx-card" style="text-align:center"><b class="serif" style="font-size:22px">Ingen ukens spørsmål ennå</b><p style="color:#7a7480;margin:6px 0 14px">Still et spørsmål som kundene kan svare på denne uka.</p><button class="fx-send" style="margin:0" data-new="sporsmal">✦ Still ukens spørsmål</button></section>';
+      return "";
+    }
+    return '<section class="fx-q" style="background-image:linear-gradient(180deg,rgba(14,30,22,0) 10%,rgba(14,30,22,.55) 50%,rgba(14,30,22,.93)),url(\'' + QIMG + '\')"><div class="in">' +
+      '<span class="fx-pill">✦ Ukens spørsmål</span><h2 class="serif">' + esc(q.body) + '</h2>' +
+      '<div class="fx-glass">' + av("", true) + '<div><b>' + esc(q.author) + '</b><br>' + (q.answer_count ? 'Se hva andre har svart, og del ditt eget.' : 'Bli den første som svarer!') + '</div></div>' +
+      '<div class="foot"><button class="fx-cm" style="color:#fff;margin:0" data-answers="' + q.id + '">💬 ' + (q.answer_count || 0) + ' svar</button><button class="fx-cta" data-new="svar">Del ditt svar</button></div></div></section>';
+  }
+  function render() {
+    var posts = S.posts.filter(function (p) { return S.filter === "alle" || p.kind === S.filter; });
+    var html = (S.filter === "alle" ? qCard() : "") + posts.map(card).join("");
+    if (!posts.length) html += '<div class="fx-empty"><b>' + (S.filter === "alle" ? "Bli den første som deler 🌿" : "Ingenting her ennå") + '</b>Et bønneemne, en takk, en liten seier eller et bilde av maten – alt er velkomment.</div>';
+    else html += S.more && S.filter === "alle" ? '<button class="fx-more" style="text-align:center;padding:10px" id="fxOlder">Vis eldre innlegg</button>' : '<div class="fx-end"><b>Du er à jour 🌿</b>Takk for at du er med</div>';
+    feedEl.innerHTML = html;
+  }
+  function load(older) {
+    var before = older && S.posts.length ? S.posts[S.posts.length - 1].created_at : null;
+    return rpc("tl_forum_feed", { p_member_id: ME, p_before: before }).then(function (d) {
+      if (!d || !d.ok) { soon(); return; }
+      $("fxCompose").hidden = false;
+      S.isCoach = !!d.is_coach; S.me = d.me || ""; S.question = d.question;
+      S.posts = older ? S.posts.concat(d.posts || []) : (d.posts || []);
+      S.more = (d.posts || []).length >= 25;
+      $("fxMe").textContent = (S.me || "?").charAt(0).toUpperCase();
+      render();
+    }).catch(function () { if (!older) { if (!S.posts.length) soon(); setTimeout(function () { load(false); }, 30000); } });
+  }
+  function soon() { feedEl.innerHTML = '<div class="fx-empty"><b>Fellesskapet åpner snart 🌿</b>Her kommer bønneemner, takk og små seire fra andre i Tro &amp; Livsstil.</div>'; $("fxCompose").hidden = true; }
+  function find(id) { for (var i = 0; i < S.posts.length; i++) if (S.posts[i].id === id) return S.posts[i]; return S.question && S.question.id === id ? S.question : null; }
+
+  // ---------- Ark: skriv nytt ----------
+  var draft = { kind: "takk", image: null, anon: false };
+  function openSheet(html) { sheetIn.innerHTML = '<div class="fx-grab"></div>' + html; sheet.classList.add("open"); }
+  function closeSheet() { sheet.classList.remove("open"); }
+  function composer(kind) {
+    var opts = [];
+    if (S.isCoach) opts.push(["sporsmal", "✦", "Ukens spørsmål", "Still et nytt spørsmål"]);
+    if (S.question) opts.push(["svar", "💬", "Svar på spørsmålet", S.question.body.slice(0, 32) + (S.question.body.length > 32 ? "…" : "")]);
+    opts.push(["bonn", "🙏", "Bønneemne", "La andre be for deg"], ["takk", "✨", "Takk eller seier", "Stort eller lite"], ["mat", "🍲", "Matbordet", "Del et bilde av maten"]);
+    var keys = opts.map(function (o) { return o[0]; });
+    draft = { kind: keys.indexOf(kind) >= 0 ? kind : (S.question ? "svar" : "takk"), image: null, anon: false };
+    openSheet('<h3>Hva vil du dele?</h3><div class="fx-types">' + opts.map(function (o) {
+      return '<button data-kind="' + o[0] + '"><span class="e">' + o[1] + '</span>' + o[2] + '<small>' + esc(o[3]) + '</small></button>'; }).join("") + '</div>' +
+      '<textarea id="fxText" maxlength="2000"></textarea>' +
+      '<div class="fx-photo" id="fxPhoto"><label>📷 Legg til bilde<input type="file" accept="image/*" id="fxFile" hidden></label><img id="fxPrev" hidden alt=""></div>' +
+      '<div class="fx-anon" id="fxAnon"><div>Del uten navn<small>Bare Kjetil ser hvem du er</small></div><button class="fx-sw" id="fxSw" type="button" aria-label="Del uten navn"></button></div>' +
+      '<button class="fx-send" id="fxSend">Del med fellesskapet</button>');
+    setKind(draft.kind);
+  }
+  var PH = { sporsmal: "Hva vil du spørre om denne uka?", svar: "Skriv svaret ditt …", bonn: "Hva vil du at andre skal be for?", takk: "Hva er du takknemlig for, eller hva fikk du til?", mat: "Hva laget du? (valgfritt)" };
+  function setKind(k) {
+    draft.kind = k;
+    sheetIn.querySelectorAll("[data-kind]").forEach(function (b) { b.classList.toggle("on", b.dataset.kind === k); });
+    $("fxText").placeholder = PH[k] || "Skriv noen ord …";
+    $("fxAnon").hidden = k !== "bonn";
+    $("fxPhoto").hidden = !(k === "mat" || k === "takk");
+  }
+  function shrink(file) {
+    return new Promise(function (ok, no) {
+      var img = new Image(), u = URL_ && URL_.createObjectURL(file);
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, max = 1000, s = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement("canvas"); c.width = Math.round(w * s); c.height = Math.round(h * s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        var q = .72, out = c.toDataURL("image/jpeg", q);
+        while (out.length > 190000 && q > .3) { q -= .1; out = c.toDataURL("image/jpeg", q); }
+        if (out.length > 190000) { c.width = Math.round(c.width * .7); c.height = Math.round(c.height * .7); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); out = c.toDataURL("image/jpeg", .6); }
+        try { URL_.revokeObjectURL(u); } catch (e) {}
+        ok(out);
+      };
+      img.onerror = no; img.src = u;
+    });
+  }
+  var URL_ = window.URL || window.webkitURL;
+  function send() {
+    var btn = $("fxSend"), text = $("fxText").value.trim();
+    if (!text && !(draft.kind === "mat" && draft.image)) { $("fxText").focus(); return; }
+    btn.disabled = true; btn.textContent = "Deler …";
+    rpc("tl_forum_post", { p_member_id: ME, p_kind: draft.kind, p_body: text, p_image: draft.image, p_anonymous: draft.kind === "bonn" && draft.anon,
+                           p_question_id: draft.kind === "svar" && S.question ? S.question.id : null })
+      .then(function (p) {
+        closeSheet();
+        if (draft.kind === "sporsmal") { load(false); return; }
+        if (draft.kind === "svar" && S.question) S.question.answer_count = (S.question.answer_count || 0) + 1;
+        S.posts.unshift(p); S.filter = "alle"; segOn(); render(); window.scrollTo({ top: 0, behavior: "smooth" });
+      })
+      .catch(function () { btn.disabled = false; btn.textContent = "Del med fellesskapet"; });
+  }
+
+  // ---------- Hendelser ----------
+  function segOn() { document.querySelectorAll("#fxSeg button").forEach(function (b) { b.classList.toggle("on", b.dataset.f === S.filter); }); }
+  $("fxSeg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.filter = b.dataset.f; segOn(); render(); });
+  $("fxRings").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-go]"); if (!b) return; var g = b.dataset.go;
+    if (g === "new") return composer();
+    if (g === "q") { if (S.question) return answers(S.question.id); if (S.isCoach) return composer("sporsmal"); S.filter = "alle"; segOn(); render(); return; }
+    S.filter = g; segOn(); render();
+  });
+  $("fxCompose").addEventListener("click", function () { composer(); });
+  sheet.addEventListener("click", function (e) {
+    if (e.target === sheet) return closeSheet();
+    var k = e.target.closest("[data-kind]"); if (k) return setKind(k.dataset.kind);
+    if (e.target.closest("#fxSw")) { draft.anon = !draft.anon; $("fxSw").classList.toggle("on", draft.anon); return; }
+    if (e.target.closest("#fxSend")) return send();
+    var a = e.target.closest("[data-act]"); if (a) return menuAct(a.dataset.act, a.dataset.id);
+    if (e.target.closest("[data-new]")) { var n = e.target.closest("[data-new]").dataset.new; closeSheet(); setTimeout(function () { composer(n); }, 260); }
+  });
+  sheet.addEventListener("change", function (e) {
+    if (e.target.id !== "fxFile" || !e.target.files[0]) return;
+    shrink(e.target.files[0]).then(function (d) { draft.image = d; var p = $("fxPrev"); p.src = d; p.hidden = false; }).catch(function () {});
+  });
+  function toggleReact(id, k, btn) {
+    var p = find(id); if (!p) return;
+    var mine = p.my_reactions = p.my_reactions || [], r = p.reactions = p.reactions || {}, i = mine.indexOf(k);
+    if (i >= 0) { mine.splice(i, 1); r[k] = Math.max(0, (r[k] || 1) - 1); } else { mine.push(k); r[k] = (r[k] || 0) + 1; }
+    if (btn) { btn.classList.toggle("on", i < 0); btn.querySelector(".n").textContent = r[k] || ""; btn.classList.add("pop"); setTimeout(function () { btn.classList.remove("pop"); }, 260); }
+    rpc("tl_forum_react", { p_member_id: ME, p_post_id: id, p_emoji: k }).then(function (res) { if (res) r[k] = res.count; }).catch(function () {});
+    return i < 0;
+  }
+  feedEl.addEventListener("click", function (e) {
+    var t = e.target;
+    var re = t.closest("[data-re]"); if (re) return toggleReact(re.dataset.id, re.dataset.re, re);
+    var pr = t.closest("[data-pray]");
+    if (pr) {
+      var id = pr.dataset.pray, on = toggleReact(id, "pray"), p = find(id), n = (p.reactions || {}).pray || 0;
+      pr.classList.toggle("on", on); pr.textContent = on ? "✓ Du ber for dette" : "🙏 Jeg ber for deg";
+      $("pc-" + id).textContent = n ? n + " ber for dette" : "Bli den første som ber"; return;
+    }
+    var oc = t.closest("[data-open-com]");
+    if (oc) { var box = $("com-" + oc.dataset.openCom); box.hidden = false; var inp = box.querySelector("input"); inp && inp.focus(); return; }
+    var all = t.closest("[data-all]");
+    if (all) { var pid = all.dataset.all; rpc("tl_forum_comments_list", { p_member_id: ME, p_post_id: pid }).then(function (l) { var p = find(pid); p.comments = l || []; p.comment_count = p.comments.length; p.open = true; rerender(p); }).catch(function () {}); return; }
+    var hd = t.closest("[data-hide]"); if (hd) return hideComment(hd.dataset.hide, hd);
+    var mn = t.closest("[data-menu]"); if (mn) return openMenu(mn.dataset.menu);
+    var an = t.closest("[data-answers]"); if (an) return answers(an.dataset.answers);
+    var nw = t.closest("[data-new]"); if (nw) return composer(nw.dataset.new);
+    if (t.id === "fxOlder") { t.textContent = "Henter …"; return load(true); }
+  });
+  feedEl.addEventListener("submit", function (e) {
+    var f = e.target.closest("[data-com]"); if (!f) return; e.preventDefault();
+    var inp = f.querySelector("input"), body = inp.value.trim(), id = f.dataset.com; if (!body) return;
+    inp.disabled = true;
+    rpc("tl_forum_comment", { p_member_id: ME, p_post_id: id, p_body: body }).then(function (c) {
+      var p = find(id); p.comments = (p.comments || []).concat([c]); p.comment_count = (p.comment_count || 0) + 1; p.open = true; rerender(p);
+    }).catch(function () { inp.disabled = false; });
+  });
+  function rerender(p) { var el = $("p-" + p.id); if (!el) return; var tmp = document.createElement("div"); tmp.innerHTML = card(p); el.replaceWith(tmp.firstChild); }
+  function hideComment(id, btn) {
+    rpc("tl_forum_hide", { p_member_id: ME, p_id: id }).then(function (ok) {
+      if (!ok) return; S.posts.forEach(function (p) { var n = (p.comments || []).length; p.comments = (p.comments || []).filter(function (c) { return c.id !== id; }); if (p.comments.length !== n) { p.comment_count--; p.open = true; rerender(p); } });
+    }).catch(function () {});
+  }
+  function openMenu(id) {
+    var p = find(id); if (!p) return;
+    openSheet('<h3>' + (p.mine ? "Ditt innlegg" : "Innlegg fra " + esc(p.author)) + '</h3><div class="fx-menu">' +
+      '<button class="red" data-act="hide" data-id="' + id + '">' + (p.mine ? "Slett innlegget" : "Skjul innlegget for alle") + '</button><button data-act="close">Avbryt</button></div>');
+  }
+  function menuAct(act, id) {
+    if (act !== "hide") return closeSheet();
+    rpc("tl_forum_hide", { p_member_id: ME, p_id: id }).then(function (ok) {
+      closeSheet(); if (!ok) return;
+      if (S.question && S.question.id === id) { load(false); return; }
+      S.posts = S.posts.filter(function (p) { return p.id !== id; }); render();
+    }).catch(function () { closeSheet(); });
+  }
+  function answers(qid) {
+    var q = S.question;
+    openSheet('<h3>' + esc(q ? q.body : "Ukens spørsmål") + '</h3><div id="fxAns"><div class="fx-empty">Henter svar …</div></div><button class="fx-send" data-new="svar">Del ditt svar</button>');
+    rpc("tl_forum_answers", { p_member_id: ME, p_question_id: qid }).then(function (list) {
+      var box = $("fxAns"); if (!box) return;
+      box.innerHTML = (list || []).length ? list.map(function (a) {
+        return '<div class="fx-c" style="margin-bottom:10px">' + av(a.author, a.is_coach_post) + '<div class="bub" style="flex:1"><b>' + esc(a.author) + ' · <span style="font-weight:500;color:#7a7480">' + ago(a.created_at) + '</span></b>' + esc(a.body) + '</div></div>';
+      }).join("") : '<div class="fx-empty" style="padding:10px">Ingen har svart ennå. Bli den første!</div>';
+    }).catch(function () {});
+  }
+
+  // ---------- Start ----------
+  $("fxDate").textContent = new Date().toLocaleDateString("nb-NO", { weekday: "long", day: "numeric", month: "long" });
+  $("fxRingCoach").style.backgroundImage = "url('" + COACH + "')"; $("fxRingCoach").textContent = "";
+  if (!ME) return;
+  load(false);
+  var hidAt = 0;
+  document.addEventListener("visibilitychange", function () { if (document.hidden) hidAt = Date.now(); else if (hidAt && Date.now() - hidAt > 60000 && !sheet.classList.contains("open")) load(false); });
+})();
+</script>
+</div>
+<nav class="tl-nav" aria-label="Meny"><a href="index.html" data-nav class=""><span class="ms">home</span>Hjem</a><a href="helse.html" data-nav class=""><span class="ms">monitor_weight</span>Min Helse</a><a href="forum.html" data-nav class="on"><span class="ms">forum</span>Fellesskap</a><a href="om-oss.html" data-nav class=""><span class="ms">people_alt</span>Om oss</a><a href="min-side.html" data-nav class=""><span class="ms">folder_shared</span>Min side</a></nav>
+<div class="tl-drawer" id="tlDrawer"><div class="bg" data-close></div><nav aria-label="Meny"><a href="index.html" data-nav class=""><span class="ms">home</span>Hjem</a><a href="helse.html" data-nav class=""><span class="ms">monitor_weight</span>Min Helse</a><a href="forum.html" data-nav class="on"><span class="ms">forum</span>Fellesskap</a><a href="om-oss.html" data-nav class=""><span class="ms">people_alt</span>Om oss</a><a href="min-side.html" data-nav class=""><span class="ms">folder_shared</span>Min side</a></nav><button class="x" type="button" data-close aria-label="Lukk"><span class="ms">close</span></button></div>
 <a href="#chat" id="ptChat" class="tl-chat-fab" aria-label="Chat med Kjetil"><span class="dot"></span></a>
 <script>
 (function () {
