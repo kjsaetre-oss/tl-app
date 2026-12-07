@@ -408,27 +408,106 @@ box-shadow: 0 6px 20px -10px rgba(29,26,34,.35); }
 .tlm-media { display: block; margin: 6px 0; } .tlm-media img { max-width: 220px; max-height: 260px; border-radius: 12px; display: block; } .tlm-media audio { width: 240px; max-width: 100%; }
 </style>
 <style>
-.ms-card { background: #fff; border-radius: 22px; padding: 16px 18px; margin: 0 0 14px; box-shadow: 0 10px 30px -18px rgba(31,58,46,.35); }
+.ms-hero { min-height: 0 !important; padding: calc(env(safe-area-inset-top) + 58px) 22px 78px !important; justify-items: center !important; text-align: center !important; background-position: center 35% !important; }
+.ms-hero::before { background: linear-gradient(180deg, rgba(12,28,20,.30) 0%, rgba(12,28,20,.50) 45%, rgba(17,38,28,.86) 100%) !important; }
+.ms-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 46px; background: linear-gradient(180deg, rgba(244,239,232,0), #f4efe8); pointer-events: none; }
+.ms-avw { width: 92px; height: 92px; border-radius: 50%; padding: 3px; margin: 0 auto 14px; background: conic-gradient(from 210deg, #f6e7bf, #ffffff, #b9d8c5, #f6e7bf); box-shadow: 0 14px 34px -12px rgba(0,0,0,.55); }
+.ms-av { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; box-sizing: border-box; border: 3px solid rgba(17,38,28,.9);
+background: radial-gradient(circle at 30% 25%, #4f8a6c, #24503b 70%); font: 400 38px/1 "DM Serif Display", Georgia, serif; color: #fff; }
+.ms-hero h1 { font-size: 31px !important; letter-spacing: .2px; text-shadow: 0 2px 14px rgba(0,0,0,.35); }
+.ms-sub { margin: 4px 0 0 !important; font: 500 13.5px Inter, sans-serif !important; color: rgba(255,255,255,.78); letter-spacing: .02em; }
+.ms-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+.ms-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); color: #fff; border-radius: 999px;
+padding: 6px 13px 6px 10px; font: 600 13px Inter, sans-serif; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.ms-chip .ms { font-size: 16px; }
+.ms-chip[hidden] { display: none; }
+.ms-chip.fire { background: linear-gradient(135deg, rgba(255,170,80,.38), rgba(255,120,60,.28)); border-color: rgba(255,200,140,.55); }
+.ms-wrap { position: relative; z-index: 2; max-width: 620px; margin: -54px auto 0; padding: 0 16px 44px; font: 15px/1.5 Inter, -apple-system, sans-serif; color: #15201b; }
+.ms-card, .ms-list, .ms-tile { background: #fff; box-shadow: 0 1px 1px rgba(20,40,30,.04), 0 2px 6px rgba(20,40,30,.04), 0 18px 36px -22px rgba(20,40,30,.28); }
+.ms-card { border-radius: 14px; padding: 18px 18px 18px; margin: 0 0 14px; }
 .ms-card[hidden] { display: none; }
-.ms-card h3 { margin: 0 0 12px; font: 700 13px Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #4d6b5c; }
-.ms-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.ms-stat { background: #f2f6f3; border-radius: 16px; padding: 12px 8px; text-align: center; }
-.ms-stat b { display: block; font: 800 24px/1 Inter, sans-serif; color: #1f3a2e; }
-.ms-stat small { display: block; margin-top: 5px; font-size: 12px; color: #5d6a63; }
-.ms-week { display: flex; justify-content: space-between; margin-top: 14px; }
-.ms-day { display: grid; justify-items: center; gap: 5px; font: 600 11px Inter, sans-serif; color: #8a948e; }
-.ms-day i { width: 26px; height: 26px; border-radius: 50%; background: #eef1ef; display: grid; place-items: center; font-style: normal; font-size: 13px; color: #fff; }
-.ms-day.on i { background: #386d58; }
-.ms-day.today { color: #1f3a2e; } .ms-day.today i { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #386d58; }
-.ms-goal { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; font-size: 15px; line-height: 1.4; color: #1d1a22; }
-.ms-goal + .ms-goal { border-top: 1px solid #eef1ef; }
-.ms-goal.done { color: #8a948e; text-decoration: line-through; }
-.ms-empty { color: #6d7670; font-size: 14.5px; line-height: 1.45; }
-.ms-last { display: flex; gap: 12px; align-items: flex-start; }
-.ms-last .av { width: 42px; height: 42px; border-radius: 50%; background: #ddd center/cover; flex: none; }
-.ms-last p { margin: 0; font-size: 15px; line-height: 1.45; color: #1d1a22; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.ms-last small { display: block; margin-top: 4px; color: #8a948e; font-size: 12px; }
-.ms-reply { margin-top: 12px; width: 100%; border: 0; border-radius: 14px; background: #1f3a2e; color: #fff; font: 700 15px Inter, sans-serif; padding: 12px; cursor: pointer; }
+.ms-h { display: flex; justify-content: space-between; align-items: center; margin: 0 0 14px; }
+.ms-h h3, .ms-sec { margin: 0; font: 400 21px/1.15 "DM Serif Display", Georgia, serif; color: #1a2e24; letter-spacing: .1px; }
+.ms-sec { margin: 24px 4px 10px; }
+.ms-pill { font: 700 12px Inter, sans-serif; color: #2f6b4f; background: #e9f3ed; padding: 4px 10px; border-radius: 999px; }
+.ms-pill:empty { display: none; }
+.ms-weekrow { display: flex; gap: 18px; align-items: center; }
+.ms-ring { flex: none; width: 108px; height: 108px; position: relative; }
+.ms-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.ms-ring circle { fill: none; stroke-width: 10; }
+.ms-ring .bg { stroke: #eef2ef; }
+.ms-ring .fg { stroke: url(#msGrad); stroke-linecap: round; transition: stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 3px 6px rgba(47,93,70,.25)); }
+.ms-ring b { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; font: 400 34px/1 "DM Serif Display", Georgia, serif; color: #1a2e24; }
+.ms-ring b small { display: block; font: 600 11px Inter, sans-serif; color: #7b877f; margin-top: 4px; letter-spacing: .02em; }
+.ms-stats { flex: 1; display: grid; gap: 10px; min-width: 0; }
+.ms-stat { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: #4b5650; }
+.ms-stat .ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+.ms-stat .ic .ms { font-size: 17px; }
+.ms-stat span.l { flex: 1; }
+.ms-stat b { font: 800 17px Inter, sans-serif; color: #1a2e24; font-variant-numeric: tabular-nums; }
+.ms-week { display: flex; justify-content: space-between; margin-top: 18px; padding-top: 16px; border-top: 1px solid #f0f2ef; }
+.ms-day { display: grid; justify-items: center; gap: 7px; font: 600 11px Inter, sans-serif; color: #9aa39d; }
+.ms-day i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-style: normal; background: #f1f4f2; color: #fff; }
+.ms-day i .ms { font-size: 18px; }
+.ms-day.on i { background: linear-gradient(145deg, #4f8a6c, #24503b); box-shadow: 0 6px 12px -6px rgba(36,80,59,.7); }
+.ms-day.future i { background: transparent; border: 1.5px dashed #dde3df; box-sizing: border-box; }
+.ms-day.today { color: #1a2e24; }
+.ms-day.today i { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2f6b4f; }
+.ms-day.today:not(.on) i { background: #fff; }
+.ms-bar { height: 8px; background: #eef2ef; border-radius: 99px; overflow: hidden; margin: 0 0 8px; }
+.ms-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #6fa68a, #2f6b4f); border-radius: 99px; transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+.ms-goal { display: flex; gap: 12px; align-items: center; padding: 11px 0; font-size: 15px; line-height: 1.4; }
+.ms-goal + .ms-goal { border-top: 1px solid #f0f2ef; }
+.ms-goal .gi { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #fdf3e1; color: #c08a2c; }
+.ms-goal .gi .ms { font-size: 17px; }
+.ms-goal.done .gi { background: linear-gradient(145deg, #4f8a6c, #24503b); color: #fff; }
+.ms-goal.done .gt { color: #8f9a93; }
+.ms-empty { color: #6b7a70; font-size: 14.5px; line-height: 1.55; margin: 0; }
+.ms-wo { display: flex; align-items: center; gap: 13px; width: 100%; box-sizing: border-box; padding: 11px 0; border: 0; background: none; text-align: left; cursor: pointer; color: #1a2e24; font: inherit; }
+.ms-wo + .ms-wo { border-top: 1px solid #f0f2ef; }
+.ms-wo[hidden] { display: none; }
+.ms-wo .wi { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.ms-wo .wi .ms { font-size: 22px; }
+.ms-wo .wt { flex: 1; min-width: 0; }
+.ms-wo .wt b { display: block; font: 700 15px/1.3 Inter, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-wo .wt small { display: block; color: #7b877f; font-size: 12.5px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-wo .go { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #e9f3ed; color: #2f6b4f; }
+.ms-wo .go .ms { font-size: 20px; }
+.ms-more { margin-top: 6px; width: 100%; border: 0; background: #f4f6f4; color: #2f6b4f; border-radius: 10px; padding: 10px; font: 700 13.5px Inter, sans-serif; cursor: pointer; }
+.ms-from { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.ms-from .av { width: 46px; height: 46px; border-radius: 50%; background: #ddd center/cover; flex: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #cfe3d7; }
+.ms-from b { display: block; font: 700 15px Inter, sans-serif; color: #1a2e24; }
+.ms-from small { color: #8a948e; font-size: 12.5px; }
+.ms-bubble { position: relative; background: #f2f6f3; border-radius: 4px 14px 14px 14px; padding: 12px 14px; margin: 0 0 14px; }
+.ms-bubble p { margin: 0; font-size: 15px; line-height: 1.5; color: #22302a; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.ms-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0; border-radius: 12px; cursor: pointer;
+background: linear-gradient(135deg, #2f6b4f, #1f3a2e); color: #fff; font: 700 15px Inter, sans-serif; padding: 13px; box-shadow: 0 10px 20px -12px rgba(31,58,46,.8); }
+.ms-btn .ms { font-size: 19px; }
+.ms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ms-tile { border-radius: 14px; padding: 16px 6px 13px; text-align: center; text-decoration: none; color: #1a2e24; font: 600 13px Inter, sans-serif; transition: transform .15s; }
+.ms-tile:active { transform: scale(.96); }
+.ms-tile .ti { display: grid; place-items: center; width: 46px; height: 46px; margin: 0 auto 9px; border-radius: 14px; }
+.ms-tile .ti .ms { font-size: 24px; }
+.c-green { background: #e7f2eb; color: #2f6b4f; } .c-rose { background: #fbe9e8; color: #c2524e; } .c-blue { background: #e6eef9; color: #3069b0; }
+.c-amber { background: #fdf1dc; color: #b97a17; } .c-teal { background: #e1f3f1; color: #1d7c70; } .c-sand { background: #f2ebe1; color: #8a5a2b; } .c-grey { background: #eef0ef; color: #5d6a63; }
+.ms-list { border-radius: 14px; overflow: hidden; }
+.ms-row { display: flex; box-sizing: border-box; align-items: center; gap: 14px; width: 100%; padding: 13px 16px; border: 0; background: none; text-align: left; text-decoration: none; color: #1a2e24; font: 500 15px Inter, sans-serif; cursor: pointer; }
+.ms-row + .ms-row { border-top: 1px solid #f0f2ef; }
+.ms-row[hidden] { display: none; }
+.ms-row .ri { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+.ms-row .ri .ms { font-size: 19px; }
+.ms-row span.t { flex: 1; min-width: 0; } .ms-row span.t small { display: block; color: #7b877f; font-size: 12.5px; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-row .v { font: 700 12px Inter, sans-serif; padding: 3px 9px; border-radius: 999px; background: #f1f2f1; color: #7b877f; }
+.ms-row .v.on { background: #e9f3ed; color: #2f6b4f; }
+.ms-row > .ms:last-child { color: #c2c9c4; font-size: 20px; }
+#msOutBox { margin-top: 14px; }
+.ms-row.out { color: #b0472f; justify-content: center; font-weight: 600; }
+.ms-foot { display: grid; justify-items: center; gap: 6px; color: #9aa39d; font-size: 12.5px; margin-top: 26px; }
+.ms-foot .x { font: 400 20px/1 "DM Serif Display", Georgia, serif; color: #b9c4bd; }
+@media (prefers-reduced-motion: no-preference) {
+.ms-in { opacity: 0; transform: translateY(14px); animation: msIn .55s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes msIn { to { opacity: 1; transform: none; } }
+}
 </style></head>
 <body class="tl-standalone tl-own">
 <div class="pt-nolink"><h1 style="font-family:'DM Serif Display',serif;font-weight:400">Tro &amp; Livsstil</h1><p>Denne siden åpnes med lenken du har fått fra Kjetil.<br>Spør ham om å få lenken på nytt.</p></div>
@@ -437,12 +516,124 @@ if(!window.TL_TP_OK){document.body.classList.add("tp-missing");location.replace(
 </script>
 <button class="tl-fab-top" type="button" id="tlMenuBtn" aria-label="Meny"><span class="ms">menu</span></button>
 <div class="tl-app">
-<div class="tl-page" style="padding-top:calc(env(safe-area-inset-top) + 76px)"><div class="tl-me"><span class="av" id="tlMeAv"></span><span><b id="tlMeName"></b><small>Tro &amp; Livsstil</small></span></div><section class="ms-card" id="msWeek"><h3>Denne uka</h3><div class="ms-stats"><div class="ms-stat"><b id="msOkter">–</b><small>økter</small></div><div class="ms-stat"><b id="msOppg">–</b><small>fra Kjetil</small></div><div class="ms-stat"><b id="msAkt">–</b><small>aktiviteter</small></div></div><div class="ms-week" id="msDays"></div></section><section class="ms-card" id="msGoals"><h3>Mine mål</h3><div id="msGoalList"><p class="ms-empty">Henter …</p></div></section><section class="ms-card" id="msLast" hidden><h3>Siste fra Kjetil</h3><div class="ms-last"><span class="av" style="background-image:url('bilder/kjetil-lindefjell-saetre.jpg')"></span><div><p id="msLastText"></p><small id="msLastWhen"></small></div></div><button type="button" class="ms-reply" onclick="window.ptOpenChat && window.ptOpenChat()">Svar Kjetil</button></section><script>
-(function(){var m=window.MVT_memberData||{};if(!m.id)return;var K="tl_ms_plan:"+m.id;function ds(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}var now=new Date(),mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));var days=[];for(var i=0;i<7;i++){var x=new Date(mon);x.setDate(mon.getDate()+i);days.push(ds(x));}function paint(st){if(!st)return;var ok=0,op=0,ak=0,on={};(st.assignedPrograms||[]).forEach(function(p){(p&&p.completedDates||[]).forEach(function(d){if(days.indexOf(d)>=0){ok++;on[d]=1;}});});(st.assignedTasks||[]).forEach(function(t){(t&&t.doneDates||[]).forEach(function(d){if(days.indexOf(d)>=0){op++;on[d]=1;}});});(st.activityLogs||[]).forEach(function(a){if(a&&!a.planned&&days.indexOf(a.date)>=0){ak++;on[a.date]=1;}});document.getElementById("msOkter").textContent=ok;document.getElementById("msOppg").textContent=op;document.getElementById("msAkt").textContent=ak;var L=["M","T","O","T","F","L","S"],td=ds(now);document.getElementById("msDays").innerHTML=days.map(function(d,i){return'<span class="ms-day'+(on[d]?" on":"")+(d===td?" today":"")+'"><i>'+(on[d]?"✓":"")+"</i>"+L[i]+"</span>";}).join("");var g=(Array.isArray(st.mainGoals)?st.mainGoals:[]).filter(function(x){return x&&x.text&&!x.deleted&&!x.removed;});document.getElementById("msGoalList").innerHTML=g.length?g.slice(0,5).map(function(x){var d=x.status==="nådd";return'<div class="ms-goal'+(d?" done":"")+'"><span>'+(d?"✅":"🎯")+"</span><span>"+esc(x.text)+"</span></div>";}).join(""):'<p class="ms-empty">Ingen mål ennå. Snakk med Kjetil om hva du vil oppnå, så legger han dem inn her.</p>';}try{paint(JSON.parse(localStorage.getItem(K)||"null"));}catch(e){}fetch("https://cpqbdorxilssxylkqdkt.supabase.co/rest/v1/rpc/tl_plan_get",{method:"POST",headers:{apikey:"sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd",Authorization:"Bearer sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd","Content-Type":"application/json"},body:JSON.stringify({p_member_id:m.id})}).then(function(r){return r.ok?r.json():null;}).then(function(row){var st=row&&row.state_json;if(!st)return;paint(st);try{localStorage.setItem(K,JSON.stringify({assignedPrograms:(st.assignedPrograms||[]).map(function(p){return{completedDates:(p&&p.completedDates||[]).filter(function(d){return days.indexOf(d)>=0;})};}),assignedTasks:(st.assignedTasks||[]).map(function(t){return{doneDates:(t&&t.doneDates||[]).filter(function(d){return days.indexOf(d)>=0;})};}),activityLogs:(st.activityLogs||[]).filter(function(a){return a&&days.indexOf(a.date)>=0;}),mainGoals:st.mainGoals||[]}));}catch(e){}}).catch(function(){});function last(){try{var c=JSON.parse(localStorage.getItem("tl_pt_chat_cache:"+m.id)||"[]").filter(function(x){return!x.me&&x.text;});var l=c[c.length-1];if(!l)return;document.getElementById("msLast").hidden=false;document.getElementById("msLastText").textContent=String(l.text).replace(/\s*\[m:[0-9a-f-]{36}\]/g,"");document.getElementById("msLastWhen").textContent=new Date(l.at).toLocaleDateString("no-NO",{weekday:"long",day:"numeric",month:"long"});}catch(e){}}last();setTimeout(last,3000);})();
-</script><a class="tl-row" href="#chat" onclick="event.preventDefault(); window.ptOpenChat && window.ptOpenChat();"><span class="ms">forum</span>Meldinger<span class="ms">chevron_right</span></a><a class="tl-row" data-nav href="index.html"><span class="ms">calendar_today</span>Min timeplan<span class="ms">chevron_right</span></a><a class="tl-row" data-nav href="helse.html"><span class="ms">monitor_weight</span>Min helse<span class="ms">chevron_right</span></a><a class="tl-row" data-nav href="veiledning.html"><span class="ms">support_agent</span>1-til-1-veiledning<span class="ms">chevron_right</span></a><section class="ms-card" id="msLogin" hidden><h3>Innlogging</h3><p class="ms-empty" id="msLoginP"></p><button type="button" class="ms-reply" id="msLoginBtn"></button></section><script>
-(function(){var c=document.getElementById("msLogin");if(!c)return;var em="";try{em=localStorage.getItem("tl_app_email")||"";}catch(e){}var p=document.getElementById("msLoginP"),b=document.getElementById("msLoginBtn");if(em){p.textContent="Du er logget inn som "+em+".";b.textContent="Logg ut";b.style.background="#6b7a70";b.onclick=function(){if(!confirm("Vil du logge ut? Du logger inn igjen med e-posten din."))return;try{["tl_app_member","tl_app_auth","tl_app_email"].forEach(function(k){localStorage.removeItem(k);});}catch(e){}location.replace("login.html");};c.hidden=false;return;}fetch("https://cpqbdorxilssxylkqdkt.supabase.co/rest/v1/rpc/tl_app_login_ok",{method:"POST",headers:{apikey:"sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd",Authorization:"Bearer sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd","Content-Type":"application/json"},body:"{}"}).then(function(r){if(!r.ok)return;p.textContent="Legg til e-posten din, så kan du logge inn på en ny telefon og finne alt igjen.";b.textContent="Legg til e-post";b.onclick=function(){location.href="login.html?koble=1";};c.hidden=false;}).catch(function(){});})();
-</script><div class="tl-soon" style="margin-top:18px">📲 Legg appen på hjemskjermen: trykk på Del-knappen i Safari og velg «Legg til på Hjem-skjerm».</div></div><script>
-(function(){var m=window.MVT_memberData||{},n=String(m.name||"").trim();var a=document.getElementById("tlMeAv"),b=document.getElementById("tlMeName");function p(x){if(b)b.textContent=x||"";if(a)a.textContent=(x||"?").charAt(0).toUpperCase();}p(n);setTimeout(function(){p(String((window.MVT_memberData||{}).name||"").trim());},2500);})();
+<section class="tl-hero ms-hero" style="background-image:url('https://images.unsplash.com/photo-1758438919146-f3f59a6d2544?w=900&q=70&fm=jpg&fit=crop')"><div class="ms-avw"><div class="ms-av" id="msAv"></div></div><h1 id="msName"></h1><p class="ms-sub">Tro &amp; Livsstil · Et målrettet liv</p><div class="ms-chips"><span class="ms-chip fire" id="msStreak" hidden></span><span class="ms-chip"><span class="ms">event</span><span id="msWeekNo"></span></span></div></section><div class="ms-wrap"><section class="ms-card ms-in" style="animation-delay:40ms"><div class="ms-h"><h3>Denne uka</h3><span class="ms-pill" id="msWeekTxt"></span></div><div class="ms-weekrow"><div class="ms-ring"><svg viewBox="0 0 100 100"><defs><linearGradient id="msGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fb699"/><stop offset="1" stop-color="#24503b"/></linearGradient></defs><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" id="msRing" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg><b><span id="msDaysOn">0</span><small>av 7 dager</small></b></div><div class="ms-stats"><div class="ms-stat"><span class="ic c-green"><span class="ms">fitness_center</span></span><span class="l">Økter</span><b id="msOkter">–</b></div><div class="ms-stat"><span class="ic c-amber"><span class="ms">task_alt</span></span><span class="l">Fra Kjetil</span><b id="msOppg">–</b></div><div class="ms-stat"><span class="ic c-blue"><span class="ms">directions_run</span></span><span class="l">Aktiviteter</span><b id="msAkt">–</b></div></div></div><div class="ms-week" id="msDays"></div></section><section class="ms-card ms-in" id="msWoCard" style="animation-delay:90ms" hidden><div class="ms-h"><h3>Mine økter</h3><span class="ms-pill" id="msWoTxt"></span></div><div id="msWoList"></div><button type="button" class="ms-more" id="msWoMore" hidden></button></section><section class="ms-card ms-in" style="animation-delay:120ms"><div class="ms-h"><h3>Mine mål</h3><span class="ms-pill" id="msGoalTxt"></span></div><div class="ms-bar" id="msGoalBar" hidden><i id="msGoalFill"></i></div><div id="msGoalList"><p class="ms-empty">Henter …</p></div></section><section class="ms-card ms-in" id="msLast" style="animation-delay:200ms" hidden><div class="ms-from"><span class="av" style="background-image:url('bilder/kjetil-lindefjell-saetre.jpg')"></span><span><b>Kjetil</b><small id="msLastWhen"></small></span></div><div class="ms-bubble"><p id="msLastText"></p></div><button type="button" class="ms-btn" onclick="window.ptOpenChat && window.ptOpenChat()"><span class="ms">reply</span>Svar Kjetil</button></section><h3 class="ms-sec ms-in" style="animation-delay:260ms">Snarveier</h3><div class="ms-grid ms-in" style="animation-delay:300ms"><a class="ms-tile" data-nav href="index.html"><span class="ti c-green"><span class="ms">calendar_today</span></span>Timeplan</a><a class="ms-tile" data-nav href="helse.html"><span class="ti c-rose"><span class="ms">favorite</span></span>Min helse</a><a class="ms-tile" data-nav href="bevegelse.html"><span class="ti c-blue"><span class="ms">fitness_center</span></span>Trening</a><a class="ms-tile" data-nav href="mat.html"><span class="ti c-amber"><span class="ms">restaurant</span></span>Mat</a><a class="ms-tile" href="#chat" onclick="event.preventDefault(); window.ptOpenChat && window.ptOpenChat();"><span class="ti c-teal"><span class="ms">forum</span></span>Meldinger</a><a class="ms-tile" data-nav href="veiledning.html"><span class="ti c-sand"><span class="ms">support_agent</span></span>1-til-1</a></div><h3 class="ms-sec ms-in" style="animation-delay:340ms">Innstillinger</h3><div class="ms-list ms-in" style="animation-delay:380ms"><button type="button" class="ms-row" id="msLogin" hidden><span class="ri c-green"><span class="ms">mail</span></span><span class="t" id="msLoginT">Innlogging</span><span class="ms">chevron_right</span></button><button type="button" class="ms-row" id="msPush" hidden><span class="ri c-amber"><span class="ms">notifications</span></span><span class="t">Varsler når Kjetil skriver</span><span class="v" id="msPushV"></span><span class="ms">chevron_right</span></button><button type="button" class="ms-row" id="msInst" hidden><span class="ri c-blue"><span class="ms">add_to_home_screen</span></span><span class="t">Legg appen på hjemskjermen<small>Raskere å åpne, og varsler på iPhone</small></span><span class="ms">chevron_right</span></button><a class="ms-row" data-nav href="om-oss.html"><span class="ri c-grey"><span class="ms">info</span></span><span class="t">Om Tro &amp; Livsstil</span><span class="ms">chevron_right</span></a></div><div class="ms-list ms-in" id="msOutBox" style="animation-delay:420ms" hidden><button type="button" class="ms-row out" id="msOut">Logg ut</button></div><div class="ms-foot"><span class="x">✝</span>Tro &amp; Livsstil · Et målrettet liv</div></div><script>
+(function(){
+var m=window.MVT_memberData||{},$=function(id){return document.getElementById(id);};
+var U="https://cpqbdorxilssxylkqdkt.supabase.co",KEY="sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd";
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function ds(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function ini(n){var p=n.split(/\s+/).filter(Boolean);return((p[0]||"").charAt(0)+(p.length>1?p[p.length-1].charAt(0):"")).toUpperCase()||"♥";}
+function name(n){n=String(n||"").trim();$("msName").textContent=n||"Min side";$("msAv").textContent=ini(n);}
+name(m.name);setTimeout(function(){name((window.MVT_memberData||{}).name);},2500);
+var now=new Date();
+(function(){var t=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())),dn=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-dn);
+var y=new Date(Date.UTC(t.getUTCFullYear(),0,1));$("msWeekNo").textContent="Uke "+Math.ceil(((t-y)/864e5+1)/7);})();
+if(!m.id)return;
+var mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+var days=[];for(var i=0;i<7;i++){var x=new Date(mon);x.setDate(mon.getDate()+i);days.push(ds(x));}
+var K="tl_ms2:"+m.id,td=ds(now);
+function activeDates(st){
+var on={};
+(st.assignedPrograms||[]).forEach(function(p){(p&&p.completedDates||[]).forEach(function(d){on[d]=1;});});
+(st.assignedTasks||[]).forEach(function(t){(t&&t.doneDates||[]).forEach(function(d){on[d]=1;});});
+(st.activityLogs||[]).forEach(function(a){if(a&&!a.planned&&a.date)on[a.date]=1;});
+return on;
+}
+var KIND={styrke:["fitness_center","c-green"],kondis:["favorite","c-rose"],lop:["directions_run","c-blue"],svom:["pool","c-blue"],
+sykkel:["directions_bike","c-blue"],toying:["self_improvement","c-teal"]};
+function short(d){if(!d)return"";if(d===td)return"i dag";var y=new Date(now);y.setDate(y.getDate()-1);if(d===ds(y))return"i går";
+var p=d.split("-");return+p[2]+". "+["jan","feb","mar","apr","mai","jun","jul","aug","sep","okt","nov","des"][+p[1]-1];}
+function workouts(st){
+var out=[];
+(st.assignedPrograms||[]).forEach(function(p){
+if(!p||String(p.id||"").indexOf("favday-")===0||p.programType==="praksis"||!p.id)return;
+var title=String(p.title||"Treningsøkt").replace(/^\S+\s/,"")||"Treningsøkt";
+var k=p.runProgram||p.walkProgram?"lop":p.swimProgram?"svom":p.spinProgram?"sykkel":p.programType==="toying"?"toying"
+:(p.programType==="utholdenhet"||p.jumpropeProgram||p.homeProgram)?"kondis":"styrke";
+var cd=(p.completedDates||[]).filter(function(d){return d<=td;}).sort(),last=short(cd[cd.length-1]);
+var ses=Array.isArray(p.exerciseSessions)?p.exerciseSessions.filter(function(x){return x&&Array.isArray(x.exercises)&&x.exercises.length;}):[];
+if(ses.length>1)ses.forEach(function(x,i){out.push({id:"coach-"+p.id+"-"+i,t:String(x.name||"").trim()||"Økt "+String.fromCharCode(65+i),p:title,n:x.exercises.length,k:k});});
+else{
+var ex=ses.length?ses[0].exercises:Array.isArray(p.exercises)?p.exercises:null;
+var gen=p.dynamicReps||p.runProgram||p.swimProgram||p.spinProgram||p.walkProgram||p.jumpropeProgram||p.homeProgram;
+if((ex&&ex.length)||gen)out.push({id:"coach-"+p.id,t:title,p:"",n:ex&&!gen?ex.length:0,k:k,last:last});
+}
+});
+return out;
+}
+function paint(st){
+if(!st)return;
+var ok=0,op=0,ak=0;
+(st.assignedPrograms||[]).forEach(function(p){(p&&p.completedDates||[]).forEach(function(d){if(days.indexOf(d)>=0)ok++;});});
+(st.assignedTasks||[]).forEach(function(t){(t&&t.doneDates||[]).forEach(function(d){if(days.indexOf(d)>=0)op++;});});
+(st.activityLogs||[]).forEach(function(a){if(a&&!a.planned&&days.indexOf(a.date)>=0)ak++;});
+var on=activeDates(st),n=days.filter(function(d){return on[d];}).length;
+$("msOkter").textContent=ok;$("msOppg").textContent=op;$("msAkt").textContent=ak;$("msDaysOn").textContent=n;
+requestAnimationFrame(function(){$("msRing").style.strokeDashoffset=String(263.9*(1-Math.max(n,.08)/7));});
+$("msWeekTxt").textContent=n>=5?"Sterk uke 💪":n>=3?"Godt i gang":n?"Hver dag teller":"";
+var L=["M","T","O","T","F","L","S"];
+$("msDays").innerHTML=days.map(function(d,i){return'<span class="ms-day'+(on[d]?" on":"")+(d===td?" today":"")+(d>td?" future":"")+'"><i>'+(on[d]?'<span class="ms">check</span>':"")+"</i>"+L[i]+"</span>";}).join("");
+var s=0,c=new Date(now);c.setHours(12,0,0,0);if(!on[ds(c)])c.setDate(c.getDate()-1);
+while(on[ds(c)]&&s<999){s++;c.setDate(c.getDate()-1);}
+$("msStreak").textContent="🔥 "+s+" dager på rad";$("msStreak").hidden=s<2;
+var W=Array.isArray(st.workouts)?st.workouts:workouts(st);
+$("msWoCard").hidden=!W.length;
+if(W.length){
+$("msWoTxt").textContent=W.length+(W.length===1?" økt":" økter");
+$("msWoList").innerHTML=W.map(function(w,i){var k=KIND[w.k]||KIND.styrke;
+return'<button type="button" class="ms-wo" data-wo="'+esc(w.id)+'"'+(i>=4?" hidden":"")+'><span class="wi '+k[1]+'"><span class="ms">'+k[0]+'</span></span>'
++'<span class="wt"><b>'+esc(w.t)+"</b><small>"+esc([w.p,w.n?w.n+(w.n===1?" øvelse":" øvelser"):"",w.last?"Sist "+w.last:""].filter(Boolean).join(" · "))+"</small></span>"
++'<span class="go"><span class="ms">play_arrow</span></span></button>';}).join("");
+$("msWoMore").hidden=W.length<=4;$("msWoMore").textContent="Vis alle "+W.length+" økter";
+}
+var g=(Array.isArray(st.mainGoals)?st.mainGoals:[]).filter(function(x){return x&&x.text&&!x.deleted&&!x.removed;});
+var nd=g.filter(function(x){return x.status==="nådd";}).length;
+if(g.length){$("msGoalTxt").textContent=nd+" av "+g.length+" nådd";$("msGoalBar").hidden=false;
+setTimeout(function(){$("msGoalFill").style.width=Math.max(4,Math.round(100*nd/g.length))+"%";},120);}
+$("msGoalList").innerHTML=g.length?g.slice(0,6).map(function(x){var d=x.status==="nådd";return'<div class="ms-goal'+(d?" done":"")+'"><span class="gi"><span class="ms">'+(d?"check":"flag")+'</span></span><span class="gt">'+esc(x.text)+"</span></div>";}).join("")
+:'<p class="ms-empty">Ingen mål ennå. Snakk med Kjetil om hva du ønsker deg, så legger han dem inn her.</p>';
+}
+try{paint(JSON.parse(localStorage.getItem(K)||"null"));}catch(e){}
+fetch(U+"/rest/v1/rpc/tl_plan_get",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_member_id:m.id})})
+.then(function(r){return r.ok?r.json():null;}).then(function(row){
+var st=row&&row.state_json;if(!st)return;paint(st);
+var lim=new Date(now);lim.setDate(lim.getDate()-120);var L0=ds(lim),keep=function(d){return d>=L0;};
+try{localStorage.setItem(K,JSON.stringify({assignedPrograms:(st.assignedPrograms||[]).map(function(p){return{completedDates:(p&&p.completedDates||[]).filter(keep)};}),
+assignedTasks:(st.assignedTasks||[]).map(function(t){return{doneDates:(t&&t.doneDates||[]).filter(keep)};}),
+activityLogs:(st.activityLogs||[]).filter(function(a){return a&&!a.planned&&keep(a.date||"");}).map(function(a){return{date:a.date};}),mainGoals:st.mainGoals||[],workouts:workouts(st)}));}catch(e){}
+}).catch(function(){});
+$("msWoList").addEventListener("click",function(e){
+var b=e.target.closest&&e.target.closest("[data-wo]");if(!b)return;
+try{localStorage.setItem("vk_open_workout",JSON.stringify({id:b.getAttribute("data-wo"),at:Date.now()}));}catch(x){}
+location.href="index.html"+(location.hash||"");
+});
+$("msWoMore").onclick=function(){[].forEach.call(document.querySelectorAll(".ms-wo[hidden]"),function(x){x.hidden=false;});this.hidden=true;};
+function last(){try{var c=JSON.parse(localStorage.getItem("tl_pt_chat_cache:"+m.id)||"[]").filter(function(x){return!x.me&&x.text;});var l=c[c.length-1];if(!l)return;
+$("msLast").hidden=false;$("msLastText").textContent=String(l.text).replace(/\s*\[m:[0-9a-f-]{36}\]/g,"");
+var w=new Date(l.at).toLocaleDateString("no-NO",{weekday:"long",day:"numeric",month:"long"});$("msLastWhen").textContent="Din coach · "+w;}catch(e){}}
+last();setTimeout(last,3000);
+var em="";try{em=localStorage.getItem("tl_app_email")||"";}catch(e){}
+if(em){
+$("msLoginT").innerHTML="Logget inn<small>"+esc(em)+"</small>";$("msLogin").hidden=false;$("msLogin").style.cursor="default";$("msLogin").lastChild.style.display="none";
+$("msOutBox").hidden=false;
+$("msOut").onclick=function(){if(!confirm("Vil du logge ut? Du logger inn igjen med e-posten din."))return;
+try{["tl_app_member","tl_app_auth","tl_app_email"].forEach(function(k){localStorage.removeItem(k);});}catch(e){}location.replace("login.html");};
+}else{
+fetch(U+"/rest/v1/rpc/tl_app_login_ok",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:"{}"})
+.then(function(r){if(!r.ok)return;$("msLoginT").innerHTML="Legg til e-posten din<small>Så kan du logge inn på en ny telefon</small>";$("msLogin").hidden=false;
+$("msLogin").onclick=function(){location.href="login.html?koble=1";};}).catch(function(){});
+}
+var nav=navigator,standalone=nav.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+if(window.isSecureContext&&"Notification"in window&&"serviceWorker"in nav){
+var on=Notification.permission==="granted";
+$("msPushV").textContent=on?"På":"Av";$("msPushV").className="v"+(on?" on":"");$("msPush").hidden=false;
+$("msPush").onclick=function(){if(window.ptOpenChat)window.ptOpenChat();};
+}
+if(!standalone&&/iPhone|iPad|Android/i.test(nav.userAgent)){
+$("msInst").hidden=false;
+$("msInst").onclick=function(){try{localStorage.removeItem("tl_install_hidden_until");}catch(e){}location.href="index.html"+(window.TL_PT_HASH||"");};
+}
+})();
 </script>
 </div>
 <nav class="tl-nav" aria-label="Meny"><a href="index.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hjem</a><a href="helse.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg>Min Helse</a><a href="forum.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Fellesskap</a><a href="om-oss.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v4h1"/></svg>Om oss</a><a href="min-side.html" data-nav class="on"><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Min side</a></nav>
