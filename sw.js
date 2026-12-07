@@ -18,7 +18,7 @@ self.addEventListener("push", e => {
   try { d = e.data ? e.data.json() : {}; } catch (x) {}
   const title = d.title || "Ny melding";
   const opts = { body: d.body || "Kjetil har sendt deg en melding", icon: "ikon-192.png", badge: "ikon-192.png", tag: d.tag || "kjetil-melding", renotify: true, data: { url: d.url || "./?chat=1" } };
-  const badge = caches.open("tl-badge").then(c => c.match("antall").then(r => r ? r.text() : "0").then(t => {
+  const badge = (d.tag && d.tag !== "kjetil-melding") ? Promise.resolve() : caches.open("tl-badge").then(c => c.match("antall").then(r => r ? r.text() : "0").then(t => {
     const n = (parseInt(t, 10) || 0) + 1;
     return c.put("antall", new Response(String(n))).then(() => { if (self.navigator && navigator.setAppBadge) return navigator.setAppBadge(n).catch(() => {}); });
   })).catch(() => {});
@@ -29,7 +29,7 @@ self.addEventListener("notificationclick", e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || "./?chat=1";
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
-    for (const c of cs) { if ("focus" in c) { c.postMessage({ type: "tl-open-chat" }); return c.focus(); } }
+    for (const c of cs) { if ("focus" in c) { if (/[?&]chat=1/.test(url) || !c.navigate) { c.postMessage({ type: "tl-open-chat" }); return c.focus(); } return c.navigate(url).then(w => (w || c).focus()).catch(() => self.clients.openWindow(url)); } }
     return self.clients.openWindow(url);
   }));
 });
