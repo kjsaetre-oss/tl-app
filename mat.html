@@ -406,6 +406,35 @@ box-shadow: 0 6px 20px -10px rgba(29,26,34,.35); }
 .ptc-light { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.92); display: grid; place-items: center; padding: 20px; }
 .ptc-light img { max-width: 100%; max-height: 100%; border-radius: 10px; }
 .tlm-media { display: block; margin: 6px 0; } .tlm-media img { max-width: 220px; max-height: 260px; border-radius: 12px; display: block; } .tlm-media audio { width: 240px; max-width: 100%; }
+.tl-chat-fab.tl-coach-fab[hidden]{display:grid!important}
+.tcl { position: fixed; inset: 0; z-index: 99000; background: #fff; display: flex; flex-direction: column; font: 16px/1.4 Inter, -apple-system, sans-serif; color: #15201b;
+transform: translateX(100%); transition: transform .24s cubic-bezier(.2,.8,.2,1); }
+.tcl.show { transform: none; }
+.tcl-head { display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 10px) 12px 8px; }
+.tcl-head b { font: 700 21px Inter, sans-serif; }
+.tcl-x { width: 42px; height: 42px; border: 0; border-radius: 50%; background: none; color: #1f3a2e; display: grid; place-items: center; cursor: pointer; }
+.tcl-search { display: flex; align-items: center; gap: 10px; margin: 6px 16px 14px; padding: 0 14px; height: 50px; border: 2px solid #1f3a2e; border-radius: 12px; }
+.tcl-search .ms { color: #6b7a70; }
+.tcl-search input { flex: 1; border: 0; outline: 0; background: none; font: 16px Inter, sans-serif; color: #15201b; min-width: 0; }
+.tcl-chips { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 12px; scrollbar-width: none; flex: none; }
+.tcl-chips::-webkit-scrollbar { display: none; }
+.tcl-chips button { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: #e8ece9; color: #33403a; font: 600 15px Inter, sans-serif; cursor: pointer; }
+.tcl-chips button.on { background: #1f3a2e; color: #fff; }
+.tcl-chips button i { font-style: normal; min-width: 22px; height: 22px; border-radius: 11px; background: #1f3a2e; color: #fff; display: grid; place-items: center; font: 700 12px Inter, sans-serif; padding: 0 5px; box-sizing: border-box; }
+.tcl-chips button.on i { background: #fff; color: #1f3a2e; }
+.tcl-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: calc(env(safe-area-inset-bottom) + 20px); border-top: 1px solid #eef1ef; }
+.tcl-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 13px 16px; border: 0; border-bottom: 1px solid #eef1ef; background: #fff; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.tcl-row:active { background: #f4f7f5; }
+.tcl-row .av { width: 52px; height: 52px; border-radius: 50%; flex: none; display: grid; place-items: center; background: #a9bcb1; color: #fff; font: 600 18px Inter, sans-serif; }
+.tcl-row .mid { flex: 1; min-width: 0; }
+.tcl-row .top { display: flex; align-items: baseline; gap: 8px; }
+.tcl-row .top b { flex: 1; min-width: 0; font: 500 17px Inter, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tcl-row .top small { flex: none; color: #8a948e; font-size: 13px; }
+.tcl-row .pv { display: block; margin-top: 2px; color: #5d6a63; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tcl-row.new .top b { font-weight: 800; }
+.tcl-row.new .top b::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #3bb273; margin-right: 8px; vertical-align: 1px; }
+.tcl-row.new .pv { color: #15201b; font-weight: 700; }
+.tcl-empty { text-align: center; color: #8a948e; padding: 40px 20px; }
 </style>
 </head>
 <body class="tl-standalone tl-own">
@@ -840,6 +869,75 @@ box.firstChild.src=j.data;
 }
 new MutationObserver(function(){if(!queued){queued=true;setTimeout(scan,300);}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 setTimeout(scan,800);
+})();
+</script><script>
+(function(){
+var cl=null;try{cl=JSON.parse(localStorage.getItem("tl_coach_link_v1")||"null");}catch(e){}
+if(!cl||!cl.is_coach)return;
+var b=document.getElementById("ptChat");if(!b)return;
+b.hidden=false;b.classList.add("tl-coach-fab");b.setAttribute("aria-label","Alle samtaler");
+if(!b.querySelector(".dot"))b.insertAdjacentHTML("beforeend",'<span class="dot"></span>');
+document.addEventListener("click",function(e){
+if(!(e.target.closest&&e.target.closest("#ptChat")))return;
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+if(window.tlCoachConversations)window.tlShowConvList();
+else location.href="index.html?samtaler=1"+(window.TL_PT_HASH||location.hash||"");
+},true);
+var box=null,filter="alle",query="";
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function ago(iso){
+var t=new Date(iso).getTime();if(!t)return"";
+var m=Math.max(0,Math.round((Date.now()-t)/60000));
+if(m<1)return"akkurat nå";if(m<60)return m+" min siden";
+var h=Math.round(m/60);if(h<24)return h+(h===1?" time siden":" timer siden");
+var d=Math.round(h/24);if(d<7)return d+(d===1?" dag siden":" dager siden");
+return new Date(t).toLocaleDateString("nb-NO",{day:"numeric",month:"short"});
+}
+function ini(n){var p=String(n||"").trim().split(/\s+/).filter(Boolean);return((p[0]||"?").charAt(0)+(p.length>1?p[p.length-1].charAt(0):"")).toUpperCase();}
+var IC={photo:"📷",note:"📝",meetskip:"🙅"};
+function preview(g){
+var ev=g.events[g.events.length-1]||{};
+if(ev.who==="coach")return"Du: "+(ev.text||"");
+var k=ev.kind||"message",t=String(ev.text||"").trim();
+if(k==="message"&&t)return t;
+return(IC[k]||"💬")+" "+[ev.title,t].filter(Boolean).join(": ");
+}
+function isChat(g){return g.events.some(function(ev){return ev.who==="kunde"&&(ev.kind||"message")==="message";});}
+function isUpd(g){return g.events.some(function(ev){return ev.who==="kunde"&&(ev.kind||"message")!=="message";});}
+function paint(){
+if(!box)return;
+var all=[];try{all=window.tlCoachConversations()||[];}catch(e){}
+all=all.slice().sort(function(a,b){return String(b.last).localeCompare(String(a.last));});
+var unread=all.filter(function(g){return g.open;}).length;
+var chips=[["alle","Alle"],["ulest","Ulest"],["chat","Chatter"],["upd","Oppdateringer"]];
+box.querySelector(".tcl-chips").innerHTML=chips.map(function(c){
+return'<button type="button" data-f="'+c[0]+'" class="'+(filter===c[0]?"on":"")+'">'+(c[0]==="ulest"&&unread?'<i>'+unread+"</i>":"")+c[1]+"</button>";}).join("");
+var q=query.trim().toLowerCase();
+var hits=all.filter(function(g){
+if(q&&String(g.name).toLowerCase().indexOf(q)<0)return false;
+return filter==="ulest"?g.open:filter==="chat"?isChat(g):filter==="upd"?isUpd(g):true;});
+box.querySelector(".tcl-list").innerHTML=hits.length?hits.map(function(g){
+return'<button type="button" class="tcl-row'+(g.open?" new":"")+'" data-key="'+esc(g.key)+'"><span class="av">'+esc(ini(g.name))+"</span>"
++'<span class="mid"><span class="top"><b>'+esc(g.name)+'</b><small>'+esc(ago(g.last))+"</small></span>"
++'<span class="pv">'+esc(preview(g).replace(/\s+/g," "))+"</span></span></button>";}).join("")
+:'<p class="tcl-empty">'+(all.length?(q?"Ingen kunder passer søket.":"Ingen samtaler her."):"Ingen meldinger fra kunder ennå.")+"</p>";
+}
+function close(){if(!box)return;var b=box;box=null;b.classList.remove("show");document.documentElement.style.overflow="";setTimeout(function(){b.remove();},220);}
+window.tlConvRefresh=paint;
+window.tlShowConvList=function(){
+if(!window.tlCoachConversations)return;
+if(box){paint();return;}
+box=document.createElement("div");box.className="tcl";box.setAttribute("role","dialog");box.setAttribute("aria-label","Samtaler");
+box.innerHTML='<div class="tcl-head"><button type="button" class="tcl-x" aria-label="Lukk"><span class="ms">arrow_back</span></button><b>Samtaler</b></div>'
++'<label class="tcl-search"><span class="ms">search</span><input type="search" placeholder="Søk etter kunde" autocomplete="off"></label>'
++'<div class="tcl-chips"></div><div class="tcl-list"></div>';
+document.body.appendChild(box);document.documentElement.style.overflow="hidden";
+box.querySelector(".tcl-x").onclick=close;
+var inp=box.querySelector("input");inp.value=query;inp.oninput=function(){query=inp.value;paint();};
+box.querySelector(".tcl-chips").onclick=function(e){var b=e.target.closest("[data-f]");if(b){filter=b.getAttribute("data-f");paint();}};
+box.querySelector(".tcl-list").onclick=function(e){var r=e.target.closest("[data-key]");if(r&&window.tlOpenConversations)window.tlOpenConversations(r.getAttribute("data-key"));};
+paint();requestAnimationFrame(function(){if(box)box.classList.add("show");});
+};
 })();
 </script>
 </body>
