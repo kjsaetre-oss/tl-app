@@ -268,12 +268,13 @@ box-shadow: 0 1px 2px rgba(22,19,26,.06), 0 8px 22px -10px rgba(22,19,26,.45); b
 .tl-drawer nav a { font-weight: 600; color: #6f6878; padding: 13px 14px; } .tl-drawer nav a.on { background: #e6efe8; color: #24503b; }
 .tl-hero { border-radius: 0 0 30px 30px; overflow: hidden; }
 .tl-hero::before { background: linear-gradient(180deg, rgba(10,14,12,.15) 0%, rgba(10,14,12,.35) 45%, rgba(10,14,12,.75) 100%); }
-.tl-hero.tl-hello { min-height: 0; display: block; text-align: left; padding: calc(env(safe-area-inset-top) + 74px) 22px 22px; border-radius: 0 0 28px 28px; }
+.tl-hero.tl-hello { min-height: 0; display: block; text-align: center; padding: calc(env(safe-area-inset-top) + 74px) 22px 22px; border-radius: 0 0 28px 28px; }
 .tl-hello small { display: block; font: 600 12.5px Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
 .tl-hello h1 { margin: 4px 0 0; font: 400 32px/1.1 "DM Serif Display", Georgia, serif; }
-.tl-hello .verse { margin: 10px 0 0; font-size: 14px; line-height: 1.45; opacity: .92; max-width: 34ch; }
+.tl-hello .verse { margin: 10px auto 0; font-size: 14px; line-height: 1.45; opacity: .92; max-width: 34ch; }
 .tl-hello .verse i { opacity: .8; font-style: normal; white-space: nowrap; }
 .tl-hello #tlCustomerValuesOnlySlim { background: transparent !important; margin: 10px -22px -22px; }
+.tl-hero.tl-hello #tlCustomerValuesOnlySlim, .tl-hero.tl-hello #tlCustomerValuesOnlySlim.has-values { background: transparent !important; width: auto !important; max-width: none !important; }
 .tl-hello #tlCustomerValuesOnlySlim .tl-values-strip { background: transparent !important; }
 .tl-quick { display: flex; justify-content: space-around; gap: 14px; overflow-x: auto; padding: 16px 18px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .tl-quick::-webkit-scrollbar { display: none; }
@@ -395,7 +396,8 @@ if(!window.TL_TP_OK)document.body.classList.add("tp-missing");
 </script>
 <button class="tl-fab-top" type="button" id="tlMenuBtn" aria-label="Meny"><span class="ms">menu</span></button>
 <div class="tl-app">
-<section class="tl-hero home tl-hello" style="background-image:url('https://images.movement.so/https%3A%2F%2Ffitter-uploads-prod.s3.ap-southeast-2.amazonaws.com%2Fuploads%2F28277%2Fe10c4fd8-173d-4941-862c-743a11296475.jpeg?auto=compress&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&fp-z=1.0&v=cba1ff2d-b48a-4767-a3c3-6188c43bfb45-1773088843&w=900')"><small id="tlToday"></small><h1><span id="tlGreet">Hei</span><span class="nm">, <span id="tlFirst"></span></span></h1><p class="verse">Dette er dagen som Herren har gjort; la oss juble og glede oss på den. <i>Salme 118,24</i></p><script>
+<section class="tl-hero home" style="background-image:url('https://images.movement.so/https%3A%2F%2Ffitter-uploads-prod.s3.ap-southeast-2.amazonaws.com%2Fuploads%2F28277%2Fe10c4fd8-173d-4941-862c-743a11296475.jpeg?auto=compress&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&fp-z=1.0&v=cba1ff2d-b48a-4767-a3c3-6188c43bfb45-1773088843&w=900')"><h1>Tro &amp; Livsstil</h1><p class="sub">Et målrettet liv</p><h2 id="tlFirst"></h2><p>Dette er dagen som Herren har gjort;<br>la oss juble og glede oss på den.</p><p>Salme 118,24</p></section>
+<script>
 window.tlSecureForms=window.tlSecureForms||function(client){
 if(!client||client.__tlSecureForms)return client;
 var TABLES=["tl_assessment_submissions","tro_livsstil_verdier","tro_livsstil_identitet"];
@@ -1004,11 +1006,8 @@ renderValues([]);
 }
 })();
 </script>
-</section>
+
 <nav class="tl-quick" aria-label="Snarveier"><a class="tl-q" data-nav href="mat.html"><span style="background-image:url('https://images.movement.so/https%3A%2F%2Ffitter-uploads-prod.s3.ap-southeast-2.amazonaws.com%2Fuploads%2F28277%2F0a138a98-a2df-4a5b-a994-ec8e129c8a47.jpg?auto=compress&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&fp-z=1.0&v=1cdc83d9-3788-4f29-a063-e3a407d4b39e-1761133299&w=900')"></span><b>Mat</b></a><a class="tl-q" data-nav href="bevegelse.html"><span style="background-image:url('https://images.movement.so/https%3A%2F%2Ffitter-uploads-prod.s3.ap-southeast-2.amazonaws.com%2Fuploads%2F2%2Fdb8513dc-38f7-4a0c-ba90-a8ce1f6323dd.jpg?auto=compress&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&fp-z=1.0&v=7b73bae7-5dc8-4430-bec1-2c832ab7c8c7-1744448632&w=900')"></span><b>Bevegelse</b></a><a class="tl-q" data-nav href="disippelskap.html"><span style="background-image:url('https://images.movement.so/https%3A%2F%2Ffitter-uploads-prod.s3.ap-southeast-2.amazonaws.com%2Fuploads%2F28277%2Fb4353141-1766-44ed-b1b2-99beb0bc067b.png?auto=compress&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&fp-z=1.0&v=0c24af9e-933b-4e37-90fb-a3d379264299-1773700449&w=900')"></span><b>Tro</b></a><a class="tl-q" data-nav href="verd.html"><span style="background-image:url('https://images.movement.so/https%3A%2F%2Ffitter-uploads-prod.s3.ap-southeast-2.amazonaws.com%2Fuploads%2F28277%2F70c14963-47ba-4f1d-afeb-25fb9a6fc99e.webp?auto=compress&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&fp-z=1.0&v=7b39e5fb-9ed7-41cd-95ca-1a85eefef145-1775902483&w=900')"></span><b>Verd å vite</b></a></nav>
-<script>
-(function(){var d=new Date(),h=d.getHours(),g=document.getElementById("tlGreet"),t=document.getElementById("tlToday");if(g)g.textContent=h<5?"God natt":h<10?"God morgen":h<17?"God dag":h<23?"God kveld":"God natt";if(t)t.textContent=d.toLocaleDateString("no-NO",{weekday:"long",day:"numeric",month:"long"});var f=document.getElementById("tlFirst");function c(){var n=f&&f.parentNode;if(n)n.hidden=!f.textContent.trim();}c();if(f&&window.MutationObserver)new MutationObserver(c).observe(f,{childList:true,characterData:true,subtree:true});})();
-</script>
 
 <div id="tl-velkommen" hidden>
 <style>
