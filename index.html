@@ -14,6 +14,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Tro & Livsstil</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <script>
 // Tro & Livsstil – egen app (test, fase 1). Kunden åpner lenken #<kunde-ID>/<Fornavn>. Koden etter # sendes aldri til nettstedet.
 (function () {
@@ -143,14 +145,1563 @@
   .tl-mark { display: grid; place-items: center; color: #fff; font: 800 20px/1 -apple-system, sans-serif; border-color: #111 !important; background-image: none !important; }
   .pt-nolink h1 { font-family: "DM Serif Display", Georgia, serif !important; }
 
+  /* ---- Ramme som i movement: meny nederst, ☰ / ← øverst til venstre ---- */
+  body.tl-own { background: #f4efe8; padding: 0 0 calc(74px + env(safe-area-inset-bottom)) !important; margin: 0; }
+  .ms { font-family: "Material Icons"; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; direction: ltr; -webkit-font-smoothing: antialiased; }
+  .tl-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8000; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff;
+    border-top: 1px solid #ece7ef; padding: 6px 2px calc(6px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 18px -14px rgba(29,24,34,.35); }
+  .tl-nav a { display: grid; justify-items: center; gap: 4px; color: #a39cab; text-decoration: none; font: 600 10px/1 Inter, -apple-system, sans-serif; letter-spacing: .02em; text-transform: uppercase; -webkit-tap-highlight-color: transparent; }
+  .tl-nav a.on { color: #1d1822; }
+  .tl-fab-top { position: fixed; top: calc(env(safe-area-inset-top) + 12px); left: 12px; z-index: 8100; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,.95);
+    color: #1d1822; display: grid; place-items: center; box-shadow: 0 6px 18px -6px rgba(0,0,0,.35); text-decoration: none; cursor: pointer; }
+  .tl-drawer { position: fixed; inset: 0; z-index: 9500; display: none; }
+  .tl-drawer.open { display: block; }
+  .tl-drawer .bg { position: absolute; inset: 0; background: rgba(20,16,26,.45); }
+  .tl-drawer nav { position: absolute; top: 0; bottom: 0; left: 0; width: min(80vw, 320px); background: #fff; padding: calc(env(safe-area-inset-top) + 18px) 14px 20px; display: grid; align-content: start; gap: 4px; box-shadow: 8px 0 30px rgba(0,0,0,.25); }
+  .tl-drawer nav a { display: flex; align-items: center; gap: 16px; padding: 12px 10px; border-radius: 12px; color: #6f6878; text-decoration: none; font: 500 17px Inter, -apple-system, sans-serif; }
+  .tl-drawer nav a.on { color: #1d1822; font-weight: 700; }
+  .tl-drawer .x { position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: 12px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff; background: transparent; color: #fff; display: grid; place-items: center; }
+  /* Toppbilde */
+  .tl-hero { position: relative; min-height: 260px; display: grid; align-content: center; justify-items: center; text-align: center; padding: calc(env(safe-area-inset-top) + 70px) 22px 34px;
+    background: #1d1822 center/cover no-repeat; color: #fff; font-family: Inter, -apple-system, sans-serif; }
+  .tl-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,8,14,.25), rgba(10,8,14,.55)); }
+  .tl-hero > * { position: relative; }
+  .tl-hero h1 { margin: 0; font: 400 34px/1.1 "DM Serif Display", Georgia, serif; }
+  .tl-hero p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; opacity: .95; }
+  .tl-hero .sub { font-weight: 700; font-size: 15px; }
+  .tl-hero h2 { margin: 26px 0 8px; font: 400 26px/1.1 "DM Serif Display", Georgia, serif; }
+  .tl-hero.home { min-height: 0; padding: calc(env(safe-area-inset-top) + 48px) 22px 26px; background-color: #120d1a; }
+  .tl-hero.home h2 { margin-top: 30px; }
+  .tl-hero.small { min-height: 210px; align-content: end; }
+  .tl-hero.small h1 { font-size: 32px; }
+  .tl-intro { max-width: 620px; margin: 18px auto 4px; padding: 0 20px; font: 15px/1.6 Inter, -apple-system, sans-serif; color: #3b3640; text-align: center; }
+  .tl-intro.verse { font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 13px; color: #4c6b55; }
+  /* Bildekort (2 × 2 som på Hjem i movement) */
+  .tl-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 18px 12px 8px; max-width: 720px; margin: 0 auto; }
+  .tl-tiles.one { grid-template-columns: 1fr; }
+  .tl-tile { position: relative; aspect-ratio: 1.25; border-radius: 14px; overflow: hidden; display: grid; place-items: center; text-align: center; padding: 10px; text-decoration: none;
+    color: #fff; background: #1d1822 center/cover no-repeat; box-shadow: 0 10px 24px -16px rgba(0,0,0,.6); }
+  .tl-tiles.one .tl-tile { aspect-ratio: 2.4; }
+  .tl-tile::before { content: ""; position: absolute; inset: 0; background: rgba(10,8,14,.32); }
+  .tl-tile b { position: relative; font: 400 22px/1.15 "DM Serif Display", Georgia, serif; text-shadow: 0 2px 10px rgba(0,0,0,.45); }
+  .tl-tile small { position: relative; display: block; margin-top: 6px; font: 600 12px Inter, sans-serif; opacity: .9; }
+  /* Kort tekstside (Om oss, Min side, Forum, Lovsang) */
+  .tl-page { max-width: 620px; margin: 0 auto; padding: 18px 18px 30px; font: 15px/1.6 Inter, -apple-system, sans-serif; color: #2b2630; }
+  .tl-page h3 { font: 400 24px/1.2 "DM Serif Display", Georgia, serif; margin: 26px 0 12px; color: #1d1822; }
+  .tl-person { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: start; background: #fffdfa; border: 1px solid #ece4d8; border-radius: 18px; padding: 14px; margin: 0 0 12px; }
+  .tl-person img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; background: #ddd; }
+  .tl-person b { display: block; font-size: 16px; } .tl-person i { display: block; font-style: normal; color: #4c6b55; font-weight: 600; font-size: 13px; margin: 2px 0 6px; } .tl-person p { margin: 0; font-size: 13.5px; color: #4d4456; }
+  .tl-row { display: flex; align-items: center; gap: 14px; padding: 15px 14px; background: #fffdfa; border: 1px solid #ece4d8; border-radius: 16px; margin: 0 0 10px; color: #1d1822; text-decoration: none; font-weight: 600; }
+  .tl-row .ms { color: #4c6b55; } .tl-row span:last-child { margin-left: auto; color: #a39cab; }
+  .tl-me { display: flex; align-items: center; gap: 14px; margin: 8px 0 20px; } .tl-me .av { width: 56px; height: 56px; border-radius: 50%; background: #4c6b55; color: #fff; display: grid; place-items: center; font: 700 22px Inter, sans-serif; }
+  .tl-me b { font-size: 19px; display: block; } .tl-me small { color: #7d877f; }
+  .tl-soon { background: #fffdfa; border: 1px dashed #cfc6b8; border-radius: 16px; padding: 18px; text-align: center; color: #6b6372; }
+  /* Chat-knappen: Kjetils bilde i en rund knapp, som i movement */
+  .tl-chat-fab { position: fixed; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 8050; width: 60px; height: 60px; border-radius: 50%;
+    background: #ddd url("bilder/kjetil-lindefjell-saetre.jpg") center/cover; box-shadow: 0 0 0 3px #fff, 0 14px 30px -8px rgba(29,24,34,.35); text-decoration: none; }
+  .tl-chat-fab::after { content: "chat"; font-family: "Material Icons"; position: absolute; right: -4px; bottom: -4px; width: 24px; height: 24px; border-radius: 50%; background: #4c6b55; color: #fff;
+    font-size: 14px; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff; }
+  .tl-chat-fab .dot { display: none; position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: #e5352b; color: #fff;
+    font: 800 11px/20px Inter, sans-serif; text-align: center; box-shadow: 0 0 0 2px #fff; }
+  .tl-chat-fab.unread .dot { display: block; }
+  .tl-chat-fab[hidden] { display: none; }
+  .pt-nolink { display: none; max-width: 420px; margin: 80px auto; padding: 0 24px; text-align: center; font: 16px/1.5 Inter, -apple-system, sans-serif; color: #3b3640; }
+  body.tp-missing .pt-nolink { display: block; } body.tp-missing .tl-app, body.tp-missing .tl-nav, body.tp-missing .tl-chat-fab { display: none !important; }
+
 </style>
 </head>
-<body class="tl-standalone tl-brand-pt tl-own">
-<header class="pt-head"><span class="pt-av tl-mark" aria-hidden="true">✝</span><span><b>Tro & Livsstil</b><small>Ånd · sjel · kropp</small></span></header>
-<div class="pt-nolink"><h1 style="font-family:Outfit,sans-serif">Tro & Livsstil</h1><p>Denne siden åpnes med lenken du har fått fra Kjetil.<br>Spør ham om å få lenken på nytt.</p></div>
+<body class="tl-standalone tl-own">
+<div class="pt-nolink"><h1 style="font-family:'DM Serif Display',serif;font-weight:400">Tro &amp; Livsstil</h1><p>Denne siden åpnes med lenken du har fått fra Kjetil.<br>Spør ham om å få lenken på nytt.</p></div>
 <script>if (!window.TL_TP_OK) document.body.classList.add("tp-missing");</script>
-<section class="pt-home-hero" style="background-image:url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=900&q=70&fm=jpg&fit=crop')"><div class="pt-hello" id="ptHello"><b>Hei!</b></div><small>Her er dagen din</small></section>
-<div class="tp-app">
+<button class="tl-fab-top" type="button" id="tlMenuBtn" aria-label="Meny"><span class="ms">menu</span></button>
+<div class="tl-app">
+<section class="tl-hero home" style="background-image:url('https://images.movement.so/https%3A%2F%2Ffitter-uploads-prod.s3.ap-southeast-2.amazonaws.com%2Fuploads%2F28277%2Fe10c4fd8-173d-4941-862c-743a11296475.jpeg?auto=compress&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&fp-z=1.0&v=cba1ff2d-b48a-4767-a3c3-6188c43bfb45-1773088843&w=900')"><h1>Tro &amp; Livsstil</h1><p class="sub">Et målrettet liv</p><h2 id="tlFirst"></h2><p>Dette er dagen som Herren har gjort;<br>la oss juble og glede oss på den.</p><p>Salme 118,24</p></section>
+<!--
+  Tro & Livsstil – velkomst for nye kunder (kodeblokk på hovedsiden i movement.os)
+
+  Tekst godkjent av Kjetil 2026-12-01. Filmen legges inn senere (FILM nedenfor).
+
+  Legg blokken RETT UNDER TOPPBILDET på hovedsiden, over vanekalenderen (samme side som kunde-innsjekk.html).
+  Ikke som første blokk: da legger movement en tom stripe over toppbildet på mobil.
+  Den viser en velkomstfilm og tre første steg til nye kunder, og er usynlig for alle andre.
+
+  Hvem ser den?
+    • Kunden har ikke trykket «Jeg er klar» på denne telefonen/nettleseren, OG
+    • kunden har ingen egne vaner ennå (ingen rad i movement_plans, eller tom items-liste).
+    Har kunden lagt inn sin første vane, forsvinner velkomsten av seg selv neste gang.
+  Forhåndsvisning for Kjetil: legg ?velkommen=1 bak adressen, så vises den uansett.
+
+  Leser bare (tl_plan_get). Skriver aldri til Supabase. Bildet av Kjetil ligger inne i koden (WebP, ~10 KB).
+  Viser aldri feilmeldinger: går noe galt, vises bare ingenting.
+
+  Klikkbare ting ligger under movement.os sin usynlige verktøylinje (56 px), siden blokken står under toppbildet.
+-->
+<div id="tl-velkommen" hidden>
+<style>
+#tl-velkommen{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#16302a;max-width:600px;margin:16px auto 22px;padding:0 14px;-webkit-font-smoothing:antialiased}
+#tl-velkommen[hidden],#tl-velkommen [hidden]{display:none!important}
+#tl-velkommen *{box-sizing:border-box;margin:0;padding:0}
+#tl-velkommen .kort{position:relative;background:linear-gradient(180deg,#fbf9f3,#fff 40%);border:1px solid #e6e1d3;border-radius:30px;overflow:hidden;box-shadow:0 24px 50px -30px rgba(15,42,32,.6),0 2px 6px -2px rgba(15,42,32,.08);animation:tlvInn .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes tlvInn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#tl-velkommen .topp{position:relative;min-height:236px;padding:26px 46% 26px 22px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;color:#fff;background:radial-gradient(120% 90% at 100% 0,rgba(235,211,160,.28),transparent 55%),radial-gradient(90% 80% at 0 100%,rgba(122,178,152,.35),transparent 60%),linear-gradient(160deg,#47866d,#2c5a48 55%,#1f4236)}
+#tl-velkommen .topp:after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;border:1px solid rgba(255,255,255,.14);box-shadow:0 0 0 22px rgba(255,255,255,.04),0 0 0 46px rgba(255,255,255,.03)}
+#tl-velkommen .meg{position:absolute;right:-8px;bottom:0;height:224px;width:auto;max-width:52%;object-fit:contain;object-position:bottom right;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%);z-index:1}
+#tl-velkommen .topp>span,#tl-velkommen .topp>h2,#tl-velkommen .topp>p{z-index:2}
+#tl-velkommen .navn{position:relative;margin-top:12px;font-size:13px;color:#d6e8df;line-height:1.35}
+#tl-velkommen .navn b{display:block;color:#fff;font-size:14.5px}
+#tl-velkommen .k{position:relative;display:inline-block;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#ebd3a0}
+#tl-velkommen h2{position:relative;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:30px;line-height:1.1;margin-top:10px;color:#fff;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+#tl-velkommen .film{position:relative;display:block;margin:18px 16px 0;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#1f3d32 center/cover no-repeat;cursor:pointer;color:#fff;box-shadow:0 16px 30px -20px rgba(15,42,32,.8)}
+#tl-velkommen .film:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,42,32,0) 45%,rgba(15,42,32,.75))}
+#tl-velkommen .film .spill{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 0 0 10px rgba(255,255,255,.22),0 12px 28px rgba(0,0,0,.3);transition:transform .2s}
+#tl-velkommen .film:hover .spill{transform:scale(1.06)}
+#tl-velkommen .film .spill:after{content:"";position:absolute;left:27px;top:21px;border-left:20px solid #386d58;border-top:13px solid transparent;border-bottom:13px solid transparent}
+#tl-velkommen .film .tid{position:absolute;left:16px;bottom:13px;font-size:13px;font-weight:700;letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+#tl-velkommen .film iframe,#tl-velkommen .film video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+#tl-velkommen .tekst{padding:20px 22px 0;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:18px;line-height:1.6;color:#2a3f37}
+#tl-velkommen .tekst p+p{margin-top:10px}
+#tl-velkommen .skille{display:flex;align-items:center;gap:12px;padding:26px 22px 14px;font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#9a7b35}
+#tl-velkommen .skille:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e3d6b8,transparent)}
+#tl-velkommen ol{list-style:none;padding:0 16px;position:relative}
+#tl-velkommen li{position:relative;display:flex;gap:14px;align-items:flex-start;padding:0 4px 18px}
+#tl-velkommen li:not(:last-child):before{content:"";position:absolute;left:25px;top:46px;bottom:4px;width:2px;border-radius:2px;background:linear-gradient(#cfe3da,#ebf7f2)}
+#tl-velkommen li i{position:relative;flex:none;width:44px;height:44px;border-radius:15px;background:#ebf7f2;border:1px solid #d3e7de;font-style:normal;font-size:21px;display:flex;align-items:center;justify-content:center}
+#tl-velkommen li i em{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:#386d58;color:#fff;font-style:normal;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+#tl-velkommen li b{display:block;font-size:16.5px;line-height:1.3;color:#16302a;padding-top:2px}
+#tl-velkommen li span{display:block;font-size:14.5px;line-height:1.5;color:#5b7268;margin-top:3px}
+#tl-velkommen .liten{display:inline-flex;align-items:center;gap:6px;margin-top:9px;border:1px solid #cfe3da;background:#fff;color:#386d58;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+#tl-velkommen .knapper{padding:6px 16px 20px;display:flex;flex-direction:column;gap:6px}
+#tl-velkommen .knapp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:999px;padding:16px 18px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;background:linear-gradient(180deg,#47866d,#386d58);color:#fff;box-shadow:0 12px 22px -12px rgba(56,109,88,.9),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .15s}
+#tl-velkommen .knapp:active{transform:scale(.98)}
+#tl-velkommen .knapp.lys{background:transparent;box-shadow:none;color:#5b7268;font-weight:600;font-size:14.5px;padding:10px}
+</style>
+
+<div class="kort">
+  <div class="topp">
+    <span class="k">Tro &amp; Livsstil</span>
+    <h2 data-felt="tittel"></h2>
+    <p class="navn"><b>Kjetil Sætre</b>Din coach i Tro &amp; Livsstil</p>
+    <img class="meg" alt="Kjetil Sætre" src="data:image/webp;base64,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">
+  </div>
+  <div class="film" role="button" tabindex="0" aria-label="Spill av velkomstfilmen" hidden>
+    <span class="spill"></span><span class="tid"></span>
+  </div>
+  <div class="tekst" data-felt="tekst"></div>
+  <div class="skille" data-felt="skille">Små steg å begynne med</div>
+  <ol data-felt="steg"></ol>
+  <div class="knapper">
+    <button type="button" class="knapp" data-gjor="start">Jeg er klar – vis meg kalenderen <span aria-hidden="true">→</span></button>
+    <button type="button" class="knapp lys" data-gjor="skjul">Skjul velkomsten</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  // ======== Det Kjetil fyller inn ========
+  var FILM = {
+    // Fyll inn ÉN av de tre første. Er alle tomme, vises velkomsten uten film.
+    youtube: "",      // YouTube-ID eller lenke, f.eks. "https://youtu.be/abc123XYZ"
+    fil: "",          // ELLER direkte adresse til en videofil (.mp4/.mov/.m3u8), f.eks. fra movement
+    innebygd: "",     // ELLER en innebyggingslenke (embed/iframe-adresse) fra movement eller Vimeo
+    bilde: "",        // valgfritt forsidebilde til filmen (ellers YouTube sitt eget)
+    lengde: ""        // f.eks. "2 min"
+  };
+  var TITTEL = "Så fint at du er her, {fornavn}!";
+  var TEKST = [
+    "Tro &amp; Livsstil handler om hele deg: ånd, sjel og kropp. Du trenger ikke få til alt på en gang. Små steg, tatt jevnlig, gjør en forskjell."
+  ];
+  var TEKST_MED_FILM = "Se den korte filmen først, så viser jeg deg hvor du starter."; // vises bare når filmen er lagt inn
+  var STEG = [
+    ["🌱", "Velg én vane", "Trykk «Legg til» i kalenderen og velg noe lite du har lyst til å starte med, for eksempel en gåtur eller en stille stund."],
+    ["✍️", "Skriv ned hva du håper på", "Hva vil du at skal være annerledes om tre måneder? Skriv det inn som hovedmålet ditt."],
+    ["👋", "Si hei til meg", "Send meg en melding og fortell litt om deg selv. Da kan jeg gi deg treningsprogram og forslag som passer for deg."]
+  ];
+  // Eget steg som bare vises når kunden IKKE har appen på startskjermen ennå.
+  var INSTALLER = {
+    tittel: "Legg appen på startskjermen",
+    iphone: "Trykk på Del-knappen nederst i Safari, velg «Legg til på startskjermen» og trykk «Legg til». Da finner du appen igjen med ett trykk.",
+    android: "Trykk på menyen ⋮ øverst til høyre og velg «Installer app» eller «Legg til på startskjermen». Da finner du appen igjen med ett trykk.",
+    knapp: "Vis meg hvordan"
+  };
+  // =======================================
+
+  // Android/Chrome: ta vare på telefonens eget «Installer appen?»-spørsmål, så knappen kan vise det.
+  var installSporsmaal = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installSporsmaal = e; });
+
+  var SUPABASE_URL = window.TLX_SUPABASE_URL || "https://cpqbdorxilssxylkqdkt.supabase.co";
+  var SUPABASE_ANON_KEY = window.TLX_SUPABASE_ANON_KEY || "sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd";
+  var root = document.getElementById("tl-velkommen");
+  if (!root || root.getAttribute("data-startet")) return;
+  root.setAttribute("data-startet", "1");
+
+  var tvungen = /[?&#]velkommen=1\b/.test(location.href);
+
+  function rpc(navn, body) {
+    return fetch(SUPABASE_URL + "/rest/v1/rpc/" + navn, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY },
+      body: JSON.stringify(body || {})
+    }).then(function (r) { if (!r.ok) throw new Error("rpc"); return r.json(); });
+  }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function ytId(v) {
+    v = String(v || "").trim();
+    var m = v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(v) ? v : "");
+  }
+
+  var tries = 0;
+  (function ventPaaKunde() {
+    var m = window.MVT_memberData || {};
+    if (m.id) return sjekk(String(m.id), m);
+    if (++tries < 60) setTimeout(ventPaaKunde, 500);
+  })();
+
+  function sjekk(id, m) {
+    var noekkel = "tl_velkommen_" + id;
+    if (!tvungen) {
+      try { if (localStorage.getItem(noekkel)) return; } catch (e) {}
+    }
+    var erNy = tvungen ? Promise.resolve(true) : rpc("tl_plan_get", { p_member_id: id }).then(function (plan) {
+      var items = plan && plan.state_json && plan.state_json.items;
+      return !items || !items.length;
+    });
+    erNy.then(function (ny) { if (ny) vis(id, m, noekkel); }).catch(function () { /* stille */ });
+  }
+
+  function vis(id, m, noekkel) {
+    var fornavn = String(m.first_name || m.name || m.full_name || "").trim().split(/\s+/)[0] || "";
+    var tittel = fornavn ? TITTEL.replace("{fornavn}", esc(fornavn)) : TITTEL.replace(", {fornavn}", "");
+    root.querySelector('[data-felt="tittel"]').innerHTML = tittel;
+    var harFilm = !!(ytId(FILM.youtube) || FILM.fil || FILM.innebygd);
+    root.querySelector('[data-felt="tekst"]').innerHTML = TEKST.concat(harFilm ? [TEKST_MED_FILM] : []).map(function (t) { return "<p>" + t + "</p>"; }).join("");
+    var installert = harAppen();
+    var steg = (installert ? [] : [["📲", INSTALLER.tittel, erIphone() ? INSTALLER.iphone : INSTALLER.android, true]]).concat(STEG);
+    root.querySelector('[data-felt="steg"]').innerHTML = steg.map(function (s, i) {
+      return '<li><i aria-hidden="true">' + s[0] + "<em>" + (i + 1) + "</em></i><div><b>" + s[1] + "</b><span>" + s[2] + "</span>" +
+        (s[3] ? '<button type="button" class="liten" data-gjor="installer">' + INSTALLER.knapp + " →</button>" : "") + "</div></li>";
+    }).join("");
+    root.querySelector('[data-felt="skille"]').textContent = (["", "Ett lite", "To små", "Tre små", "Fire små", "Fem små"][steg.length] || "Små") + " steg å begynne med";
+    var ik = root.querySelector('[data-gjor="installer"]');
+    if (ik) ik.addEventListener("click", installer);
+    lagFilm();
+    root.hidden = false;
+
+    root.querySelector('[data-gjor="start"]').addEventListener("click", function () {
+      lukk(noekkel);
+      var kal = document.getElementById("dppApp");
+      // 64 px ned, så kalenderen ikke havner under movement.os sin verktøylinje.
+      if (kal) window.scrollTo({ top: kal.getBoundingClientRect().top + window.pageYOffset - 64, behavior: "smooth" });
+    });
+    root.querySelector('[data-gjor="skjul"]').addEventListener("click", function () { lukk(noekkel); });
+  }
+
+  function harAppen() {
+    try { if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true; } catch (e) {}
+    return window.navigator.standalone === true;
+  }
+  function erIphone() {
+    return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+  // Så automatisk som telefonen tillater: Android får sitt eget installer-spørsmål,
+  // ellers åpnes movement sin egen «Slik installerer du appen»-veiledning.
+  function installer() {
+    if (installSporsmaal) {
+      var s = installSporsmaal; installSporsmaal = null;
+      try { s.prompt(); } catch (e) {}
+      return;
+    }
+    var mvt = [].slice.call(document.querySelectorAll("button, a, [role=button], div")).filter(function (el) {
+      return !root.contains(el) && el.children.length < 6 && /^\s*Last ned appen\s*$/i.test(el.textContent || "");
+    });
+    if (mvt.length) { mvt[mvt.length - 1].click(); return; }
+    // Fant ikke movement sin knapp: teksten i steget forklarer det uansett.
+  }
+
+  function lagFilm() {
+    var knapp = root.querySelector(".film");
+    var yt = ytId(FILM.youtube);
+    if (!yt && !FILM.fil && !FILM.innebygd) return;
+    var bilde = FILM.bilde || (yt ? "https://i.ytimg.com/vi/" + yt + "/hqdefault.jpg" : "");
+    if (bilde) knapp.style.backgroundImage = "url('" + bilde.replace(/'/g, "%27") + "')";
+    knapp.querySelector(".tid").textContent = FILM.lengde ? "▶ Velkomstfilm · " + FILM.lengde : "▶ Velkomstfilm";
+    knapp.hidden = false;
+    knapp.addEventListener("click", function () {
+      if (knapp.getAttribute("data-spiller")) return;
+      knapp.setAttribute("data-spiller", "1");
+      var src = yt ? "https://www.youtube-nocookie.com/embed/" + yt + "?autoplay=1&playsinline=1&rel=0" : (!FILM.fil ? String(FILM.innebygd).trim() : "");
+      if (src) {
+        var f = document.createElement("iframe");
+        f.src = src; f.title = "Velkomstfilm"; f.allowFullscreen = true;
+        f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+        knapp.innerHTML = ""; knapp.appendChild(f);
+      } else {
+        var v = document.createElement("video");
+        v.src = FILM.fil; v.controls = true; v.autoplay = true; v.setAttribute("playsinline", "");
+        knapp.innerHTML = ""; knapp.appendChild(v);
+      }
+    });
+  }
+
+  function lukk(noekkel) {
+    try { localStorage.setItem(noekkel, String(Date.now())); } catch (e) {}
+    root.hidden = true;
+  }
+})();
+</script>
+</div>
+
+<script>
+// Sikkerhetsadapter (sikkerhet-3a-skjema-funksjoner.sql): tidligere svar i verdier,
+// identitet og kartlegginger hentes via en funksjon som bare gir ut kundens EGNE svar.
+// Filtrene siden ber om (eq/in/ilike/order/limit) brukes så på de radene.
+// Lagring av nye svar går som før. Feiler noe, brukes den gamle direkte måten.
+window.tlSecureForms = window.tlSecureForms || function (client) {
+  if (!client || client.__tlSecureForms) return client;
+  var TABLES = ["tl_assessment_submissions", "tro_livsstil_verdier", "tro_livsstil_identitet"];
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var direct = client.from.bind(client);
+  var rpc = client.rpc.bind(client);
+  function memberId(ops) {
+    var m = window.MVT_memberData || {};
+    var cand = [m.id, m.member_id];
+    ops.forEach(function (o) { if (o[0] === "eq" && o[1] === "movement_customer_id") cand.push(o[2]); });
+    for (var i = 0; i < cand.length; i++) if (UUID.test(String(cand[i] || ""))) return String(cand[i]);
+    return "";
+  }
+  function likeToRe(p) { return new RegExp("^" + String(p).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*").replace(/_/g, ".") + "$", "i"); }
+  function applyOps(rows, ops) {
+    var out = rows.slice();
+    ops.forEach(function (o) {
+      if (o[0] === "eq") out = out.filter(function (r) { return String(r[o[1]] == null ? "" : r[o[1]]) === String(o[2] == null ? "" : o[2]); });
+      else if (o[0] === "in") out = out.filter(function (r) { return (o[2] || []).map(String).indexOf(String(r[o[1]])) >= 0; });
+      else if (o[0] === "ilike") { var re = likeToRe(o[2]); out = out.filter(function (r) { return re.test(String(r[o[1]] || "")); }); }
+    });
+    var orders = ops.filter(function (o) { return o[0] === "order"; });
+    if (orders.length) out.sort(function (a, b) {
+      for (var i = 0; i < orders.length; i++) {
+        var k = orders[i][1], asc = !(orders[i][2] && orders[i][2].ascending === false);
+        var x = a[k], y = b[k]; if (x === y) continue;
+        if (x == null) return 1; if (y == null) return -1;
+        return (x < y ? -1 : 1) * (asc ? 1 : -1);
+      }
+      return 0;
+    });
+    var lim = ops.filter(function (o) { return o[0] === "limit"; }).pop();
+    return lim ? out.slice(0, lim[1]) : out;
+  }
+  function select(table, cols) {
+    var ops = [];
+    function viaDirect(mode) {
+      var q = direct(table).select(cols);
+      ops.forEach(function (o) { q = o[0] === "order" ? q.order(o[1], o[2]) : o[0] === "limit" ? q.limit(o[1]) : q[o[0]](o[1], o[2]); });
+      return mode === "maybe" ? q.maybeSingle() : mode === "single" ? q.single() : q;
+    }
+    function run(mode) {
+      var mid = memberId(ops);
+      if (!mid) return Promise.resolve(viaDirect(mode));
+      return rpc("tl_form_rows", { p_table: table, p_member_id: mid }).then(function (r) {
+        if (r.error || !Array.isArray(r.data)) { console.warn("tl_form_rows feilet – bruker gammel måte:", r.error && (r.error.message || r.error)); return viaDirect(mode); }
+        var rows = applyOps(r.data, ops);
+        if (mode === "maybe") return { data: rows[0] || null, error: null };
+        if (mode === "single") return rows.length ? { data: rows[0], error: null } : { data: null, error: { message: "Ingen rad" } };
+        return { data: rows, error: null };
+      }, function () { return viaDirect(mode); });
+    }
+    var b = {};
+    ["eq", "in", "ilike"].forEach(function (m) { b[m] = function (c, v) { ops.push([m, c, v]); return b; }; });
+    b.order = function (c, o) { ops.push(["order", c, o]); return b; };
+    b.limit = function (n) { ops.push(["limit", n]); return b; };
+    b.maybeSingle = function () { return run("maybe"); };
+    b.single = function () { return run("single"); };
+    b.then = function (res, rej) { return run("list").then(res, rej); };
+    return b;
+  }
+  return new Proxy(client, {
+    get: function (t, k) {
+      if (k === "__tlSecureForms") return true;
+      if (k === "from") return function (table) {
+        if (TABLES.indexOf(table) < 0) return direct(table);
+        var real = direct(table);
+        return { select: function (cols) { return select(table, cols); }, insert: real.insert.bind(real), upsert: real.upsert.bind(real) };
+      };
+      var v = t[k];
+      return typeof v === "function" ? v.bind(t) : v;
+    }
+  });
+};
+</script>
+<div id="tlCustomerValuesOnlySlim"></div>
+
+<style>
+  #tlCustomerValuesOnlySlim{
+    position:relative;
+    width:100%;
+    max-width:100%;
+    margin:0 auto;
+    padding:0;
+    font-family:Inter, Arial, sans-serif;
+    background:transparent;
+    isolation:isolate;
+    overflow-x:hidden;
+    overflow-y:visible;
+  }
+
+  #tlCustomerValuesOnlySlim,
+  #tlCustomerValuesOnlySlim.has-values{
+    padding:8px 0 10px !important;
+    /* Helt svart – fadingen ned i appen kommer fra kodeblokken under i movement.os.
+       Svart ligger i koden selv, så den ikke forsvinner om blokken lages på nytt. */
+    background:#000 !important;
+  }
+  #tlCustomerValuesOnlySlim.has-values::before,
+  #tlCustomerValuesOnlySlim.has-values::after{ display:none !important; }
+
+  #tlCustomerValuesOnlySlim.has-values::before{
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:8px;
+    height:24px;
+    background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.05) 36%, rgba(0,0,0,0.12) 68%, rgba(0,0,0,0.16) 100%);
+    filter:blur(10px);
+    opacity:.55;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  #tlCustomerValuesOnlySlim.has-values::after{
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:0;
+    height:16px;
+    background:linear-gradient(180deg, rgba(246,241,233,0) 0%, rgba(246,241,233,0.05) 34%, rgba(246,241,233,0.14) 58%, rgba(246,241,233,0.30) 78%, rgba(246,241,233,0.58) 92%, #F6F1E9 100%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  #tlCustomerValuesOnlySlim *{
+    box-sizing:border-box;
+  }
+
+  #tlCustomerValuesOnlySlim .tl-values-strip{
+    display:none;
+    width:100%;
+    max-width:100%;
+    background:transparent;
+    position:relative;
+    z-index:2;
+  }
+
+  #tlCustomerValuesOnlySlim .tl-values-strip.show{
+    display:block;
+    padding-bottom:7px;
+  }
+
+  #tlCustomerValuesOnlySlim .tl-values-inner{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    flex-wrap:wrap;
+    min-height:20px;
+    min-width:0;
+    width:100%;
+    max-width:100%;
+    padding:0;
+    background:transparent;
+  }
+
+  #tlCustomerValuesOnlySlim .tl-values-label{
+    display:inline-flex;
+    align-items:center;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+
+  #tlCustomerValuesOnlySlim .tl-values-heart{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:9px;
+    line-height:1;
+    flex-shrink:0;
+    filter:drop-shadow(0 0 6px rgba(255,120,170,.28));
+  }
+
+  #tlCustomerValuesOnlySlim .tl-values-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    flex-wrap:wrap;
+    min-width:0;
+    max-width:100%;
+  }
+
+  #tlCustomerValuesOnlySlim .tl-chip{
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:25px;
+    max-width:100%;
+    min-width:0;
+    padding:0 8px;
+    border-radius:999px;
+    font-size:10px;
+    line-height:1;
+    font-weight:700;
+    letter-spacing:.01em;
+    color:#f8fbff;
+    white-space:nowrap;
+    border:1px solid rgba(255,255,255,.08);
+    background:linear-gradient(180deg, rgba(255,255,255,.05) 0%, rgba(255,255,255,.02) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05), inset 0 -1px 0 rgba(255,255,255,.02), 0 4px 12px rgba(0,0,0,.18);
+    overflow:hidden;
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+  }
+
+  #tlCustomerValuesOnlySlim .tl-chip::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0));
+    pointer-events:none;
+    opacity:.95;
+  }
+
+  #tlCustomerValuesOnlySlim .tl-chip.c1{
+    background:linear-gradient(180deg, rgba(96,255,214,.20) 0%, rgba(96,255,214,.08) 100%);
+    border-color:rgba(96,255,214,.24);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 -1px 0 rgba(255,255,255,.02), 0 6px 16px rgba(0,0,0,.20), 0 0 16px rgba(96,255,214,.10);
+  }
+
+  #tlCustomerValuesOnlySlim .tl-chip.c2{
+    background:linear-gradient(180deg, rgba(255,184,120,.20) 0%, rgba(255,184,120,.08) 100%);
+    border-color:rgba(255,184,120,.24);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 -1px 0 rgba(255,255,255,.02), 0 6px 16px rgba(0,0,0,.20), 0 0 16px rgba(255,184,120,.10);
+  }
+
+  #tlCustomerValuesOnlySlim .tl-chip.c3{
+    background:linear-gradient(180deg, rgba(153,149,255,.22) 0%, rgba(153,149,255,.08) 100%);
+    border-color:rgba(153,149,255,.24);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 -1px 0 rgba(255,255,255,.02), 0 6px 16px rgba(0,0,0,.20), 0 0 16px rgba(153,149,255,.10);
+  }
+
+  #tlCustomerValuesOnlySlim .tl-chip.c4{
+    background:linear-gradient(180deg, rgba(138,205,255,.20) 0%, rgba(138,205,255,.08) 100%);
+    border-color:rgba(138,205,255,.24);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 -1px 0 rgba(255,255,255,.02), 0 6px 16px rgba(0,0,0,.20), 0 0 16px rgba(138,205,255,.10);
+  }
+
+  #tlCustomerValuesOnlySlim .tl-chip.c5{
+    background:linear-gradient(180deg, rgba(255,214,133,.22) 0%, rgba(255,214,133,.08) 100%);
+    border-color:rgba(255,214,133,.24);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 -1px 0 rgba(255,255,255,.02), 0 6px 16px rgba(0,0,0,.20), 0 0 16px rgba(255,214,133,.10);
+  }
+
+  /* ── Hovedmål ── */
+  #tlCustomerValuesOnlySlim .tl-goals{ display:none; position:relative; z-index:2; padding:2px 10px 6px; }
+  #tlCustomerValuesOnlySlim .tl-goals.show{ display:block; }
+  #tlCustomerValuesOnlySlim .tl-goals-row{ display:flex; align-items:center; justify-content:center; gap:4px; flex-wrap:wrap; }
+  #tlCustomerValuesOnlySlim .tl-goal{ display:inline-flex; align-items:center; gap:5px; min-height:25px; max-width:100%; padding:0 10px; border-radius:999px;
+    font-size:10.5px; font-weight:700; color:#fff7e6; border:1px solid rgba(255,214,133,.35);
+    background:linear-gradient(180deg, rgba(255,214,133,.16), rgba(255,214,133,.05)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #tlCustomerValuesOnlySlim .tl-goal i{ font-style:normal; font-size:8.5px; font-weight:800; color:#ffd685; letter-spacing:.04em; text-transform:uppercase; opacity:.85; }
+  #tlCustomerValuesOnlySlim .tl-goal-btn{ min-height:25px; padding:0 10px; border-radius:999px; border:1px dashed rgba(255,214,133,.45); background:transparent;
+    color:#ffd685; font:inherit; font-size:10.5px; font-weight:800; cursor:pointer; }
+  #tlCustomerValuesOnlySlim .tl-goal-panel{ margin:8px auto 2px; max-width:440px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
+    border-radius:14px; padding:10px; display:grid; gap:8px; color:#f8fbff; font-size:12.5px; }
+  #tlCustomerValuesOnlySlim .tl-goal-panel b{ font-size:12.5px; }
+  #tlCustomerValuesOnlySlim .tl-gp-item{ display:flex; align-items:center; gap:8px; }
+  #tlCustomerValuesOnlySlim .tl-gp-item span{ flex:1; min-width:0; }
+  #tlCustomerValuesOnlySlim .tl-gp-item small{ display:block; color:rgba(255,255,255,.55); font-size:10.5px; }
+  #tlCustomerValuesOnlySlim .tl-gp-item.reached span{ text-decoration:line-through; opacity:.6; }
+  #tlCustomerValuesOnlySlim .tl-gp-item button, #tlCustomerValuesOnlySlim .tl-gp-add button{ min-height:30px; padding:0 10px; border-radius:10px;
+    border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.08); color:#fff; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+  #tlCustomerValuesOnlySlim .tl-gp-add{ display:flex; gap:6px; }
+  #tlCustomerValuesOnlySlim .tl-gp-add input{ flex:1; min-width:0; min-height:34px; border-radius:10px; border:1px solid rgba(255,255,255,.18);
+    background:rgba(0,0,0,.35); color:#fff; font:inherit; font-size:16px; padding:0 10px; }
+  #tlCustomerValuesOnlySlim .tl-gp-add button{ background:#ffd685; color:#1b1408; border-color:#ffd685; }
+
+  @media (max-width:760px){
+    #tlCustomerValuesOnlySlim,
+    #tlCustomerValuesOnlySlim.has-values{
+      padding:6px 0 8px !important;
+    }
+
+    #tlCustomerValuesOnlySlim.has-values::before{
+      left:0;
+      right:0;
+      bottom:7px;
+      height:20px;
+      background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.04) 38%, rgba(0,0,0,0.10) 68%, rgba(0,0,0,0.13) 100%);
+      filter:blur(8px);
+      opacity:.5;
+    }
+
+    #tlCustomerValuesOnlySlim.has-values::after{
+      height:14px;
+      background:linear-gradient(180deg, rgba(246,241,233,0) 0%, rgba(246,241,233,0.04) 36%, rgba(246,241,233,0.11) 60%, rgba(246,241,233,0.24) 80%, rgba(246,241,233,0.52) 92%, #F6F1E9 100%);
+    }
+
+    #tlCustomerValuesOnlySlim .tl-values-inner{
+      gap:3px;
+    }
+
+    #tlCustomerValuesOnlySlim .tl-chip{
+      min-height:20px;
+      padding:0 11px;
+      font-size:9px;
+      max-width:100%;
+    }
+
+    #tlCustomerValuesOnlySlim .tl-values-strip.show{
+      padding-bottom:6px;
+    }
+  }
+</style>
+
+<script>
+(function () {
+  var root = document.getElementById('tlCustomerValuesOnlySlim');
+  if (!root) return;
+
+  root.innerHTML =
+    '<div class="tl-values-strip" id="tlValuesStrip">' +
+      '<div class="tl-values-inner">' +
+        '<div class="tl-values-label">' +
+          '<span class="tl-values-heart">💗</span>' +
+        '</div>' +
+        '<div class="tl-values-row" id="tlValuesRow"></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="tl-goals" id="tlGoals"><div class="tl-goals-row" id="tlGoalsRow"></div><div id="tlGoalPanel"></div></div>';
+
+  var strip = document.getElementById('tlValuesStrip');
+  var valuesRow = document.getElementById('tlValuesRow');
+
+  function normalizeName(value) {
+    return String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  function normalizeEmail(value) {
+    return String(value || '')
+      .trim()
+      .toLowerCase();
+  }
+
+  // Sist viste verdier og mål huskes på telefonen og vises med en gang neste gang,
+  // så stripa ikke dukker opp etter resten av appen (2026-11-14).
+  var CACHE_KEY = 'tl_top_strip_v1', cachedMid = '';
+  function readCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { return null; } }
+  function writeCache(part) {
+    try {
+      var c = readCache() || {}, mid = memberId();
+      if (mid && c.mid && c.mid !== mid) c = {};
+      if (mid) c.mid = mid;
+      for (var k in part) c[k] = part[k];
+      localStorage.setItem(CACHE_KEY, JSON.stringify(c));
+    } catch (e) {}
+  }
+  var hasValues = false;
+  function syncRoot() { root.classList.toggle('has-values', hasValues || goalsBox.classList.contains('show')); }
+  function renderValues(values, fromCache) {
+    var clean = Array.isArray(values) ? values.filter(Boolean).slice(0, 5) : [];
+    if (!fromCache) writeCache({ values: clean });
+
+    if (clean.length < 3) {
+      valuesRow.innerHTML = '';
+      strip.classList.remove('show');
+      hasValues = false; syncRoot();
+      return;
+    }
+    hasValues = true;
+
+    valuesRow.innerHTML = '';
+
+    clean.forEach(function (value, index) {
+      var chip = document.createElement('div');
+      chip.className = 'tl-chip c' + ((index % 5) + 1);
+      chip.textContent = value;
+      valuesRow.appendChild(chip);
+    });
+
+    strip.classList.add('show');
+    syncRoot();
+  }
+
+  // ── Hovedmål: kunden setter egne, coachen kan sette fra dashbordet (state_json.mainGoals) ──
+  var goalsBox = document.getElementById('tlGoals');
+  var goalsRow = document.getElementById('tlGoalsRow');
+  var goalPanel = document.getElementById('tlGoalPanel');
+  var goals = [], goalsReady = false, panelOpen = false, sbClient = null;
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function memberId() { var m = window.MVT_memberData || {}; var id = String(m.id || m.member_id || '').trim(); return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? id : ''; }
+  function activeGoals() { return goals.filter(function (g) { return g && !g.removedAt; }); }
+  function renderGoals() {
+    var mid = memberId() || cachedMid;
+    if (!goalsReady || !mid) { goalsBox.classList.remove('show'); syncRoot(); return; }
+    var act = activeGoals(), open = act.filter(function (g) { return g.status !== 'nådd'; });
+    var chips = open.slice(0, 3).map(function (g) { return '<span class="tl-goal" title="' + esc(g.text) + '">🎯 ' + esc(g.text) + '</span>'; }).join('');
+    // Første side viser bare målene – selve målsettingen skjer et annet sted
+    if (!open.length) { goalsBox.classList.remove('show'); goalsRow.innerHTML = ''; goalPanel.innerHTML = ''; syncRoot(); return; }
+    goalsRow.innerHTML = chips;
+    panelOpen = false;
+    if (panelOpen) {
+      goalPanel.innerHTML = '<div class="tl-goal-panel"><b>Mine hovedmål</b>' +
+        (act.length ? act.map(function (g) {
+          return '<div class="tl-gp-item' + (g.status === 'nådd' ? ' reached' : '') + '" data-gid="' + esc(g.id) + '"><span>' + esc(g.text) + '<small>' + (g.by === 'coach' ? 'Satt av coachen' : 'Satt av deg') + (g.status === 'nådd' ? ' · nådd 🎉' : '') + '</small></span>' +
+            '<button type="button" data-greach>' + (g.status === 'nådd' ? '↩' : '✓ Nådd') + '</button>' + (g.by === 'coach' ? '' : '<button type="button" data-gdel aria-label="Fjern målet">✕</button>') + '</div>';
+        }).join('') : '<span style="opacity:.7">Hva vil du oppnå? Skriv ett til tre mål.</span>') +
+        (open.length < 3 ? '<div class="tl-gp-add"><input id="tlGoalNew" maxlength="80" placeholder="F.eks. «Gå ned 5 kg innen sommeren»" aria-label="Nytt hovedmål"><button type="button" data-gadd>Legg til</button></div>' : '') +
+        '<div style="text-align:right"><button type="button" data-gclose style="background:none;border:0;color:rgba(255,255,255,.7);font:inherit;font-size:12px;cursor:pointer">Ferdig</button></div></div>';
+    } else goalPanel.innerHTML = '';
+    goalsBox.classList.add('show');
+    syncRoot();
+  }
+  function putGoal(item) {
+    var m = window.MVT_memberData || {};
+    if (!sbClient) return Promise.resolve(false);
+    var tryOnce = function () { return sbClient.rpc('upsert_movement_plan_list_item', { p_member_id: memberId(), p_member_name: m.name || '', p_field: 'mainGoals', p_item: item }).then(function (r) { return !r.error; }, function () { return false; }); };
+    // Ingen feilmeldinger til kunden – prøv igjen i stillhet
+    return tryOnce().then(function (ok) { return ok || new Promise(function (res) { setTimeout(function () { tryOnce().then(res); }, 2500); }); });
+  }
+  function saveGoal(item) {
+    goals = goals.filter(function (g) { return g.id !== item.id; }).concat(item);
+    renderGoals();
+    putGoal(item);
+  }
+  goalsBox.addEventListener('click', function (e) {
+    if (e.target.closest('[data-gopen]')) { panelOpen = !panelOpen; renderGoals(); if (panelOpen) { var i = document.getElementById('tlGoalNew'); if (i && !activeGoals().length) i.focus(); } return; }
+    if (e.target.closest('[data-gclose]')) { panelOpen = false; renderGoals(); return; }
+    var row = e.target.closest('[data-gid]'); var g = row && goals.find(function (x) { return x.id === row.dataset.gid; });
+    var now = new Date().toISOString();
+    if (g && e.target.closest('[data-greach]')) { saveGoal(Object.assign({}, g, g.status === 'nådd' ? { status: 'aktiv', reachedAt: '' } : { status: 'nådd', reachedAt: now }, { updatedAt: now })); return; }
+    if (g && e.target.closest('[data-gdel]')) { saveGoal(Object.assign({}, g, { removedAt: now })); return; }
+    if (e.target.closest('[data-gadd]')) {
+      var inp = document.getElementById('tlGoalNew'); var t = inp ? inp.value.trim() : '';
+      if (!t) { if (inp) inp.focus(); return; }
+      saveGoal({ id: 'mg-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: t.slice(0, 80), by: 'me', status: 'aktiv', createdAt: now });
+    }
+  });
+  goalsBox.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'tlGoalNew') { var b = goalsBox.querySelector('[data-gadd]'); if (b) b.click(); } });
+  function loadGoals(client, tries) {
+    sbClient = client;
+    var mid = memberId();
+    if (!mid) { if ((tries || 0) < 120) setTimeout(function () { loadGoals(client, (tries || 0) + 1); }, 500); return; }
+    client.rpc('tl_plan_get', { p_member_id: mid }).then(function (r) {
+      var st = r && r.data && r.data.state_json; try { if (typeof st === 'string') st = JSON.parse(st); } catch (er) { st = null; }
+      goals = st && Array.isArray(st.mainGoals) ? st.mainGoals : [];
+      goalsReady = true; renderGoals();
+      writeCache({ goals: goals });
+    }, function () {});
+  }
+
+  function getKeys() {
+    var member = window.MVT_memberData || {};
+    var params = new URLSearchParams(window.location.search);
+
+    return {
+      directCustomerId: String(
+        params.get('customer_id') ||
+        params.get('internal_customer_id') ||
+        params.get('tl_customer_id') ||
+        member.internal_customer_id ||
+        member.tl_customer_id ||
+        ''
+      ).trim(),
+
+      movementCustomerId: String(
+        member.movement_customer_id ||
+        member.movementCustomerId ||
+        member.member_id ||
+        member.id ||
+        params.get('movement_customer_id') ||
+        params.get('movementCustomerId') ||
+        params.get('movement_member_id') ||
+        params.get('member_id') ||
+        ''
+      ).trim(),
+
+      customerName: String(
+        member.name ||
+        member.full_name ||
+        [member.first_name, member.last_name].filter(Boolean).join(' ').trim() ||
+        member.customer_name ||
+        params.get('customer_name') ||
+        params.get('name') ||
+        ''
+      ).trim(),
+
+      customerEmail: normalizeEmail(
+        member.email ||
+        member.member_email ||
+        member.customer_email ||
+        params.get('email') ||
+        ''
+      )
+    };
+  }
+
+  function extractDisplayValues(row) {
+    if (!row) return [];
+
+    var formValues = row.form_values && typeof row.form_values === 'object' ? row.form_values : null;
+    var pref = formValues && String(formValues.display_count_preference || '').trim() === '5' ? 5 : 3;
+
+    if (formValues) {
+      if (pref === 5 && Array.isArray(formValues.top_5) && formValues.top_5.filter(Boolean).length >= 5) {
+        return formValues.top_5.filter(Boolean).slice(0, 5);
+      }
+      if (Array.isArray(formValues.display_values) && formValues.display_values.filter(Boolean).length >= 3) {
+        return formValues.display_values.filter(Boolean).slice(0, pref);
+      }
+      if (Array.isArray(formValues.top_3) && formValues.top_3.filter(Boolean).length >= 3) {
+        return formValues.top_3.filter(Boolean).slice(0, 3);
+      }
+    }
+
+    return [row.value_1, row.value_2, row.value_3].filter(Boolean).slice(0, 3);
+  }
+
+  function loadSupabase(callback) {
+    if (window.supabase && window.supabase.createClient) {
+      callback();
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    script.onload = callback;
+    script.onerror = function () {
+      console.error('Klarte ikke å laste Supabase');
+    };
+    document.head.appendChild(script);
+  }
+
+  // movement.os legger inn kunden (MVT_memberData) litt etter at siden åpnes –
+  // vent på den (inntil ett minutt) før verdiene og målene hentes.
+  function whenMember(cb, tries) {
+    var m = window.MVT_memberData || {};
+    if (m.id || m.member_id || m.movement_customer_id || (tries || 0) >= 120) { cb(); return; }
+    setTimeout(function () { whenMember(cb, (tries || 0) + 1); }, 500);
+  }
+
+  (function showCached() {
+    var c = readCache(); if (!c || !c.mid) return;
+    var now = memberId(); if (now && now !== c.mid) return;   // annen kunde på samme telefon
+    cachedMid = c.mid;
+    if (Array.isArray(c.values) && c.values.length >= 3) renderValues(c.values, true);
+    if (Array.isArray(c.goals)) { goals = c.goals; goalsReady = true; renderGoals(); }
+  })();
+  loadSupabase(function () { whenMember(start); });
+  function start() {
+    try {
+      if (!window.supabase || !window.supabase.createClient) return;
+
+      var supabase = (window.tlSecureForms || function (c) { return c; })(window.supabase.createClient(
+        'https://cpqbdorxilssxylkqdkt.supabase.co',
+        'sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd',
+        {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false
+          }
+        }
+      ));
+
+      var keys = getKeys();
+      var latestValueRow = null;
+      loadGoals(supabase);
+
+      function finish() {
+        renderValues(extractDisplayValues(latestValueRow));
+      }
+
+      function findValuesByName() {
+        if (!keys.customerName || latestValueRow) {
+          finish();
+          return;
+        }
+
+        supabase
+          .from('tro_livsstil_verdier')
+          .select('customer_id, movement_customer_id, name, created_at, value_1, value_2, value_3, form_values')
+          .order('created_at', { ascending: false })
+          .limit(200)
+          .then(function (res) {
+            if (!res.error && Array.isArray(res.data)) {
+              var wanted = normalizeName(keys.customerName);
+              latestValueRow = res.data.find(function (r) {
+                return normalizeName(r.name) === wanted && r.value_1 && r.value_2 && r.value_3;
+              }) || null;
+            }
+            finish();
+          })
+          .catch(function () {
+            finish();
+          });
+      }
+
+      function findValuesByMovementId(movementId) {
+        if (!movementId || latestValueRow) {
+          findValuesByName();
+          return;
+        }
+
+        supabase
+          .from('tro_livsstil_verdier')
+          .select('customer_id, movement_customer_id, name, created_at, value_1, value_2, value_3, form_values')
+          .eq('movement_customer_id', movementId)
+          .order('created_at', { ascending: false })
+          .limit(20)
+          .then(function (res) {
+            if (!res.error && Array.isArray(res.data)) {
+              latestValueRow = res.data.find(function (r) {
+                return r.value_1 && r.value_2 && r.value_3;
+              }) || null;
+            }
+            findValuesByName();
+          })
+          .catch(function () {
+            findValuesByName();
+          });
+      }
+
+      function findValuesByCustomerId(customer) {
+        var customerId = customer && customer.id ? String(customer.id).trim() : keys.directCustomerId;
+
+        if (!customerId) {
+          findValuesByMovementId(customer && customer.movement_customer_id ? String(customer.movement_customer_id).trim() : keys.movementCustomerId);
+          return;
+        }
+
+        supabase
+          .from('tro_livsstil_verdier')
+          .select('customer_id, movement_customer_id, name, created_at, value_1, value_2, value_3, form_values')
+          .eq('customer_id', customerId)
+          .order('created_at', { ascending: false })
+          .limit(20)
+          .then(function (res) {
+            if (!res.error && Array.isArray(res.data)) {
+              latestValueRow = res.data.find(function (r) {
+                return r.value_1 && r.value_2 && r.value_3;
+              }) || null;
+            }
+            findValuesByMovementId(customer && customer.movement_customer_id ? String(customer.movement_customer_id).trim() : keys.movementCustomerId);
+          })
+          .catch(function () {
+            findValuesByMovementId(customer && customer.movement_customer_id ? String(customer.movement_customer_id).trim() : keys.movementCustomerId);
+          });
+      }
+
+      supabase
+        .rpc('tl_match_customer_for_widget', {
+          p_customer_id: keys.directCustomerId || null,
+          p_movement_customer_id: keys.movementCustomerId || null,
+          p_name: keys.customerName || null,
+          p_email: keys.customerEmail || null
+        })
+        .then(function (res) {
+          var row = null;
+          if (!res.error) {
+            row = Array.isArray(res.data) ? res.data[0] : res.data;
+          }
+          findValuesByCustomerId(row || null);
+        })
+        .catch(function () {
+          findValuesByCustomerId(null);
+        });
+    } catch (err) {
+      console.error('Feil ved henting av verdier:', err);
+      renderValues([]);
+    }
+  }
+})();
+</script>
+
+<!-- globalt-sok.html: søkefelt for forsiden. PR. NÅ (2026-09-16) søker det i
+     matoppskriftene (middag/lunsj/frokost, fra sok-oppskrifter.html,
+     sok-oppskrifter-lunsj.html, sok-oppskrifter-frokost.html) OG i Verd å
+     vite-artiklene (verd-og-vite/vagusnerven.html, verd-og-vite/hrv.html) —
+     se PAGES-arrayet lenger ned. Resten av appens sider (trening, mat-
+     verktøy, tro/andakt, verdier, coaching) er fortsatt PAUSET: koden ligger
+     klar men avslått i en kommentar rett under PAGES (søk etter "PAUSET")
+     — fjern kommentaren og fyll inn riktige URL-er i PAGE_URLS når brukeren
+     gir beskjed. OBS: Verd å vite-URL-ene i PAGE_URLS følger filnavn-
+     mønsteret fra resten av filen (/verd-og-vite/<filnavn>) men er IKKE
+     bekreftet mot den faktiske ruten på movement.os — rett opp om den
+     ekte URL-en er annerledes.
+
+     Klikk på en oppskrift kaller window.openRecipeModal(id) direkte — samme
+     popup som vanekalenderen på forsiden bruker for "Dagens middag" osv.
+     Krever at vanekalender.html (som nå eksporterer denne funksjonen globalt,
+     se toppen av dens IIFE) er limt inn på SAMME side som dette søkefeltet.
+     Er den ikke det, vises en beskjed i stedet for et knekt lenke-forsøk.
+     (De tre sok-oppskrifter*.html-filene har fortsatt en ?open=<id>-håndtering
+     liggende fra en tidligere versjon — ufarlig, men brukes ikke lenger herfra.) -->
+<div class="gsw-wrap">
+  <div class="gsw-box">
+    <svg class="gsw-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+      <path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <input type="text" id="gswInput" class="gsw-input" placeholder="Søk i app" autocomplete="off" />
+    <button type="button" id="gswClear" class="gsw-clear" aria-label="Tøm søk" style="display:none;">×</button>
+  </div>
+  <div id="gswResults" class="gsw-results"></div>
+</div>
+
+<style>
+  /* Fargetokenene under er hentet fra index.html sitt :root, slik at søkefeltet
+     ser ut som en naturlig del av appen i stedet for å låne paletten fra en
+     underside. Bytt gjerne tallene hvis forsidens tema endres. */
+  .gsw-wrap{
+    --gsw-violet:#6f35b5; --gsw-purple:#4b1f78; --gsw-text:#233746; --gsw-muted:#6f7d86;
+    --gsw-line:#e9e0d6; --gsw-bg:#fffefb;
+    --gsw-shadow-sm:0 10px 24px rgba(44,58,69,.08); --gsw-shadow-lg:0 24px 60px rgba(44,58,69,.16);
+    position:relative; max-width:560px; width:100%; margin:0 auto;
+    font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  }
+  .gsw-box{
+    display:flex; align-items:center; gap:10px;
+    background:linear-gradient(180deg,#ffffff,#fffdfa);
+    border:1px solid #e7e0ec; border-radius:999px; padding:14px 18px;
+    box-shadow:var(--gsw-shadow-sm);
+    transition:box-shadow .18s ease, border-color .18s ease;
+  }
+  .gsw-box:focus-within{
+    border-color:#d9c8ee;
+    box-shadow:var(--gsw-shadow-sm), 0 0 0 4px rgba(111,53,181,.10);
+  }
+  .gsw-icon{ width:19px; height:19px; color:var(--gsw-violet); flex:none; }
+  .gsw-input{ flex:1; border:none; outline:none; background:transparent; font-size:15.5px; font-weight:600;
+    color:var(--gsw-text); min-width:0; }
+  .gsw-input::placeholder{ color:var(--gsw-muted); font-weight:500; }
+  .gsw-clear{ border:none; background:#f4efe8; color:var(--gsw-muted); width:24px; height:24px;
+    border-radius:50%; font-size:15px; line-height:1; cursor:pointer; flex:none;
+    display:flex; align-items:center; justify-content:center; transition:background .15s ease; }
+  .gsw-clear:hover{ background:#ecc; }
+  .gsw-results{
+    position:absolute; left:0; right:0; top:calc(100% + 10px);
+    background:var(--gsw-bg); border:1px solid var(--gsw-line); border-radius:20px;
+    box-shadow:var(--gsw-shadow-lg); overflow:hidden; z-index:40; max-height:420px; overflow-y:auto;
+    opacity:0; transform:translateY(-6px) scale(.99); visibility:hidden; pointer-events:none;
+    transition:opacity .16s ease, transform .16s ease, visibility .16s;
+  }
+  .gsw-results.show{ opacity:1; transform:translateY(0) scale(1); visibility:visible; pointer-events:auto; }
+  .gsw-row{ display:flex; align-items:center; gap:12px; width:100%; padding:13px 18px; background:none;
+    border:none; border-bottom:1px solid var(--gsw-line); text-align:left; cursor:pointer;
+    transition:background .12s ease; }
+  .gsw-row:last-child{ border-bottom:none; }
+  .gsw-row:hover, .gsw-row:focus-visible{ background:rgba(111,53,181,.06); }
+  .gsw-row-title{ flex:1; min-width:0; font-size:14.5px; font-weight:700; color:var(--gsw-text);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .gsw-row-tag{ flex:none; font-size:10.5px; font-weight:800; letter-spacing:.02em;
+    padding:5px 11px; border-radius:999px; }
+  /* Middag: peach — samme toner som "Dagens middag"-kortet på forsiden */
+  .gsw-tag-m{ background:linear-gradient(180deg,#fde9df,#fff5f0); border:1px solid #f0d6cb; color:#7a4b39; }
+  /* Lunsj: mint — samme grønntone som "ok"-status i appen */
+  .gsw-tag-l{ background:linear-gradient(180deg,#dff3e5,#eef9f1); border:1px solid #cfe4d5; color:#427257; }
+  /* Frokost: gult — samme tone som "warn"-status i appen */
+  .gsw-tag-f{ background:linear-gradient(180deg,#f9f1cc,#fff8ec); border:1px solid #ecdab2; color:#8a6d2c; }
+  /* Trening: rose */
+  .gsw-tag-t{ background:linear-gradient(180deg,#f9e3eb,#fef4f7); border:1px solid #f0cfdd; color:#9a4a6a; }
+  /* Helse/verktøy: blå */
+  .gsw-tag-h{ background:linear-gradient(180deg,#e9f1fb,#f4f9fe); border:1px solid #d7e6f2; color:#31516a; }
+  /* Verdier: kremgull, brand-fargen */
+  .gsw-tag-v{ background:linear-gradient(180deg,#f4efe8,#fffdfa); border:1px solid #e6ddd3; color:var(--gsw-purple); }
+  /* Tro/andakt: lavendel */
+  .gsw-tag-a{ background:linear-gradient(180deg,#eee8fb,#f7f4fd); border:1px solid #ddd0ef; color:#5b4f79; }
+  /* Coaching: gråblå */
+  .gsw-tag-c{ background:linear-gradient(180deg,#eef2f6,#f8fafb); border:1px solid #dfe6ec; color:#45606f; }
+  /* Verd å vite: salvie/mint, samme aksentfarge som Verd og Vite-artiklenes --accent */
+  .gsw-tag-vv{ background:linear-gradient(180deg,#e9f3ec,#f6fbf7); border:1px solid #d3e6da; color:#3f6a54; }
+  .gsw-empty{ padding:20px 18px; text-align:center; color:var(--gsw-muted); font-size:13.5px; font-weight:600; }
+  .gsw-more{ padding:11px 18px; text-align:center; color:var(--gsw-muted); font-size:12px; font-weight:600; }
+</style>
+
+<script data-tl-widget="globalt-sok">
+(function(){
+  // ---- 1) Fyll inn ekte movement.os-URL-er her (bytt ut plassholderne).
+  // Oppskrifter (middag/lunsj/frokost) trenger IKKE lenger URL her — de åpnes
+  // direkte via window.openRecipeModal(), samme popup som vanekalenderen på
+  // forsiden bruker (se eksporten lagt til øverst i vanekalender.html sin
+  // IIFE). PAGE_URLS under er kun for de andre sidene (PAUSET, se pkt. 3). ----
+  var PAGE_URLS = {
+    // trening
+    styrkevalg:      "/helse/styrkevalg-helse",         // styrkevalg-helse.html
+    // Bekreftet live-URL 2026-09-16: https://tro-og-livsstil.mvt.so/bevegelse/utholdenhet
+    utholdenhet:     "kondisjon.html",           // utholdenhetsvalg-helse.html
+    // Bekreftet live-URL 2026-09-16: https://tro-og-livsstil.mvt.so/bevegelse/styrke
+    enSterkKropp:    "styrke.html",                // en-sterk-kropp.html
+    // Bekreftet live-URL 2026-09-16: https://tro-og-livsstil.mvt.so/bevegelse/beveglighet
+    // (OBS: "beveglighet" er slik URL-en faktisk staves live, ikke en skrivefeil her)
+    enMykKropp:      "toying.html",           // en-myk-kropp.html
+    ettSterktHjerte: "/helse/ett-sterkt-hjerte",        // ett-sterkt-hjerte.html
+    intervall4x4:    "/helse/intervall-4x4-timer",      // intervall-4x4-timer.html
+    vanekalender:    "/helse/vanekalender",             // vanekalender.html
+
+    // mat-verktøy og helse
+    minMeny:            "/helse/min-meny",              // min-meny.html
+    handleliste:        "/mat/handleliste",             // mat/handleliste.html
+    middagsplanlegger:  "/mat/middagsplanlegger",       // mat/middagsplanlegger.html
+    oppskriftPlanlegger:"/mat/oppskrift-planlegger",    // mat/oppskrift-planlegger.html
+    oppskriftsmal:      "/mat/maltidsmal-oppskrift",    // mat/maltidsmal-oppskrift.html
+    minHelse:           "/helse/min-helse-1to1",        // helse/min-helse-1to1.html
+    vitaminB12:         "/helse/vitamin-b12",           // helse/vitamin-b12.html
+
+    // tro / andakt
+    aandeligePraksiser: "/helse/aandelige-praksiser",   // helse/aandelige-praksiser.html
+    andakterVelg:       "/helse/andakter-velg",         // helse/andakter-velg.html
+
+    // verdier
+    verdier:             "/verdier/verdier",                  // verdier/verdier.html
+    grunnmuren:          "/verdier/grunnmuren",               // verdier/grunnmuren.html
+    identitet:           "/verdier/identitet",                // verdier/identitet.html
+    identitetRollefokus: "/verdier/identitet-rollefokus",     // verdier/identitet-rollefokus.html
+    indreVekst:          "/verdier/indre-vekst",               // verdier/indre-vekst.html
+    livshjul:            "/verdier/livshjul-tro-og-helse",     // verdier/livshjul-tro-og-helse.html
+    maalhierarki:        "/verdier/maalhierarki",              // verdier/maalhierarki.html
+
+    // coaching
+    minSide:         "/coaching/min-side",                 // coaching/min-side.html
+    gruppesamling:   "/coaching/gruppeveiledning",          // coaching/gruppeveiledning.html
+    gruppeoversikt:  "/coaching/gruppeveiledning-oversikt", // coaching/gruppeveiledning-oversikt.html
+
+    // Verd å vite — bekreftede live-URL-er 2026-09-16:
+    // https://tro-og-livsstil.mvt.so/verd-å-vite/verd-å-vite-om-vagusnerven
+    // https://tro-og-livsstil.mvt.so/verd-å-vite/verd-å-vite-om-hrv
+    // Mønster: /verd-å-vite/verd-å-vite-om-<tema> — helt annerledes enn de
+    // lokale filnavnene (vagusnerven.html, hrv.html), som ventet.
+    vagusnerven: "vagus.html", // verd-og-vite/vagusnerven.html
+    hrv:         "hrv.html",          // verd-og-vite/hrv.html
+    // Bekreftet av Kjetil 2026-11-10:
+    vv4x4:       "4x4.html" // verd-og-vite/4x4-intervaller.html
+  };
+
+  var FOCUS_LABELS = { lavkarbo: "Lavkarbo", vanlig: "Hverdagskost", glutenfri: "Glutenfri" };
+  var PROTEIN_LABELS = { biff:"biff", kjottdeig:"kjøttdeig", kylling:"kylling", laks:"laks", fisk:"fisk",
+    svin:"svin", reker:"reker", lam:"lam", vegetar:"vegetar" };
+  var KATEGORI_LABELS = { m:"Middag", l:"Lunsj", f:"Frokost" };
+
+  // ---- 2) Oppskrifter: [id, tittel, fokus, protein, kategori(m/l/f)] ----
+  // Hentet fra MENU_RECIPES i sok-oppskrifter.html / -lunsj.html / -frokost.html.
+  // Må oppdateres manuelt hvis nye oppskrifter legges til i de filene.
+  var RECIPES = [
+["biff-med-smorstekte-gronnsaker","Biff med smørstekte grønnsaker","lavkarbo","biff","m"],
+["blomkalris-med-kjottdeig-og-gronnsaker","Blomkålris med kjøttdeig og grønnsaker","lavkarbo","kjottdeig","m"],
+["burgertallerken-med-ost-og-coleslaw","Burgertallerken med ost og coleslaw","lavkarbo","kjottdeig","m"],
+["fylt-paprika-med-kjottdeig-og-ost","Fylt paprika med kjøttdeig og ost","lavkarbo","kjottdeig","m"],
+["kjottboller-i-tomatsaus-med-mozzarella","Kjøttboller i tomatsaus med mozzarella","lavkarbo","kjottdeig","m"],
+["kremet-rekepanne-med-squash","Kremet rekepanne med squash","lavkarbo","reker","m"],
+["kylling-i-karri-og-kokos","Kylling i karri og kokos","lavkarbo","kylling","m"],
+["kylling-med-brokkoli-og-kremet-hvitlokssaus","Kylling med brokkoli og kremet hvitløkssaus","lavkarbo","kylling","m"],
+["kyllinggrateng-med-blomkal-og-bacon","Kyllinggrateng med blomkål og bacon","lavkarbo","kylling","m"],
+["laks-med-blomkalmos-og-sitronsmor","Laks med blomkålmos og sitronsmør","lavkarbo","laks","m"],
+["svinefilet-med-sopp-og-kremet-saus","Svinefilet med sopp og kremet saus","lavkarbo","svin","m"],
+["tacobolle-med-kjottdeig-ost-og-avokado","Tacobolle med kjøttdeig, ost og avokado","lavkarbo","kjottdeig","m"],
+["fajitas-med-kylling","Fajitas med kylling","vanlig","kylling","m"],
+["fiskegrateng","Fiskegrateng","vanlig","fisk","m"],
+["fiskekaker-med-poteter-og-hvit-saus","Fiskekaker med poteter og myke grønnsaker","vanlig","fisk","m"],
+["gryte-med-hoyrygg-av-okse","Gryte med høyrygg av okse","vanlig","biff","m"],
+["hjemmelaget-hamburger-med-sotpotet","Hjemmelaget hamburger med søtpotet","vanlig","kjottdeig","m"],
+["honning-og-sennepsglasert-laks-med-poteter-og-brokkoli","Honning- og sennepsglasert laks med poteter og brokkoli","vanlig","laks","m"],
+["hvit-pizza-med-kylling-bacon-og-ruccola","Hvit pizza med kylling, bacon og ruccola","vanlig","kylling","m"],
+["kjottkaker-med-brun-saus","Kjøttkaker med brun saus","vanlig","kjottdeig","m"],
+["kyllingcurry-med-tomat-og-yoghurt","Kyllingcurry med tomat og yoghurt","vanlig","kylling","m"],
+["laks-poteter-og-tzatziki","Laks, poteter og tzatziki","vanlig","laks","m"],
+["spagetti-og-kjottsaus","Spagetti og kjøttsaus","vanlig","kjottdeig","m"],
+["taco","Taco","vanlig","kjottdeig","m"],
+["kjottdeig-i-kremet-soppsaus","Kjøttdeig i kremet soppsaus","lavkarbo","kjottdeig","m"],
+["kremet-blomkalsuppe-med-bacon","Kremet blomkålsuppe med bacon","lavkarbo","svin","m"],
+["kylling-med-pesto-og-mozzarella","Kylling med pesto og mozzarella","lavkarbo","kylling","m"],
+["kyllinglar-med-ovnsbakte-gronnsaker","Kyllinglår med ovnsbakte grønnsaker","lavkarbo","kylling","m"],
+["kyllingsalat-med-bacon-og-avokado","Kyllingsalat med bacon og avokado","lavkarbo","kylling","m"],
+["laks-i-form-med-spinat-og-feta","Laks i form med spinat og feta","lavkarbo","laks","m"],
+["ovnsbakt-aubergine-med-kjottsaus-og-ost","Ovnsbakt aubergine med kjøttsaus og ost","lavkarbo","kjottdeig","m"],
+["ovnsbakt-torsk-med-purre-og-smorsaus","Ovnsbakt torsk med purre og smørsaus","lavkarbo","fisk","m"],
+["squashlasagne","Squashlasagne","lavkarbo","kjottdeig","m"],
+["biff-i-black-bean-sauce","Biff i black bean sauce","vanlig","biff","m"],
+["fiskekaker","Fiskekaker med poteter og myke grønnsaker","vanlig","fisk","m"],
+["friske-varruller","Friske vårruller","vanlig","reker","m"],
+["god-kyllingsuppe","Indisk kyllingsuppe med eple, ingefær og chili","vanlig","kylling","m"],
+["hjemmelaget-blomkalsuppe","Hjemmelaget blomkålsuppe","vanlig","vegetar","m"],
+["kjottdeiggryte","Kjøttdeiggryte med tomat og grønnsaker","vanlig","kjottdeig","m"],
+["komler-med-salt-kjott","Komler med salt kjøtt","vanlig","svin","m"],
+["kylling-med-quinoa-gronnsaker-og-kremet-saus","Kylling med quinoa, grønnsaker og kremet saus","vanlig","kylling","m"],
+["kyllingfilet-ris-ovnsbakte-gronnsaker-og-saus","Kyllingfilet, ris, ovnsbakte grønnsaker og saus","vanlig","kylling","m"],
+["kyllingwok","Kremet kyllingwok med risnudler","vanlig","kylling","m"],
+["ovnsbakt-hvit-fisk-med-creme-fraiche-og-sitron","Ovnsbakt hvit fisk med crème fraîche og sitron","vanlig","fisk","m"],
+["sotpotetsuppe","Søtpotetsuppe","vanlig","vegetar","m"],
+["speltpizza-med-kjottdeig-lok-og-tomatsaus","Speltpizza med kjøttdeig, løk og tomatsaus","vanlig","kjottdeig","m"],
+["wok-med-biff","Wok med biff","vanlig","biff","m"],
+["svinekoteletter-med-hvitkal-og-sennepssaus","Svinekoteletter med hvitkål og sennepssaus","lavkarbo","svin","m"],
+["ovnsbakt-svinefilet-med-fetaost-og-cherrytomater","Ovnsbakt svinefilet med fetaost og cherrytomater","lavkarbo","svin","m"],
+["bacon-wrappet-kylling-med-hvitlokssmor","Bacon-wrappet kylling med hvitløkssmør","lavkarbo","kylling","m"],
+["kyllingspyd-med-paprika-og-squash","Kyllingspyd med paprika og squash","lavkarbo","kylling","m"],
+["entrecote-med-hvitlokssmor-og-brokkoli","Entrecôte med hvitløkssmør og brokkoli","lavkarbo","biff","m"],
+["biff-tacosalat-med-avokadodressing","Biff-tacosalat med avokadodressing","lavkarbo","biff","m"],
+["asiatisk-biffwok-med-sesam-og-paprika","Asiatisk biffwok med sesam og paprika","lavkarbo","biff","m"],
+["kremet-biffgryte-med-sopp-og-rotgronnsaker","Kremet biffgryte med sopp og rotgrønnsaker","lavkarbo","biff","m"],
+["ovnsbakt-laks-med-parmesanskorpe-og-asparges","Ovnsbakt laks med parmesanskorpe og asparges","lavkarbo","laks","m"],
+["panert-torsk-med-remouladesaus-og-blomkalris","Panert torsk med remouladesaus og blomkålris","lavkarbo","fisk","m"],
+["scampi-i-hvitlokssmor-med-squashnudler","Scampi i hvitløkssmør med squashnudler","lavkarbo","reker","m"],
+["rekewok-med-kokosmelk-og-chili","Rekewok med kokosmelk og chili","lavkarbo","reker","m"],
+["lammekoteletter-med-hvitlok-og-rosmarin","Lammekoteletter med hvitløk og rosmarin","lavkarbo","lam","m"],
+["lammegryte-med-aubergine-og-tomatsaus","Lammegryte med aubergine og tomatsaus","lavkarbo","lam","m"],
+["blomkalpizza-med-kylling-og-pesto","Blomkålpizza med kylling og pesto","lavkarbo","kylling","m"],
+["ostebunnpizza-med-bacon-og-rodlok","Ostebunnpizza med bacon og rødløk","lavkarbo","svin","m"],
+["tacoskal-med-kylling-og-guacamole","Tacoskål med kylling og guacamole","lavkarbo","kylling","m"],
+["eggerore-med-bacon-og-avokado","Eggerøre med bacon og avokado","lavkarbo","svin","m"],
+["fylt-avokado-med-rekesalat","Fylt avokado med rekesalat","lavkarbo","reker","m"],
+["kremet-soppsuppe-med-parmesan","Kremet soppsuppe med parmesan","lavkarbo","vegetar","m"],
+["squash-og-purreloksuppe-med-bacon","Squash- og purreløksuppe med bacon","lavkarbo","svin","m"],
+["kyllingfilet-i-bacon-med-flotesaus","Kyllingfilet i bacon med fløtesaus","lavkarbo","kylling","m"],
+["kjottdeiggryte-med-paprika-og-fetaost","Kjøttdeiggryte med paprika og fetaost","lavkarbo","kjottdeig","m"],
+["biffgryte-med-rotgronnsaker","Biffgryte med rotgrønnsaker","glutenfri","biff","m"],
+["biffgryte-med-sotpotet-og-svartebonner","Biffgryte med søtpotet og svarte bønner","glutenfri","biff","m"],
+["rodvinsgryte-med-biff","Rødvinsgryte med biff","glutenfri","biff","m"],
+["biffwok-med-kal-og-peanotter","Biffwok med kål og peanøtter","glutenfri","biff","m"],
+["hverdagsgryte-med-strimlet-svin","Hverdagsgryte med strimlet svin","glutenfri","svin","m"],
+["koteletter-med-ovnsbakte-rotgronnsaker","Koteletter med ovnsbakte rotgrønnsaker","glutenfri","svin","m"],
+["sursot-wok-med-svin-og-mango","Sursøt wok med svin og mango","glutenfri","svin","m"],
+["ovnsbakt-laks-med-spinat-og-blomkaal","Ovnsbakt laks med spinat og blomkål","glutenfri","laks","m"],
+["ovnsbakt-laksefilet-med-potet-og-kal","Ovnsbakt laksefilet med potet og kål","glutenfri","laks","m"],
+["alt-i-ett-form-med-laks-og-rotgronnsaker","Alt-i-ett-form med laks og rotgrønnsaker","glutenfri","laks","m"],
+["ovnsbakt-laks-med-kokos-og-lime","Ovnsbakt laks med kokos og lime","glutenfri","laks","m"],
+["kokos-og-currypanne-med-torsk","Kokos- og currypanne med torsk","glutenfri","fisk","m"],
+["stekt-torsk-med-kremet-spinat","Stekt torsk med kremet spinat","glutenfri","fisk","m"],
+["ovnsbakt-sei-med-kremet-purre","Ovnsbakt sei med kremet purre","glutenfri","fisk","m"],
+["rekegryte-med-kokos-og-curry","Rekegryte med kokos og curry","glutenfri","reker","m"],
+["grillet-scampi-med-maissalsa","Grillet scampi med maissalsa","glutenfri","reker","m"],
+["kjottboller-i-krydret-tomatsaus-med-kjottdeig","Krydrede kjøttboller i tomatsaus","glutenfri","kjottdeig","m"],
+["chili-con-carne-med-kjottdeig","Chili con carne med kjøttdeig","glutenfri","kjottdeig","m"],
+["tacogryte-med-kjottdeig-og-bonner","Tacogryte med kjøttdeig og bønner","glutenfri","kjottdeig","m"],
+["risotto-med-kjottdeig-og-tomat","Risotto med kjøttdeig og tomat","glutenfri","kjottdeig","m"],
+["asiatisk-bowl-med-kjottdeig","Asiatisk bowl med kjøttdeig","glutenfri","kjottdeig","m"],
+["fylt-paprika-med-kjottdeig-og-ris","Fylt paprika med kjøttdeig og ris","glutenfri","kjottdeig","m"],
+["marokkansk-lammegryte","Marokkansk lammegryte","glutenfri","lam","m"],
+["lammegryte-med-rotgronnsaker","Lammegryte med rotgrønnsaker","glutenfri","lam","m"],
+["halloumi-stroganoff-med-rode-linser","Halloumi-stroganoff med røde linser","glutenfri","vegetar","m"],
+["gronne-linser-med-halloumi-og-ovnsbakte-gronnsaker","Grønne linser med halloumi og ovnsbakte grønnsaker","glutenfri","vegetar","m"],
+["kyllinggryte-med-kokosmelk-og-karri","Kyllinggryte med kokosmelk og karri","glutenfri","kylling","m"],
+["glutenfri-kyllingfrikasse","Glutenfri kyllingfrikassé","glutenfri","kylling","m"],
+["indisk-kyllinggryte-med-tikka-masala","Indisk kyllinggryte med tikka masala","glutenfri","kylling","m"],
+["kylling-og-gronnsakform-med-bacon","Kylling- og grønnsakform med bacon","glutenfri","kylling","m"],
+["kylling-i-form-med-flote-og-gronnsaker","Kylling i form med fløte og grønnsaker","glutenfri","kylling","m"],
+["helstekt-kylling-med-hvitlok-og-sitron","Helstekt kylling med hvitløk og sitron","glutenfri","kylling","m"],
+["rod-currygryte-med-kylling","Rød currygryte med kylling","glutenfri","kylling","m"],
+["sunn-kyllinggryte-med-ingefaer","Sunn kyllinggryte med ingefær","glutenfri","kylling","m"],
+["lordagskylling-i-form","Lørdagskylling i form","glutenfri","kylling","m"],
+["kyllinglar-med-ovnsbakte-rotgronnsaker","Kyllinglår med ovnsbakte rotgrønnsaker","glutenfri","kylling","m"],
+["glutenfri-pizza-med-kylling-og-bacon","Glutenfri hvit pizza med kylling og bacon","glutenfri","kylling","m"],
+["glutenfri-pizza-med-svinekjottboller-og-blaost","Glutenfri pizza med svinekjøttboller og blåmuggost","glutenfri","svin","m"],
+["glutenfri-blomkalpizza-med-spekeskinke-og-mozzarella","Glutenfri blomkålpizza med spekeskinke og mozzarella","glutenfri","svin","m"],
+["glutenfri-pizza-med-quornbiter-og-paprika","Glutenfri pizza med Quornbiter og paprika","glutenfri","vegetar","m"],
+["glutenfri-asiatisk-kyllingtaco-i-salatblad","Asiatisk glutenfri kyllingtaco i salatblad","glutenfri","kylling","m"],
+["glutenfri-fiskesuppe-med-fennikel","Glutenfri fiskesuppe med fennikel og hvit fisk","glutenfri","fisk","m"],
+["glutenfri-varmende-kyllingsuppe-med-quinoa","Glutenfri varmende kyllingsuppe med quinoa","glutenfri","kylling","m"],
+["svinekoteletter-med-het-kalsalat","Svinekoteletter med het kålsalat","vanlig","svin","m"],
+["svinekoteletter-med-kremet-agurk","Svinekoteletter med kremet agurk","vanlig","svin","m"],
+["grov-pizza-med-skinke","Grov pizza med skinke","vanlig","svin","m"],
+["koteletter-med-ovnsbakte-rotgronnsaker-vanlig","Koteletter med ovnsbakte rotgrønnsaker","vanlig","svin","m"],
+["rekepai","Rekepai","vanlig","reker","m"],
+["spaghetti-med-reker","Spaghetti med reker","vanlig","reker","m"],
+["biffgryte-med-brokkoli-og-pastinakk","Biffgryte med brokkoli og pastinakk","vanlig","biff","m"],
+["biff-stroganoff","Biff stroganoff","vanlig","biff","m"],
+["biffgryte-med-morkt-ol","Biffgryte med mørkt øl","vanlig","biff","m"],
+["ovnsbakt-laks-med-spinat-og-blomkal","Ovnsbakt laks med spinat og blomkål","vanlig","laks","m"],
+["ovnsbakt-laksefilet-med-ingefaerglaze","Ovnsbakt laksefilet med ingefærglaze","vanlig","laks","m"],
+["laksegryte-med-dill","Laksegryte med dill","vanlig","laks","m"],
+["kyllingfilet-i-form-med-currysaus","Kyllingfilet i form med currysaus","vanlig","kylling","m"],
+["hvit-pizza-med-kylling","Hvit pizza med kylling","vanlig","kylling","m"],
+["kjottdeiggryte-med-potetmos","Kjøttdeiggryte med potetmos","vanlig","kjottdeig","m"],
+["kjottboller-i-tomatsaus-med-pasta","Kjøttboller i tomatsaus med pasta","vanlig","kjottdeig","m"],
+["enkel-lammegryte-med-rotgronnsaker","Enkel lammegryte med rotgrønnsaker","vanlig","lam","m"],
+["lammekoteletter-i-form-med-feta","Lammekoteletter i form med feta og oliven","vanlig","lam","m"],
+["ovnsbakt-torsk-med-brokkoli-og-purre","Ovnsbakt torsk med brokkoli og purre","vanlig","fisk","m"],
+["rod-fiskesuppe-med-torsk","Rød fiskesuppe med torsk","vanlig","fisk","m"],
+["gronnsakssuppe-med-rotgronnsaker","Grønnsakssuppe med rotgrønnsaker","vanlig","vegetar","m"],
+["grove-vafler","Grove vafler","vanlig","vegetar","l"],
+["spicy-salat-kremet-avokadodressing","Spicy salat med kremet avokadodressing","vanlig","vegetar","l"],
+["cantaloupesalat-med-spekeskinke","Cantaloupesalat med spekeskinke","vanlig","svin","l"],
+["russisk-rodbetesalat-med-plantebasert-hvitloksdressing","Russisk rødbetesalat med plantebasert hvitløksdressing","vanlig","vegetar","l"],
+["squashpasta-med-pesto","Squashpasta med pesto","vanlig","vegetar","l"],
+["toast-med-sopp-og-sennep","Toast med sopp og sennep","vanlig","vegetar","l"],
+["fiskekakesandwich","Fiskekakesandwich","vanlig","fisk","l"],
+["salat-med-spekeskinke-nypotet-og-cherrytomat","Salat med spekeskinke, nypotet og cherrytomat","vanlig","svin","l"],
+["laks-mango-avokadosalat","Laks med mango- og avokadosalat","vanlig","laks","l"],
+["enkel-barnevennlig-wrap","Enkel barnevennlig wrap","vanlig","vegetar","l"],
+["lapper-med-ansjos","Lapper med ansjos","vanlig","fisk","l"],
+["spekematsalat","Spekematsalat","vanlig","svin","l"],
+["mango-avokado-gronnkalsalat","Mango, avokado og grønnkålsalat","vanlig","vegetar","l"],
+["salat-med-blomkal-avokado-og-laks","Salat med blomkål, avokado og laks","vanlig","laks","l"],
+["brokkolisalat","Brokkolisalat","vanlig","svin","l"],
+["glutenfri-pastasalat-med-brokkoli","Glutenfri pastasalat med brokkoli","vanlig","svin","l"],
+["vegan-caesarsalat-med-facon","Vegan Cæsarsalat med facon","vanlig","vegetar","l"],
+["sotpotetvafler-med-tacosmak","Søtpotetvafler med tacosmak","vanlig","vegetar","l"],
+["speltbrod-langtidshevet","Speltbrød - langtidshevet","vanlig","vegetar","f"],
+["chiapudding-med-kokos-og-friske-toppinger","Chiapudding med kokos og friske toppinger","vanlig","vegetar","f"],
+["speltrundstykker-med-eplejuice","Speltrundstykker med eplejuice","vanlig","vegetar","f"],
+["kald-kjoleskapsgrot-med-yoghurt-og-frukt","Kald kjøleskapsgrøt med yoghurt og frukt","vanlig","vegetar","f"],
+["ovnsbakt-sotpotet-med-egg-og-eple","Ovnsbakt søtpotet med egg og eple","vanlig","vegetar","f"],
+["gryn-med-melk-fro-og-frukt","Gryn med melk, frø og frukt","vanlig","vegetar","f"],
+["shakschuka","Shakschuka","vanlig","vegetar","f"],
+["pumpkin-pie-kjoleskapsgrot","Pumpkin Pie kjøleskapsgrøt","vanlig","vegetar","f"],
+["nydelig-vafler-pa-1-2-3","Nydelig vafler på 1-2-3","vanlig","vegetar","f"],
+["proteinvafler","Proteinvafler","vanlig","vegetar","f"],
+["melkefri-smoothie-med-kaffe-og-sjokolade","Melkefri smoothie med kaffe og sjokolade","vanlig","vegetar","f"],
+["kokos-og-banansmoothie","Kokos- og banansmoothie","vanlig","vegetar","f"],
+["byggrynsgrot-med-ristede-notter-og-baer","Byggrynsgrøt med ristede nøtter og bær","vanlig","vegetar","f"],
+["laktosefri-kjoleskapsgrot-med-chiafro-og-pepperkakesmak","Laktosefri kjøleskapsgrøt med chiafrø og pepperkakesmak","vanlig","vegetar","f"],
+["tykk-havresuppe-med-baer","Tykk havresuppe med bær","vanlig","vegetar","f"],
+["chiapudding-mylk-pasjonsfrukt","Chiapudding med MYLK og pasjonsfrukt","vanlig","vegetar","f"],
+["blabaerpannekaker","Blåbærpannekaker","vanlig","vegetar","f"],
+["golden-mylk-kjoleskapsgrot","Golden Mylk kjøleskapsgrøt – en melkefri og næringsrik start på dagen","vanlig","vegetar","f"],
+["risengrynsgrot-uten-melk","Risengrynsgrøt uten melk","vanlig","vegetar","f"],
+["frokosttaco","Frokosttaco","vanlig","kjottdeig","f"],
+["bananpannekaker-uten-melk","Bananpannekaker uten melk","vanlig","vegetar","f"],
+["tjukkmjolk-fermentert-byggryn-honning-baer","Tjukkmjølk med fermentert byggryn, honning og bær","vanlig","vegetar","f"],
+["avokadoegg","Avokadoegg","vanlig","vegetar","f"],
+["vaniljechiagrot-frukt-baer","Vaniljechiagrøt med frukt og bær","vanlig","vegetar","f"],
+["gronn-smoothie","Grønn smoothie","vanlig","vegetar","f"]
+  ];
+
+  // ---- 3) Resten av appen: PAUSET på brukerens ønske (2026-08-24) — kun
+  // oppskriftene skal søkes i nå. Brukeren mater inn riktig info om de andre
+  // sidene senere; når det skjer, fjern kommentaren under og fyll inn
+  // korrekte URL-er i PAGE_URLS. Innholdet er en tidligere beste-gjetning,
+  // ikke verifisert mot movement.os.
+  // cat: t=Trening, h=Helse/verktøy, a=Tro, v=Verdier, c=Coaching ----
+  var CAT_LABELS = { t: "Trening", h: "Helse", a: "Tro", v: "Verdier", c: "Coaching", vv: "Verd å vite" };
+  var PAGES = [
+    { title: "Vagusnerven", url: PAGE_URLS.vagusnerven, cat: "vv", keywords: "vagusnerve vagusnerven vagus nervus vagus autonome nervesystem ro restitusjon fordøyelse pust puls stress søvn vagusnervestimulering" },
+    { title: "HRV", url: PAGE_URLS.hrv, cat: "vv", keywords: "hrv heart rate variability hjertefrekvensvariasjon hjerteslag puls stress restitusjon søvn garmin firstbeat autonome nervesystem" },
+    { title: "4×4-intervaller", url: PAGE_URLS.vv4x4, cat: "vv", keywords: "4x4 4×4 4 x 4 fire ganger fire intervall intervaller intervalltrening kondisjon makspuls puls oksygenopptak vo2max ntnu hiit løping tredemølle motbakke sykkel romaskin svømming" },
+    // Bekreftet live-URL 2026-09-16 (se PAGE_URLS.enSterkKropp over) — del av
+    // en ny "bevegelse"-seksjon i appen, trolig samme mønster som Verd å
+    // vite (/bevegelse/<tema>). Resten av bevegelse-sidene (utholdenhet,
+    // bevegelighet) er ikke bekreftet ennå — ikke gjett, spør bruker.
+    { title: "Styrke", url: PAGE_URLS.enSterkKropp, cat: "t", keywords: "styrke en sterk kropp styrkequiz styrkeprogram kropp trening bevegelse" },
+    // Bekreftet live-URL 2026-09-16 (se PAGE_URLS.utholdenhet over).
+    { title: "Utholdenhet", url: PAGE_URLS.utholdenhet, cat: "t", keywords: "utholdenhet kondisjon cardio løping bevegelse" },
+    // Bekreftet live-URL 2026-09-16 (se PAGE_URLS.enMykKropp over).
+    { title: "Bevegelighet", url: PAGE_URLS.enMykKropp, cat: "t", keywords: "bevegelighet en myk kropp tøying mobilitet yoga stretching myk kropp bevegelse" }
+  ];
+  /*
+    { title: "Styrkevalg", url: PAGE_URLS.styrkevalg, cat: "t", keywords: "styrke trening program muskler vekter" },
+    { title: "Ett sterkt hjerte", url: PAGE_URLS.ettSterktHjerte, cat: "t", keywords: "hjerte kondisjon puls utholdenhetsquiz" },
+    { title: "4x4 intervalltimer", url: PAGE_URLS.intervall4x4, cat: "t", keywords: "intervall 4x4 hiit timer høyintensitet" },
+    { title: "Vanekalender", url: PAGE_URLS.vanekalender, cat: "t", keywords: "vaner kalender program logg todo daglig trening" },
+
+    { title: "Min meny", url: PAGE_URLS.minMeny, cat: "h", keywords: "meny ukemeny middag plan" },
+    { title: "Handleliste", url: PAGE_URLS.handleliste, cat: "h", keywords: "handleliste dagligvarer innkjøp" },
+    { title: "Middagsplanlegger", url: PAGE_URLS.middagsplanlegger, cat: "h", keywords: "middagsplanlegger uke plan" },
+    { title: "Oppskrift-planlegger", url: PAGE_URLS.oppskriftPlanlegger, cat: "h", keywords: "oppskrift planlegger meny" },
+    { title: "Oppskriftsmal", url: PAGE_URLS.oppskriftsmal, cat: "h", keywords: "oppskriftsmal mal lag egen oppskrift" },
+    { title: "Min helse", url: PAGE_URLS.minHelse, cat: "h", keywords: "min helse 1 til 1 oppfølging" },
+    { title: "Vitamin B12", url: PAGE_URLS.vitaminB12, cat: "h", keywords: "vitamin b12 kosttilskudd" },
+
+    { title: "Åndelige praksiser", url: PAGE_URLS.aandeligePraksiser, cat: "a", keywords: "åndelige praksiser bønn stillhet tro" },
+    { title: "Velg andaktserie", url: PAGE_URLS.andakterVelg, cat: "a", keywords: "andakt andaktserie tro bibel" },
+
+    { title: "Verdier", url: PAGE_URLS.verdier, cat: "v", keywords: "verdier kjerneverdier" },
+    { title: "Grunnmuren", url: PAGE_URLS.grunnmuren, cat: "v", keywords: "grunnmuren selvbilde tro identitet" },
+    { title: "Identitet", url: PAGE_URLS.identitet, cat: "v", keywords: "identitet hvem er jeg" },
+    { title: "Identitet – rollefokus", url: PAGE_URLS.identitetRollefokus, cat: "v", keywords: "identitet rolle fokus" },
+    { title: "Indre vekst", url: PAGE_URLS.indreVekst, cat: "v", keywords: "indre vekst personlig utvikling" },
+    { title: "Livshjul", url: PAGE_URLS.livshjul, cat: "v", keywords: "livshjul balanse tro helse" },
+    { title: "Målhierarki", url: PAGE_URLS.maalhierarki, cat: "v", keywords: "mål målhierarki målsetting" },
+
+    { title: "Min side", url: PAGE_URLS.minSide, cat: "c", keywords: "min side coaching oversikt" },
+    { title: "Gruppesamling", url: PAGE_URLS.gruppesamling, cat: "c", keywords: "gruppeveiledning gruppesamling" },
+    { title: "Gruppeoversikt", url: PAGE_URLS.gruppeoversikt, cat: "c", keywords: "gruppeoversikt veiledning" }
+  */
+
+  function norm(s){ return (s || "").toString().toLowerCase(); }
+
+  var input = document.getElementById("gswInput");
+  var clearBtn = document.getElementById("gswClear");
+  var resultsEl = document.getElementById("gswResults");
+
+  function buildRecipeSearchText(r){
+    return norm(r[1] + " " + (FOCUS_LABELS[r[2]] || r[2]) + " " + (PROTEIN_LABELS[r[3]] || r[3]));
+  }
+  // Egne oppskrifter fra Supabase (tl_recipes) – samme kilde som oppskriftssøkene.
+  (function(){
+    var URL = window.TLX_SUPABASE_URL || "https://cpqbdorxilssxylkqdkt.supabase.co";
+    var KEY = window.TLX_SUPABASE_ANON_KEY || "sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd";
+    var KIND = { middag:"m", lunsj:"l", frokost:"f" };
+    function apply(rows){
+      (rows || []).forEach(function(r){
+        var i = -1;
+        for (var k = 0; k < RECIPES.length; k++) if (RECIPES[k][0] === r.id) { i = k; break; }
+        if (r.active === false) { if (i >= 0) RECIPES.splice(i, 1); return; }
+        var row = [r.id, r.title, r.focus || "vanlig", r.protein || "vegetar", KIND[r.kind] || "m"];
+        if (i >= 0) RECIPES[i] = row; else RECIPES.push(row);
+      });
+    }
+    try { var cached = JSON.parse(localStorage.getItem("tl_recipes_v1") || "null"); if (cached) apply(cached); } catch (e) {}
+    fetch(URL + "/rest/v1/tl_recipes?select=id,kind,title,focus,protein,active", { headers: { apikey: KEY, Authorization: "Bearer " + KEY } })
+      .then(function(res){ return res.ok ? res.json() : null; })
+      .then(function(rows){ if (Array.isArray(rows)) apply(rows); })
+      .catch(function(){});
+  })();
+
+  function buildPageSearchText(p){
+    return norm(p.title + " " + p.keywords);
+  }
+
+  function search(term){
+    var q = norm(term).trim();
+    if(!q) return [];
+    var out = [];
+    RECIPES.forEach(function(r){
+      var haystack = buildRecipeSearchText(r);
+      if(haystack.indexOf(q) === -1) return;
+      var titleLc = norm(r[1]);
+      out.push({
+        type: "recipe",
+        score: titleLc.indexOf(q) === 0 ? 0 : (titleLc.indexOf(q) !== -1 ? 1 : 2),
+        title: r[1],
+        tag: KATEGORI_LABELS[r[4]],
+        tagClass: "gsw-tag-" + r[4],
+        recipeId: r[0]
+      });
+    });
+    PAGES.forEach(function(p){
+      var haystack = buildPageSearchText(p);
+      if(haystack.indexOf(q) === -1) return;
+      var titleLc = norm(p.title);
+      out.push({
+        type: "page",
+        score: titleLc.indexOf(q) === 0 ? 0 : (titleLc.indexOf(q) !== -1 ? 1 : 2),
+        title: p.title,
+        tag: CAT_LABELS[p.cat],
+        tagClass: "gsw-tag-" + p.cat,
+        url: p.url
+      });
+    });
+    out.sort(function(a, b){ return a.score - b.score || a.title.localeCompare(b.title, "no"); });
+    return out;
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;" }[c];
+    });
+  }
+
+  var MAX_RESULTS = 8;
+
+  function render(){
+    var q = input.value.trim();
+    clearBtn.style.display = q ? "flex" : "none";
+    if(!q){
+      resultsEl.classList.remove("show");
+      resultsEl.innerHTML = "";
+      return;
+    }
+    var hits = search(q);
+    if(!hits.length){
+      resultsEl.innerHTML = '<div class="gsw-empty">Fant ingen treff på «' + escapeHtml(q) + '».</div>';
+      resultsEl.classList.add("show");
+      return;
+    }
+    var shown = hits.slice(0, MAX_RESULTS);
+    resultsEl.innerHTML = shown.map(function(h){
+      var attr = h.type === "recipe"
+        ? 'data-type="recipe" data-recipe-id="' + escapeHtml(h.recipeId) + '"'
+        : 'data-type="page" data-url="' + escapeHtml(h.url) + '"';
+      return '<button type="button" class="gsw-row" ' + attr + '>' +
+        '<span class="gsw-row-title">' + escapeHtml(h.title) + '</span>' +
+        '<span class="gsw-row-tag ' + h.tagClass + '">' + escapeHtml(h.tag) + '</span>' +
+        '</button>';
+    }).join("") + (hits.length > MAX_RESULTS
+      ? '<div class="gsw-more">+ ' + (hits.length - MAX_RESULTS) + ' flere treff — spesifiser søket</div>'
+      : "");
+    resultsEl.classList.add("show");
+    resultsEl.querySelectorAll(".gsw-row").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        if(btn.getAttribute("data-type") === "recipe"){
+          var recipeId = btn.getAttribute("data-recipe-id");
+          if(typeof window.openRecipeModal === "function"){
+            window.openRecipeModal(recipeId);
+            resultsEl.classList.remove("show");
+            input.blur();
+          } else {
+            resultsEl.innerHTML = '<div class="gsw-empty">Fant oppskriften, men denne siden har ikke vanekalenderen som viser den. Prøv fra forsiden.</div>';
+          }
+          return;
+        }
+        window.location.href = btn.getAttribute("data-url");
+      });
+    });
+  }
+
+  input.addEventListener("input", render);
+  input.addEventListener("focus", render);
+  clearBtn.addEventListener("click", function(){
+    input.value = "";
+    input.focus();
+    render();
+  });
+  document.addEventListener("click", function(e){
+    if(!e.target.closest(".gsw-wrap")) resultsEl.classList.remove("show");
+  });
+})();
+</script>
+<script>
+/* Vakthund (samme idé som i vanekalenderen): movement.os kan bytte ut sidens
+   innhold etter at skriptene har kjørt. Da ligger en ny kopi av skriptene her
+   som aldri har startet, og siden står tom til kunden laster på nytt. Vakten
+   finner nye skript merket data-tl-widget="globalt-sok" som ikke har kjørt, og
+   starter dem. Kjører nettleseren sidens skript på vanlig måte, tar den nye vakten over. */
+(function () {
+  var KEY = "globalt-sok";
+  var counterKey = "__tlWatch_" + KEY;
+  var me = (window[counterKey] = (window[counterKey] || 0) + 1);
+  var sel = 'script[data-tl-widget="' + KEY + '"]';
+  // Husker selve skript-elementene som har kjørt (ikke et merke i HTML-en,
+  // som kan bli med når innholdet kopieres).
+  var known = new WeakSet();
+  document.querySelectorAll(sel).forEach(function (s) { known.add(s); });
+  var timer = setInterval(function () {
+    if (window[counterKey] !== me) { clearInterval(timer); return; }
+    var fresh = Array.prototype.filter.call(document.querySelectorAll(sel), function (s) { return !known.has(s); });
+    if (!fresh.length) return;
+    console.info("Tro & Livsstil (" + KEY + "): innholdet ble byttet ut – starter på nytt.");
+    var ran = {};
+    fresh.forEach(function (orig) {
+      known.add(orig);
+      var code = orig.textContent;
+      if (ran[code]) return; // samme skript to ganger (kopi av kopi) – kjør én gang
+      ran[code] = true;
+      var again = document.createElement("script");
+      again.setAttribute("data-tl-widget", KEY);
+      known.add(again);
+      again.textContent = code;
+      orig.parentNode.insertBefore(again, orig.nextSibling);
+    });
+  }, 700);
+})();
+</script>
+
 <script>
 // Sikkerhetsadapter (sikkerhet-2a-planer-funksjoner.sql): lesing og lagring av
   // movement_plans går via funksjoner som bare gir ut/lagrer ÉN kundes plan.
@@ -28672,32 +30223,31 @@ function getExercisePR(exerciseName) {
 <div id="dppSaveErrorToast" class="dpp-save-error-toast" aria-live="assertive"></div>
 <div id="dppProgressToast" class="dpp-progress-toast" aria-live="polite"></div>
 
-<div style="height:12px"></div>
+<div class="tl-tiles"><a class="tl-tile" data-nav href="mat.html" style="background-image:url('https://images.movement.so/https%3A%2F%2Ffitter-uploads-prod.s3.ap-southeast-2.amazonaws.com%2Fuploads%2F28277%2F0a138a98-a2df-4a5b-a994-ec8e129c8a47.jpg?auto=compress&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&fp-z=1.0&v=1cdc83d9-3788-4f29-a063-e3a407d4b39e-1761133299&w=900')"><span><b>Tro &amp; Mat</b></span></a><a class="tl-tile" data-nav href="bevegelse.html" style="background-image:url('https://images.movement.so/https%3A%2F%2Ffitter-uploads-prod.s3.ap-southeast-2.amazonaws.com%2Fuploads%2F2%2Fdb8513dc-38f7-4a0c-ba90-a8ce1f6323dd.jpg?auto=compress&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&fp-z=1.0&v=7b73bae7-5dc8-4430-bec1-2c832ab7c8c7-1744448632&w=900')"><span><b>Tro &amp; Bevegelse</b></span></a><a class="tl-tile" data-nav href="disippelskap.html" style="background-image:url('https://images.movement.so/https%3A%2F%2Ffitter-uploads-prod.s3.ap-southeast-2.amazonaws.com%2Fuploads%2F28277%2Fb4353141-1766-44ed-b1b2-99beb0bc067b.png?auto=compress&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&fp-z=1.0&v=0c24af9e-933b-4e37-90fb-a3d379264299-1773700449&w=900')"><span><b>Tro &amp; Disippelskap</b></span></a><a class="tl-tile" data-nav href="verd.html" style="background-image:url('https://images.movement.so/https%3A%2F%2Ffitter-uploads-prod.s3.ap-southeast-2.amazonaws.com%2Fuploads%2F28277%2F70c14963-47ba-4f1d-afeb-25fb9a6fc99e.webp?auto=compress&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&fp-z=1.0&v=7b39e5fb-9ed7-41cd-95ca-1a85eefef145-1775902483&w=900')"><span><b>Verd å vite...</b></span></a></div><div style="height:20px"></div>
 </div>
-<nav class="pt-nav" aria-label="Meny"><a href="index.html" data-nav class="on"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg></span>Hjem</a><a href="trening.html" data-nav class=""><span class="ic"><svg viewBox="0 0 24 24"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg></span>Trening</a><a href="mat.html" data-nav class=""><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.2-3.5 3.6-3.5 7v3H17"/></svg></span>Mat</a><a href="helse.html" data-nav class=""><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/><path d="M4.8 12.5h3.4l1.6-2.6 2.4 4.6 1.6-2h5.4"/></svg></span>Helse</a><a href="#chat" id="ptChat" aria-label="Skriv til Kjetil"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 11.5c0 4.1-3.6 7.4-8 7.4-1.2 0-2.4-.2-3.4-.7L4 19.5l1.3-3.7c-.8-1.2-1.3-2.7-1.3-4.3C4 7.4 7.6 4 12 4s8 3.4 8 7.5Z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></span>Chat</a></nav>
+<nav class="tl-nav" aria-label="Meny"><a href="index.html" data-nav class="on"><span class="ms">home</span>Hjem</a><a href="helse.html" data-nav class=""><span class="ms">monitor_weight</span>Min Helse</a><a href="forum.html" data-nav class=""><span class="ms">grid_view</span>Forum</a><a href="om-oss.html" data-nav class=""><span class="ms">people_alt</span>Om oss</a><a href="min-side.html" data-nav class=""><span class="ms">folder_shared</span>Min side</a></nav>
+<div class="tl-drawer" id="tlDrawer"><div class="bg" data-close></div><nav aria-label="Meny"><a href="index.html" data-nav class="on"><span class="ms">home</span>Hjem</a><a href="helse.html" data-nav class=""><span class="ms">monitor_weight</span>Min Helse</a><a href="forum.html" data-nav class=""><span class="ms">grid_view</span>Forum</a><a href="om-oss.html" data-nav class=""><span class="ms">people_alt</span>Om oss</a><a href="min-side.html" data-nav class=""><span class="ms">folder_shared</span>Min side</a></nav><button class="x" type="button" data-close aria-label="Lukk"><span class="ms">close</span></button></div>
+<a href="#chat" id="ptChat" class="tl-chat-fab" aria-label="Chat med Kjetil"><span class="dot"></span></a>
 <script>
 (function () {
-  // Menyen tar med den personlige koden mellom sidene, med en kort overgang
-  document.querySelectorAll("[data-nav]").forEach(function (a) {
-    a.href = a.getAttribute("href") + (window.TL_PT_HASH || "");
-    a.addEventListener("click", function (e) { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); document.body.classList.add("pt-leaving"); var h = a.href; setTimeout(function () { location.href = h; }, 120); });
-  });
-  window.addEventListener("pageshow", function () { document.body.classList.remove("pt-leaving"); });
-  // Rask lasting: sidene huskes på telefonen etter første besøk (oppdateres i bakgrunnen)
-  if ("serviceWorker" in navigator && location.protocol === "https:") { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
-  var r = document.getElementById("ptRefresh");
-  function refresh() { if (r) r.classList.add("spin"); location.replace(location.pathname + "?r=" + Date.now() + (location.search.indexOf("vis=") >= 0 ? "&vis=trening" : "") + location.hash); }
-  if (r) r.addEventListener("click", refresh);
-  var hiddenAt = 0;
-  document.addEventListener("visibilitychange", function () { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 15 * 60 * 1000) refresh(); });
-  // Navnet til kunden (lagres når planen lagres)
-  var m = window.MVT_memberData; if (!m || !m.id) return;
-  fetch("https://cpqbdorxilssxylkqdkt.supabase.co/rest/v1/rpc/tl_plan_get", { method: "POST", headers: { apikey: "sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd", Authorization: "Bearer sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd", "Content-Type": "application/json" }, body: JSON.stringify({ p_member_id: m.id }) })
+  // Menyen tar med den personlige koden (#ID/navn) mellom sidene
+  document.querySelectorAll("[data-nav]").forEach(function (a) { a.href = a.getAttribute("href") + (window.TL_PT_HASH || ""); });
+  var d = document.getElementById("tlDrawer"), b = document.getElementById("tlMenuBtn");
+  if (b && d) b.addEventListener("click", function () { d.classList.add("open"); });
+  if (d) d.addEventListener("click", function (e) { if (e.target.closest("[data-close]")) d.classList.remove("open"); });
+  // Fornavnet øverst på Hjem (som «Kjetil» i movement)
+  var m = window.MVT_memberData || {}, nm = document.getElementById("tlFirst");
+  function paintName(n) { if (nm) nm.textContent = String(n || "").trim().split(/\s+/)[0] || ""; }
+  paintName(m.name);
+  if (m.id) fetch("https://cpqbdorxilssxylkqdkt.supabase.co/rest/v1/rpc/tl_plan_get", { method: "POST", headers: { apikey: "sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd", Authorization: "Bearer sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd", "Content-Type": "application/json" }, body: JSON.stringify({ p_member_id: m.id }) })
     .then(function (x) { return x.ok ? x.json() : null; }).then(function (row) {
       var n = row && row.member_name ? String(row.member_name) : ""; if (!n || /^Kunde [0-9a-f]{8}$/i.test(n)) return;
-      m.name = n; try { localStorage.setItem("tl_pt_name:" + m.id, n); } catch (e) {}
-      var h = document.getElementById("ptHello"); if (h) h.textContent = "Hei, " + n.trim().split(/\s+/)[0] + "!";
+      m.name = n; try { localStorage.setItem("tl_app_name:" + m.id, n); } catch (e) {} paintName(n);
     }).catch(function () {});
+  // Sidene huskes på telefonen etter første besøk
+  if ("serviceWorker" in navigator && location.protocol === "https:") { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
+  var hiddenAt = 0;
+  document.addEventListener("visibilitychange", function () { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 15 * 60 * 1000) location.replace(location.pathname + "?r=" + Date.now() + location.hash); });
 })();
 </script><script>
 (function () {
@@ -28941,25 +30491,6 @@ function getExercisePR(exerciseName) {
     if (Date.now() - last > 864e5) reg().then(subscribe).catch(log);
   }
 })();
-</script><script>
-// Hilsen øverst på Hjem: navn og hva som står på planen i dag
-(function () {
-  var box = document.getElementById("ptHello"); if (!box) return;
-  function paint() {
-    var m = window.MVT_memberData || {}, first = String(m.name || "").trim().split(/\s+/)[0];
-    var h = new Date().getHours(), hi = h < 10 ? "God morgen" : h < 17 ? "Hei" : "God kveld";
-    var sec = function (n) { return document.querySelector('.vk-sec[data-sec="' + n + '"]'); };
-    var t = sec("Trening"), f = sec("Mat"), v = sec("Vaner og gjøremål");
-    var nT = t ? t.querySelectorAll(".vk-workout").length : 0, nF = f ? f.querySelectorAll("[data-meal-kind]").length : 0, nV = v ? v.querySelectorAll(".dpp-item, .vk-row").length : 0;
-    var bits = []; if (nT) bits.push("🏋️ " + nT + (nT === 1 ? " økt" : " økter")); if (nF) bits.push("🍽️ " + nF + " måltid" + (nF === 1 ? "" : "er")); if (nV) bits.push("✅ " + nV + " vane" + (nV === 1 ? "" : "r"));
-    box.innerHTML = "<b>" + hi + (first ? ", " + first : "") + "!</b>";
-   // merkene «🏋️ 1 økt» osv. er fjernet etter ønske (2026-11-14)
-  }
-  window.addEventListener("load", function () { paint(); setTimeout(paint, 1500); setTimeout(paint, 4000); });
-})();
-</script>
-<script>
-(function () { if (/[?&]vis=trening/.test(location.search)) window.addEventListener("load", function () { setTimeout(function () { var s = document.querySelector('.vk-sec[data-sec="Trening"]') || document.getElementById("dppApp"); if (s) window.scrollTo({ top: s.getBoundingClientRect().top + scrollY - 70, behavior: "smooth" }); }, 900); }); })();
 </script>
 </body>
 </html>

@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<!-- aandelige-praksiser.html: quiz for åndelige praksiser (inspirert av Practicing the Way) -->
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#386d58">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tro & Livsstil">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Åndelige praksiser – Tro & Livsstil</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<script>
+// Tro & Livsstil – egen app (test, fase 1). Kunden åpner lenken #<kunde-ID>/<Fornavn>. Koden etter # sendes aldri til nettstedet.
+(function () {
+  var ok = function (v) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || "")) || /^\d{3,12}$/.test(String(v || "")); };
+  var raw = String(location.hash || "").replace(/^#\/?/, "").trim(), parts = raw.split("/"), id = parts[0], hashName = "";
+  try { hashName = decodeURIComponent(parts[1] || "").trim().slice(0, 40); } catch (e) {}
+  try {
+    if (ok(id)) { localStorage.setItem("tl_app_member", id); if (hashName) localStorage.setItem("tl_app_name:" + id, hashName); }
+    else id = localStorage.getItem("tl_app_member") || "";
+  } catch (e) {}
+  window.TL_APP = { brand: "tl" };   // NB: ikke TL_STANDALONE – da ville T&L-funksjoner blitt skjult
+  if (ok(id) && !(window.MVT_memberData && window.MVT_memberData.id)) {
+    var name = ""; try { name = localStorage.getItem("tl_app_name:" + id) || ""; } catch (e) {}
+    window.MVT_memberData = { id: id, name: name || hashName };
+  }
+  window.TL_TP_OK = ok(id) || !!(window.MVT_memberData && window.MVT_memberData.id);
+  window.TL_PT_HASH = ok(id) ? "#" + id + (hashName ? "/" + encodeURIComponent(hashName) : "") : "";
+})();
+</script><style>
+  html, body { margin: 0; background: #f4efe8; }
+  body.tl-standalone { padding: 0 0 calc(76px + env(safe-area-inset-bottom)) !important; -webkit-text-size-adjust: 100%; }
+  .pt-head { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
+    background: rgba(244,239,232,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid #ece4d8; color: #15201b; font-family: Inter, -apple-system, sans-serif; }
+  .pt-logo { width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(140deg, #47866d, #386d58); color: #fff; display: grid; place-items: center; font: 800 13px "Outfit", sans-serif; flex: none; }
+  .pt-head b { font: 800 17px "Outfit", -apple-system, sans-serif; display: block; line-height: 1.1; } .pt-head small { display: block; font-size: 10.5px; color: #6b7a70; }
+  .pt-refresh { margin-left: auto; flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid #ece4d8; background: #fffdfa; color: #386d58; font: 700 18px/1 -apple-system, sans-serif; display: grid; place-items: center; padding: 0; }
+  .tl-brand-pt .dpp-coach-news { font-family: Inter, -apple-system, sans-serif; }   /* popupene legges rett i body, utenfor kalenderens skrift */
+  .pt-refresh.spin { animation: ptSpin .8s linear infinite; } @keyframes ptSpin { to { transform: rotate(360deg); } }
+  .pt-av { width: 38px; height: 38px; border-radius: 50%; background: #ddd url("bilder/kjetil-lindefjell-saetre.jpg") center/cover; border: 2px solid #386d58; flex: none; }
+  .tl-brand-pt .lock-btn { display: none !important; }   /* redigeringslås for coachen i Verd å vite-artikler */
+  /* Myke overganger mellom sidene */
+  /* Bare opasitet (ikke transform), og ingen «fill» etterpå – ellers låses fullskjermvinduer (øktmodus, oppskrifter) inne i innholdet */
+  @keyframes ptIn { from { opacity: 0; } to { opacity: 1; } }
+  body.tl-brand-pt > *:not(.pt-head):not(.pt-nav):not(script):not(style) { animation: ptIn .28s ease; }
+  body.pt-leaving > *:not(.pt-head):not(.pt-nav) { opacity: 0; transition: opacity .14s ease; }
+  /* Vanekalenderen i PT-lilla (grønt valgt dag og +-knapp → lilla) */
+  .tl-brand-pt .dpp-weekday-btn.active { background: linear-gradient(160deg, #47866d, #386d58) !important; box-shadow: 0 8px 18px -8px rgba(56,109,88,.7) !important; }
+  .tl-brand-pt .dpp-quick-add { background: radial-gradient(120% 90% at 30% 15%, rgba(255,255,255,.3), rgba(255,255,255,0) 55%), linear-gradient(160deg, #47866d, #2d5344) !important;
+    box-shadow: 0 0 0 1px rgba(56,109,88,.2), 0 8px 18px -8px rgba(56,109,88,.75) !important; }
+  .tl-brand-pt .dpp-quick-add-label { color: #2d5344 !important; }
+  .tl-brand-pt .dpp-quick-chip.on, .tl-brand-pt .dpp-portion.on, .tl-brand-pt .dpp-weekday.on { background: #386d58 !important; border-color: #386d58 !important; }
+  /* Hilsen øverst på Hjem */
+  .pt-hello { margin: 12px 16px 2px; font-family: Inter, -apple-system, sans-serif; color: #15201b; }
+  .pt-hello b { display: block; font: 800 23px/1.15 "Outfit", -apple-system, sans-serif; }
+  .pt-hello span { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  /* Bildekort øverst på Hjem (2026-11-14) */
+  .pt-home-hero { position: relative; margin: 12px 14px 6px; min-height: 168px; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 16px 18px; background: #15201b center 30%/cover no-repeat; box-shadow: 0 16px 34px -20px rgba(0,0,0,.7); }
+  .pt-home-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,20,15,.05) 0%, rgba(10,20,15,.35) 45%, rgba(10,20,15,.88) 100%); }
+  .pt-home-hero > * { position: relative; }
+  .pt-home-hero .pt-hello { margin: 0; color: #ffffff; }
+  .pt-home-hero .pt-hello b { font-size: 26px; color: #ffffff; text-shadow: 0 2px 12px rgba(0,0,0,.35); }
+  .pt-home-hero small { display: block; margin-top: 4px; font: 600 13px Inter, -apple-system, sans-serif; color: rgba(255,255,255,.82); }
+  .pt-home-hero .pt-kick { position: absolute; top: 14px; left: 18px; font: 800 10.5px Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.85);
+    background: rgba(0,0,0,.28); padding: 5px 9px; border-radius: 999px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .pt-hello em { font-style: normal; font: 700 12px Inter, sans-serif; color: #2d5344; background: #e5eee6; border-radius: 999px; padding: 4px 10px; }
+  .pt-back { width: 32px; height: 32px; border-radius: 10px; background: #fffdfa; border: 1px solid #ece4d8; color: #386d58; display: grid; place-items: center; font: 800 22px/1 -apple-system, sans-serif; text-decoration: none; flex: none; }
+  /* Startsider for Trening, Mat og Helse */
+  .pt-hub { padding: 14px 14px 24px; display: grid; gap: 12px; font-family: Inter, -apple-system, sans-serif; color: #15201b; max-width: 560px; margin: 0 auto; }
+  .pt-hub h1 { margin: 2px 2px 0; font: 800 28px/1.1 "Outfit", -apple-system, sans-serif; } .pt-hub > p { margin: -6px 2px 2px; color: #6b7a70; font-size: 13.5px; line-height: 1.45; }
+  .pt-card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 150px; padding: 16px; border-radius: 22px; color: #fff; text-decoration: none; overflow: hidden;
+    background: #15201b center/cover no-repeat; box-shadow: 0 14px 30px -18px rgba(43,34,53,.6); }
+  .pt-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,20,15,.05) 0%, rgba(10,20,15,.45) 45%, rgba(10,20,15,.88) 100%); }
+  .pt-card > * { position: relative; } .pt-card small { font: 800 10.5px Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+  .pt-card b { font: 800 21px/1.15 "Outfit", -apple-system, sans-serif; margin-top: 2px; } .pt-card span { font-size: 13px; opacity: .88; margin-top: 3px; line-height: 1.4; }
+  .pt-card.big { min-height: 190px; } .pt-card .go { position: absolute; right: 14px; top: 14px; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 18px; }
+  .pt-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .pt-row .pt-card { min-height: 140px; } .pt-row .pt-card b { font-size: 17px; }
+  .pt-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: rgba(255,253,250,.97);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid #ece4d8; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 24px -16px rgba(43,34,53,.35); }
+  .pt-nav a { display: grid; justify-items: center; gap: 3px; padding: 3px 2px; font: 700 10.5px Inter, -apple-system, sans-serif; color: #7d877f; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .pt-nav a .ic { width: 46px; height: 28px; border-radius: 999px; display: grid; place-items: center; transition: background .25s, color .25s; }
+  .pt-nav a svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .pt-nav a.on { color: #386d58; } .pt-nav a.on .ic { background: #e5eee6; } .pt-nav a.on svg { stroke-width: 2.2; }
+  .pt-nav a:active .ic { transform: scale(.94); }
+  .pt-nolink { display: none; max-width: 420px; margin: 60px auto; padding: 0 24px; text-align: center; font: 16px/1.5 -apple-system, sans-serif; color: #3b3640; }
+  body.tp-missing .pt-nolink { display: block; } body.tp-missing .tp-app, body.tp-missing .pt-nav { display: none; }
+  .pt-hero { margin: 12px 14px 0; border-radius: 22px; background: #fffdfa; border: 1px solid #ece4d8; padding: 14px 16px; font-family: Inter, -apple-system, sans-serif; color: #15201b; }
+  .pt-hero h1 { margin: 0; font: 800 26px/1.1 "Outfit", -apple-system, sans-serif; } .pt-hero p { margin: 4px 0 0; font-size: 13px; color: #6b7a70; }
+  /* Fokus og mål (samme kode som bordtennis, lilla farger) */
+
+  /* ---------- Chat (som Messenger) ---------- */
+  .pt-nav a#ptChat { position: relative; }
+  .pt-nav a#ptChat .dot { position: absolute; top: -1px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #e5352b; color: #ffffff; font: 800 11px/18px Inter, -apple-system, sans-serif; text-align: center; border: 2px solid #fffdfa; display: none; }
+  .pt-nav a#ptChat.unread .dot { display: block; }
+  /* Ulest melding: selve chat-boblen får farge, fylles og rister litt innimellom (2026-12-07) */
+  .pt-nav a#ptChat.unread { color: #386d58 !important; }
+  .pt-nav a#ptChat.unread .ic { background: #e5eee6 !important; animation: ptcRing 3s ease-in-out infinite; }
+  .pt-nav a#ptChat.unread svg path { fill: currentColor; fill-opacity: .22; stroke-width: 2.3; }
+  @keyframes ptcRing { 0%, 64%, 100% { transform: none; } 70% { transform: rotate(-13deg) scale(1.12); } 76% { transform: rotate(11deg) scale(1.12); } 82% { transform: rotate(-7deg) scale(1.06); } 88% { transform: rotate(3deg); } }
+  @media (prefers-reduced-motion: reduce) { .pt-nav a#ptChat.unread .ic { animation: none; } }
+  .ptc { position: fixed; left: 0; right: 0; top: 0; height: 100%; z-index: 99995; display: flex; flex-direction: column; background: #f4efe8; font-family: Inter, -apple-system, sans-serif; color: #15201b;
+    transform: translateY(100%); transition: transform .28s cubic-bezier(.2,.9,.3,1); }
+  .ptc.show { transform: none; }
+  .ptc-head { display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 8px) 12px 9px; background: #fffdfa; border-bottom: 1px solid #ece4d8; flex: none; }
+  .ptc-back { width: 36px; height: 36px; border: 0; background: transparent; color: #386d58; font: 400 34px/1 -apple-system, sans-serif; display: grid; place-items: center; padding: 0 0 4px; flex: none; }
+  .ptc-av { width: 38px; height: 38px; border-radius: 50%; background: #ddd center/cover; flex: none; position: relative; }
+  .ptc-av::after { content: ""; position: absolute; right: 0; bottom: 0; width: 10px; height: 10px; border-radius: 50%; background: #31c46b; border: 2px solid #fffdfa; }
+  .ptc-who b { display: block; font: 700 16px/1.15 Inter, -apple-system, sans-serif; } .ptc-who small { display: block; font-size: 12px; color: #6b7a70; margin-top: 1px; }
+  .ptc-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 12px 8px; display: flex; flex-direction: column; gap: 2px; overscroll-behavior: contain; }
+  .ptc-empty { margin: auto; text-align: center; max-width: 270px; color: #6b7a70; font-size: 14px; line-height: 1.45; display: grid; justify-items: center; gap: 8px; }
+  .ptc-empty .ptc-av { width: 96px; height: 96px; } .ptc-empty .ptc-av::after { display: none; } .ptc-empty b { color: #15201b; font-size: 17px; }
+  .ptc-day { align-self: center; margin: 12px 0 8px; font: 600 11.5px Inter, sans-serif; color: #6b7a70; }
+  .ptc-row { display: flex; align-items: flex-end; gap: 7px; max-width: 100%; }
+  .ptc-row.me { justify-content: flex-end; }
+  .ptc-row .ptc-mini { width: 28px; height: 28px; border-radius: 50%; background: #ddd center/cover; flex: none; visibility: hidden; }
+  .ptc-row.last .ptc-mini { visibility: visible; }
+  .ptc-b { max-width: 76%; padding: 8px 13px; border-radius: 19px; font-size: 15.5px; line-height: 1.38; white-space: pre-wrap; overflow-wrap: anywhere; background: #c9c2b8; color: #15201b; }
+  .ptc-row.me .ptc-b { background: #386d58; color: #ffffff; }
+  .ptc-row:not(.me):not(.first) .ptc-b { border-top-left-radius: 6px; } .ptc-row:not(.me):not(.last) .ptc-b { border-bottom-left-radius: 6px; }
+  .ptc-row.me:not(.first) .ptc-b { border-top-right-radius: 6px; } .ptc-row.me:not(.last) .ptc-b { border-bottom-right-radius: 6px; }
+  .ptc-row.last { margin-bottom: 6px; }
+  .ptc-row.pending .ptc-b { opacity: .55; }
+  .ptc-st { align-self: flex-end; font-size: 11px; color: #6b7a70; margin: -2px 4px 6px; }
+  .ptc-bar { flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: #fffdfa; border-top: 1px solid #ece4d8; }
+  .ptc-in { flex: 1; min-height: 40px; max-height: 128px; resize: none; border: 1px solid #ece4d8; border-radius: 20px; background: #f4efe8; color: #15201b; padding: 9px 15px; font: 16px/1.35 Inter, -apple-system, sans-serif; outline: none; }
+  .ptc-send { width: 40px; height: 40px; border-radius: 50%; border: 0; background: #386d58; color: #ffffff; display: grid; place-items: center; flex: none; padding: 0; transition: opacity .15s, transform .15s; }
+  .ptc-send:disabled { opacity: .35; } .ptc-send:not(:disabled):active { transform: scale(.92); }
+  .ptc-send svg { width: 19px; height: 19px; fill: currentColor; margin-left: 2px; }
+
+  .ptc-push { flex: none; display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 12px; background: #fff7e0; border-bottom: 1px solid #f0e2b6; font: 500 13.5px/1.35 Inter, -apple-system, sans-serif; color: #4a3b12; }
+  .ptc-push[hidden] { display: none; }
+  .ptc-push .ptc-push-t { flex: 1; }
+  .ptc-push button { border: 0; border-radius: 16px; padding: 7px 13px; font: 700 13px Inter, -apple-system, sans-serif; background: #386d58; color: #ffffff; flex: none; }
+  .ptc-push button.ptc-push-x { background: transparent; color: #8a7a52; padding: 4px 6px; font-size: 18px; line-height: 1; }
+
+  .pt-logo, .pt-av.tl-mark { background: #111 !important; }
+  .tl-mark { display: grid; place-items: center; color: #fff; font: 800 20px/1 -apple-system, sans-serif; border-color: #111 !important; background-image: none !important; }
+  .pt-nolink h1 { font-family: "DM Serif Display", Georgia, serif !important; }
+
+  /* ---- Ramme som i movement: meny nederst, ☰ / ← øverst til venstre ---- */
+  body.tl-own { background: #f4efe8; padding: 0 0 calc(74px + env(safe-area-inset-bottom)) !important; margin: 0; }
+  .ms { font-family: "Material Icons"; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; direction: ltr; -webkit-font-smoothing: antialiased; }
+  .tl-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8000; display: grid; grid-template-columns: repeat(5, 1fr); background: #fff;
+    border-top: 1px solid #ece7ef; padding: 6px 2px calc(6px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 18px -14px rgba(29,24,34,.35); }
+  .tl-nav a { display: grid; justify-items: center; gap: 4px; color: #a39cab; text-decoration: none; font: 600 10px/1 Inter, -apple-system, sans-serif; letter-spacing: .02em; text-transform: uppercase; -webkit-tap-highlight-color: transparent; }
+  .tl-nav a.on { color: #1d1822; }
+  .tl-fab-top { position: fixed; top: calc(env(safe-area-inset-top) + 12px); left: 12px; z-index: 8100; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,.95);
+    color: #1d1822; display: grid; place-items: center; box-shadow: 0 6px 18px -6px rgba(0,0,0,.35); text-decoration: none; cursor: pointer; }
+  .tl-drawer { position: fixed; inset: 0; z-index: 9500; display: none; }
+  .tl-drawer.open { display: block; }
+  .tl-drawer .bg { position: absolute; inset: 0; background: rgba(20,16,26,.45); }
+  .tl-drawer nav { position: absolute; top: 0; bottom: 0; left: 0; width: min(80vw, 320px); background: #fff; padding: calc(env(safe-area-inset-top) + 18px) 14px 20px; display: grid; align-content: start; gap: 4px; box-shadow: 8px 0 30px rgba(0,0,0,.25); }
+  .tl-drawer nav a { display: flex; align-items: center; gap: 16px; padding: 12px 10px; border-radius: 12px; color: #6f6878; text-decoration: none; font: 500 17px Inter, -apple-system, sans-serif; }
+  .tl-drawer nav a.on { color: #1d1822; font-weight: 700; }
+  .tl-drawer .x { position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: 12px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff; background: transparent; color: #fff; display: grid; place-items: center; }
+  /* Toppbilde */
+  .tl-hero { position: relative; min-height: 260px; display: grid; align-content: center; justify-items: center; text-align: center; padding: calc(env(safe-area-inset-top) + 70px) 22px 34px;
+    background: #1d1822 center/cover no-repeat; color: #fff; font-family: Inter, -apple-system, sans-serif; }
+  .tl-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,8,14,.25), rgba(10,8,14,.55)); }
+  .tl-hero > * { position: relative; }
+  .tl-hero h1 { margin: 0; font: 400 34px/1.1 "DM Serif Display", Georgia, serif; }
+  .tl-hero p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; opacity: .95; }
+  .tl-hero .sub { font-weight: 700; font-size: 15px; }
+  .tl-hero h2 { margin: 26px 0 8px; font: 400 26px/1.1 "DM Serif Display", Georgia, serif; }
+  .tl-hero.home { min-height: 0; padding: calc(env(safe-area-inset-top) + 48px) 22px 26px; background-color: #120d1a; }
+  .tl-hero.home h2 { margin-top: 30px; }
+  .tl-hero.small { min-height: 210px; align-content: end; }
+  .tl-hero.small h1 { font-size: 32px; }
+  .tl-intro { max-width: 620px; margin: 18px auto 4px; padding: 0 20px; font: 15px/1.6 Inter, -apple-system, sans-serif; color: #3b3640; text-align: center; }
+  .tl-intro.verse { font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 13px; color: #4c6b55; }
+  /* Bildekort (2 × 2 som på Hjem i movement) */
+  .tl-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 18px 12px 8px; max-width: 720px; margin: 0 auto; }
+  .tl-tiles.one { grid-template-columns: 1fr; }
+  .tl-tile { position: relative; aspect-ratio: 1.25; border-radius: 14px; overflow: hidden; display: grid; place-items: center; text-align: center; padding: 10px; text-decoration: none;
+    color: #fff; background: #1d1822 center/cover no-repeat; box-shadow: 0 10px 24px -16px rgba(0,0,0,.6); }
+  .tl-tiles.one .tl-tile { aspect-ratio: 2.4; }
+  .tl-tile::before { content: ""; position: absolute; inset: 0; background: rgba(10,8,14,.32); }
+  .tl-tile b { position: relative; font: 400 22px/1.15 "DM Serif Display", Georgia, serif; text-shadow: 0 2px 10px rgba(0,0,0,.45); }
+  .tl-tile small { position: relative; display: block; margin-top: 6px; font: 600 12px Inter, sans-serif; opacity: .9; }
+  /* Kort tekstside (Om oss, Min side, Forum, Lovsang) */
+  .tl-page { max-width: 620px; margin: 0 auto; padding: 18px 18px 30px; font: 15px/1.6 Inter, -apple-system, sans-serif; color: #2b2630; }
+  .tl-page h3 { font: 400 24px/1.2 "DM Serif Display", Georgia, serif; margin: 26px 0 12px; color: #1d1822; }
+  .tl-person { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: start; background: #fffdfa; border: 1px solid #ece4d8; border-radius: 18px; padding: 14px; margin: 0 0 12px; }
+  .tl-person img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; background: #ddd; }
+  .tl-person b { display: block; font-size: 16px; } .tl-person i { display: block; font-style: normal; color: #4c6b55; font-weight: 600; font-size: 13px; margin: 2px 0 6px; } .tl-person p { margin: 0; font-size: 13.5px; color: #4d4456; }
+  .tl-row { display: flex; align-items: center; gap: 14px; padding: 15px 14px; background: #fffdfa; border: 1px solid #ece4d8; border-radius: 16px; margin: 0 0 10px; color: #1d1822; text-decoration: none; font-weight: 600; }
+  .tl-row .ms { color: #4c6b55; } .tl-row span:last-child { margin-left: auto; color: #a39cab; }
+  .tl-me { display: flex; align-items: center; gap: 14px; margin: 8px 0 20px; } .tl-me .av { width: 56px; height: 56px; border-radius: 50%; background: #4c6b55; color: #fff; display: grid; place-items: center; font: 700 22px Inter, sans-serif; }
+  .tl-me b { font-size: 19px; display: block; } .tl-me small { color: #7d877f; }
+  .tl-soon { background: #fffdfa; border: 1px dashed #cfc6b8; border-radius: 16px; padding: 18px; text-align: center; color: #6b6372; }
+  /* Chat-knappen: Kjetils bilde i en rund knapp, som i movement */
+  .tl-chat-fab { position: fixed; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 8050; width: 60px; height: 60px; border-radius: 50%;
+    background: #ddd url("bilder/kjetil-lindefjell-saetre.jpg") center/cover; box-shadow: 0 0 0 3px #fff, 0 14px 30px -8px rgba(29,24,34,.35); text-decoration: none; }
+  .tl-chat-fab::after { content: "chat"; font-family: "Material Icons"; position: absolute; right: -4px; bottom: -4px; width: 24px; height: 24px; border-radius: 50%; background: #4c6b55; color: #fff;
+    font-size: 14px; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff; }
+  .tl-chat-fab .dot { display: none; position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: #e5352b; color: #fff;
+    font: 800 11px/20px Inter, sans-serif; text-align: center; box-shadow: 0 0 0 2px #fff; }
+  .tl-chat-fab.unread .dot { display: block; }
+  .tl-chat-fab[hidden] { display: none; }
+  .pt-nolink { display: none; max-width: 420px; margin: 80px auto; padding: 0 24px; text-align: center; font: 16px/1.5 Inter, -apple-system, sans-serif; color: #3b3640; }
+  body.tp-missing .pt-nolink { display: block; } body.tp-missing .tl-app, body.tp-missing .tl-nav, body.tp-missing .tl-chat-fab { display: none !important; }
+
+</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <style>
+    :root{
+      --tbsa-bg:#ffffff;
+      --tbsa-bg-2:#f8f4ee;
+      --tbsa-line:rgba(28,20,42,.08);
+      --tbsa-line-2:rgba(28,20,42,.16);
+      --tbsa-text:#1f1315;
+      --tbsa-muted:#7a6560;
+      --tbsa-accent:#6b1f35;
+      --tbsa-accent-2:#b5772f;
+      --tbsa-accent-3:#330e18;
+      --tbsa-shadow:0 20px 46px rgba(107,31,53,.12);
+      --tbsa-shadow-soft:0 10px 22px rgba(107,31,53,.08);
+      --tbsa-warn-bg:rgba(214,90,110,.10);
+      --tbsa-warn-line:rgba(214,90,110,.28);
+      --tbsa-warn-text:#9c2f45;
+      --tbsa-ok-bg:rgba(60,150,120,.12);
+      --tbsa-ok-line:rgba(60,150,120,.32);
+      --tbsa-ok-text:#1f6b52;
+    }
+    *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body{ margin:0; padding:0; font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#ffffff; color:var(--tbsa-text); min-height:100vh; -webkit-font-smoothing:antialiased; }
+    body{ padding:0; }
+    button:focus-visible{ outline:2px solid rgba(107,31,53,.5); outline-offset:2px; }
+    @keyframes tbsaCardIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:translateY(0); } }
+    @keyframes tbsaPanelIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:translateY(0); } }
+    .tbsa-hidden{ display:none !important; }
+    .tbsa-shell{ max-width:100%; width:100%; margin:0; border-radius:0; background:transparent; overflow:hidden; padding:14px 16px 32px; }
+    .tbsa-card{
+      position:relative; border-radius:28px; padding:14px;
+      background:
+        radial-gradient(circle at top right, rgba(181,119,47,.08), transparent 26%),
+        radial-gradient(circle at top left, rgba(107,31,53,.07), transparent 24%),
+        linear-gradient(180deg, #ffffff, var(--tbsa-bg-2));
+      border:1px solid var(--tbsa-line);
+      box-shadow:var(--tbsa-shadow);
+      overflow:hidden;
+      animation:tbsaCardIn .5s cubic-bezier(.16,1,.3,1);
+    }
+    .tbsa-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; }
+    .tbsa-chip{
+      display:inline-flex; align-items:center; gap:8px; padding:8px 11px; border-radius:999px;
+      background:rgba(107,31,53,.07); border:1px solid rgba(107,31,53,.16); color:#3f1f28;
+      font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:.05em;
+    }
+    .tbsa-chip-dot{ width:8px; height:8px; border-radius:50%; background:linear-gradient(180deg, var(--tbsa-accent), var(--tbsa-accent-3)); box-shadow:0 0 0 5px rgba(107,31,53,.12); }
+    .tbsa-hero{
+      position:relative; overflow:hidden; border-radius:22px; min-height:140px; padding:18px 18px 16px; margin-bottom:10px;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255,255,255,.08), transparent 30%),
+        radial-gradient(circle at 82% 22%, rgba(232,166,89,.22), transparent 32%),
+        linear-gradient(155deg,#6b1f35 0%, #551829 55%, #330e18 100%);
+      border:1px solid rgba(255,255,255,.08);
+      box-shadow:0 14px 30px rgba(51,14,24,.32);
+    }
+    .tbsa-hero h2{ margin:0; font-size:1.5rem; line-height:1.08; letter-spacing:-.05em; color:#f6f2fb; }
+    .tbsa-hero h2 span{ color:#e8a659; }
+    .tbsa-progress{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:5px; margin:2px 2px 10px; }
+    .tbsa-progress div{ height:6px; border-radius:999px; background:rgba(35,22,49,.08); transition:.35s cubic-bezier(.16,1,.3,1); }
+    .tbsa-progress div.on{ background:linear-gradient(90deg, var(--tbsa-accent), var(--tbsa-accent-2)); box-shadow:0 2px 6px rgba(107,31,53,.22); }
+    .tbsa-panel{ display:none; gap:9px; }
+    .tbsa-panel.active{ display:grid; animation:tbsaPanelIn .32s cubic-bezier(.16,1,.3,1); }
+    .tbsa-note{ margin:2px 0 4px; text-align:center; color:#5c4540; font-size:.79rem; line-height:1.4; font-weight:800; }
+    .tbsa-option{
+      width:100%; display:flex; align-items:center; gap:14px; text-align:left; border:none; cursor:pointer;
+      border-radius:20px; padding:11px 16px 11px 11px; background:#ffffff;
+      border:1px solid var(--tbsa-line); color:#241419; box-shadow:var(--tbsa-shadow-soft); transition:.18s cubic-bezier(.16,1,.3,1);
+    }
+    .tbsa-option:hover{ transform:translateY(-2px); border-color:var(--tbsa-line-2); box-shadow:0 16px 30px rgba(107,31,53,.14); }
+    .tbsa-option:active{ transform:translateY(0) scale(.985); }
+    .tbsa-option.selected{ border-color:rgba(181,119,47,.5); background:linear-gradient(135deg,rgba(107,31,53,.08), rgba(255,255,255,.4)); box-shadow:0 14px 28px rgba(107,31,53,.14); }
+    .tbsa-option.selected .tbsa-option-arrow{ background:linear-gradient(135deg,#6b1f35,#93304f); border-color:transparent; color:#fff; font-size:0; }
+    .tbsa-option.selected .tbsa-option-arrow::after{ content:"\2713"; font-size:14px; font-weight:900; }
+    .tbsa-option.selected .tbsa-option-icon{ transform:scale(1.06); box-shadow:0 6px 14px rgba(107,31,53,.18); }
+    .tbsa-option-icon{ width:56px; height:56px; border-radius:16px; overflow:hidden; display:grid; place-items:center; flex-shrink:0; font-size:1.6rem; border:1px solid var(--tbsa-line); transition:.2s ease; background:linear-gradient(180deg, rgba(107,31,53,.14), rgba(216,196,160,.10)); }
+    .tbsa-option-icon img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .tbsa-option-copy{ display:grid; gap:3px; flex:1; min-width:0; }
+    .tbsa-option-title{ font-size:1rem; font-weight:900; letter-spacing:-.02em; }
+    .tbsa-option-text{ color:var(--tbsa-muted); font-size:.8rem; line-height:1.35; }
+    .tbsa-option-arrow{ width:32px; height:32px; border-radius:999px; display:grid; place-items:center; background:rgba(107,31,53,.08); border:1px solid var(--tbsa-line); flex-shrink:0; transition:.2s ease; color:#6b1f35; font-size:.9rem; }
+    .tbp-detail-label{ margin:2px 0 10px; text-align:center; color:#241419; font-size:.95rem; line-height:1.4; font-weight:800; }
+    .tbp-suggest-wrap{ display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
+    .tbp-suggest-chip{
+      border:1px solid var(--tbsa-line); background:#ffffff; border-radius:999px;
+      padding:8px 13px; font:inherit; font-size:.78rem; font-weight:700; color:#40232a;
+      cursor:pointer; transition:.15s ease; text-align:left;
+    }
+    .tbp-suggest-chip:hover{ border-color:rgba(181,119,47,.5); transform:translateY(-1px); background:rgba(107,31,53,.05); }
+    .tbp-suggest-chip:active{ transform:scale(.96); }
+    .tbp-suggest-chip.picked{ border-color:rgba(181,119,47,.6); background:linear-gradient(135deg,rgba(107,31,53,.10), rgba(255,255,255,.4)); }
+    .tbp-detail-input{
+      width:100%; min-height:52px; border-radius:16px; border:1px solid var(--tbsa-line-2);
+      padding:0 16px; font:inherit; font-size:.92rem; color:#241419; background:#fff;
+      box-shadow:var(--tbsa-shadow-soft); margin-bottom:10px;
+    }
+    .tbp-detail-input:focus{ outline:2px solid rgba(107,31,53,.4); outline-offset:1px; border-color:var(--tbsa-accent); }
+    .tbp-bible-modes{ display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+    .tbp-bible-group{ display:grid; grid-template-columns:auto 1fr; column-gap:10px; align-items:center; margin:6px 0 2px; padding:10px 12px; border-radius:14px; }
+    .tbp-bible-group span{ grid-row:1 / 3; font-size:22px; }
+    .tbp-bible-group b{ font-size:.95rem; color:#241419; }
+    .tbp-bible-group small{ font-size:.76rem; color:var(--tbsa-muted); }
+    .tbp-bible-group.listen{ background:linear-gradient(135deg,rgba(107,31,53,.10),rgba(181,119,47,.08)); }
+    .tbp-bible-group.read{ background:rgba(76,107,85,.10); margin-top:12px; }
+    .tbp-bible-mode[data-mode="podcast"], .tbp-bible-mode[data-mode="glimt"]{ border-color:rgba(107,31,53,.22); }
+    .tbp-bible-mode{
+      display:grid; gap:2px; text-align:left; padding:13px 14px; cursor:pointer;
+      border-radius:16px; border:1px solid var(--tbsa-line); background:#ffffff; transition:.15s ease;
+    }
+    .tbp-bible-mode:hover{ border-color:var(--tbsa-line-2); transform:translateY(-1px); }
+    .tbp-bible-mode.sel{ border-color:rgba(181,119,47,.5); background:linear-gradient(135deg,rgba(107,31,53,.08), rgba(255,255,255,.4)); }
+    .tbp-bible-mode strong{ font-size:.88rem; color:#241419; }
+    .tbp-bible-mode small{ font-size:.76rem; color:var(--tbsa-muted); line-height:1.4; }
+    .tbsa-actions{ display:flex; gap:10px; margin-top:2px; }
+    .tbsa-btn{ min-height:46px; border:none; border-radius:15px; font:inherit; font-weight:900; cursor:pointer; transition:.18s cubic-bezier(.16,1,.3,1); }
+    .tbsa-btn:hover{ transform:translateY(-1px); }
+    .tbsa-btn:active{ transform:scale(.97); }
+    .tbsa-btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+    .tbsa-btn-primary{ flex:1; color:#fff; background:linear-gradient(90deg, #6b1f35, #93304f); box-shadow:0 14px 26px rgba(107,31,53,.28); }
+    .tbsa-btn-primary:hover{ background:linear-gradient(90deg, #8a2c47, #c15a72); box-shadow:0 16px 30px rgba(107,31,53,.32); }
+    .tbsa-btn-primary:active{ box-shadow:0 8px 16px rgba(107,31,53,.26); }
+    .tbsa-btn-secondary{ background:#ffffff; color:#241419; border:1px solid var(--tbsa-line); padding:0 16px; }
+    .tbsa-btn-secondary:hover{ background:#f7ede2; }
+    .tbsa-btn-full{ width:100%; }
+    .tbsa-status{
+      border-radius:16px; padding:11px 12px; border:1px solid var(--tbsa-line);
+      background:#f7ede2;
+      font-size:.82rem; font-weight:800; line-height:1.45; color:#3f1f28;
+    }
+    .tbsa-status.ok{ background:var(--tbsa-ok-bg); border-color:var(--tbsa-ok-line); color:var(--tbsa-ok-text); }
+    .tbsa-status.warn{ background:var(--tbsa-warn-bg); border-color:var(--tbsa-warn-line); color:var(--tbsa-warn-text); }
+    .tbp-plan-duration{ margin:8px 2px 0; color:var(--tbsa-muted); font-size:.78rem; line-height:1.4; }
+
+    .tbp-test-opts{ display:flex; gap:6px; flex-wrap:wrap; }
+
+    .tbp-freq-opts{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+    .tbp-freq-btn{
+      border:1px solid var(--tbsa-line); border-radius:999px; background:#ffffff; color:#241419;
+      padding:9px 14px; font:inherit; font-size:.82rem; font-weight:800; cursor:pointer; transition:.18s cubic-bezier(.16,1,.3,1);
+    }
+    .tbp-freq-btn:hover{ transform:translateY(-1px); border-color:var(--tbsa-line-2); }
+    .tbp-freq-btn.sel{
+      background:linear-gradient(90deg, #6b1f35, #93304f); color:#fff; border-color:transparent;
+      box-shadow:0 8px 18px rgba(107,31,53,.24);
+    }
+    .tbsa-days.tbsa-hidden{ display:none; }
+
+    .tbsa-days{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:2px; }
+    .tbsa-day{
+      min-height:46px; border:none; border-radius:15px; background:#ffffff;
+      border:1px solid var(--tbsa-line); color:#241419; font:inherit; font-weight:800; cursor:pointer; transition:.18s cubic-bezier(.16,1,.3,1);
+    }
+    .tbsa-day:hover{ transform:translateY(-1px); border-color:var(--tbsa-line-2); }
+    .tbsa-day:active{ transform:scale(.96); }
+    .tbsa-day-presets{ grid-column:1 / -1; display:flex; gap:6px; flex-wrap:wrap; margin-bottom:2px; }
+    .tbsa-day-preset{ flex:1 1 auto; min-height:38px; padding:6px 12px; border-radius:999px; border:1px solid var(--tbsa-line-2); background:#fff; font:inherit; font-weight:700; font-size:.88rem; color:inherit; cursor:pointer; }
+    .tbsa-day-preset.sel{ background:linear-gradient(180deg, rgba(107,31,53,.16), rgba(216,196,160,.14)); border-color:rgba(181,119,47,.5); }
+    .tbsa-day.sel{ background:linear-gradient(180deg, rgba(107,31,53,.16), rgba(216,196,160,.14)); border-color:rgba(181,119,47,.5); box-shadow:0 8px 18px rgba(107,31,53,.16); }
+
+    /* Resultat-program */
+    .tbp-section-title{
+      display:flex; align-items:center; gap:8px; margin:14px 0 8px; font-size:.84rem;
+      font-weight:900; text-transform:uppercase; letter-spacing:.05em; color:var(--tbsa-accent-2);
+    }
+    .tbp-section-title:first-child{ margin-top:0; }
+    .tbp-result-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+    .tbp-result-head h3{ margin:0; font-size:1.0rem; letter-spacing:-.02em; color:#241419; }
+    .tbp-result-sub{ margin:0 0 10px; color:var(--tbsa-muted); font-size:.82rem; }
+    .tbp-result-intro{ margin:0 0 16px; color:#5c4540; font-size:.86rem; line-height:1.55; }
+    .tbp-entry-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+    .tbp-entry-item{
+      display:flex; align-items:flex-start; gap:10px; padding:13px 15px; border-radius:16px;
+      background:#ffffff; border:1px solid var(--tbsa-line);
+    }
+    .tbp-entry-dot{
+      width:7px; height:7px; border-radius:50%; margin-top:7px; flex-shrink:0;
+      background:linear-gradient(180deg,#b5772f,#6b1f35);
+    }
+    .tbp-entry-text{ flex:1; min-width:0; font-size:.9rem; line-height:1.45; color:#241419; font-weight:700; }
+    .tbp-result-hint{ margin:0 0 4px; color:var(--tbsa-muted); font-size:.78rem; line-height:1.5; }
+    .tbp-saved-note{
+      border-radius:16px; padding:12px 13px; margin-top:4px;
+      background:rgba(60,150,120,.10); border:1px solid rgba(60,150,120,.3);
+      color:#1f6b52; font-size:.84rem; font-weight:700; line-height:1.5; display:none;
+    }
+    .tbp-saved-note.show{ display:block; }
+    .tbp-saved-note.warn{ background:var(--tbsa-warn-bg); border-color:var(--tbsa-warn-line); color:var(--tbsa-warn-text); }
+  </style>
+</head>
+<body class="tl-standalone tl-own">
+<div class="pt-nolink"><h1 style="font-family:'DM Serif Display',serif;font-weight:400">Tro &amp; Livsstil</h1><p>Denne siden åpnes med lenken du har fått fra Kjetil.<br>Spør ham om å få lenken på nytt.</p></div>
+<script>if (!window.TL_TP_OK) document.body.classList.add("tp-missing");</script>
+<a class="tl-fab-top" data-nav href="disippelskap.html" aria-label="Tilbake"><span class="ms">arrow_back</span></a>
+  <div class="tbsa-shell">
+    <div class="tbsa-card">
+      <div class="tbsa-top">
+        <div class="tbsa-chip"><span class="tbsa-chip-dot"></span><span id="tbpStep">Steg 1</span></div>
+      </div>
+
+      <div class="tbsa-hero">
+        <div>
+          <h2 id="tbpHeroTitle">Hvilken <span>praksis</span> vil du bygge en rytme rundt?</h2>
+        </div>
+      </div>
+
+      <div class="tbsa-progress" id="tbpProgress"></div>
+
+      <!-- Steg: velg praksis -->
+      <div class="tbsa-panel active" data-step="praksis">
+        <div id="tbpPraksisList"></div>
+      </div>
+
+      <!-- Steg: detaljer (fritekst) -->
+      <div class="tbsa-panel" data-step="detalj">
+        <p class="tbp-detail-label" id="tbpDetailLabel">Fortell litt mer</p>
+        <div class="tbp-bible-modes tbsa-hidden" id="tbpBibleModes">
+          <div class="tbp-bible-group listen"><span>🎧</span><b>Lytt</b><small>Noen leser for deg – fint i bilen eller på tur</small></div>
+          <button class="tbp-bible-mode" type="button" data-mode="podcast">
+            <strong>🎧 Bibelen på ett år · 15 min</strong>
+            <small>Daniel Sæbjørnsen leser (Tro og Medier). Én episode om dagen – du fortsetter der du slapp.</small>
+          </button>
+          <button class="tbp-bible-mode" type="button" data-mode="glimt">
+            <strong>🎧 Bibelglimt · 6 min</strong>
+            <small>Mediepastor Ingvald Kårbø tar deg inn i ett bibelvers med en kort refleksjon (P7 Kristen Riksradio).</small>
+          </button>
+          <div class="tbp-bible-group read"><span>📖</span><b>Les selv</b><small>Teksten vises i vanekalenderen</small></div>
+          <button class="tbp-bible-mode" type="button" data-mode="verse">
+            <strong>Dagens bibelvers</strong>
+            <small>Kort og enkelt — ett tilfeldig vers hver dag.</small>
+          </button>
+          <button class="tbp-bible-mode" type="button" data-mode="year">
+            <strong>Bibelen på ett år</strong>
+            <small>Hele Bibelen fordelt over 365 dager.</small>
+          </button>
+          <button class="tbp-bible-mode" type="button" data-mode="proverbs">
+            <strong>Ordspråkene på en måned</strong>
+            <small>Ett kapittel om dagen, hele måneden.</small>
+          </button>
+          <button class="tbp-bible-mode" type="button" data-mode="psalms">
+            <strong>Salmene på en måned</strong>
+            <small>Ca. 5 salmer om dagen i 30 dager.</small>
+          </button>
+          <button class="tbp-bible-mode" type="button" data-mode="nt90">
+            <strong>Det nye testamentet på 90 dager</strong>
+            <small>Hele NT i et roligere tempo.</small>
+          </button>
+          <button class="tbp-bible-mode" type="button" data-mode="custom">
+            <strong>Noe eget</strong>
+            <small>Skriv inn ditt eget fokus, eller la det stå åpent.</small>
+          </button>
+        </div>
+        <div class="tbp-suggest-wrap" id="tbpSuggestWrap"></div>
+        <input type="text" class="tbp-detail-input" id="tbpDetailInput" placeholder="" maxlength="120" autocomplete="off">
+        <div class="tbsa-actions">
+          <button class="tbsa-btn tbsa-btn-secondary" type="button" data-back="praksis">Tilbake</button>
+          <button class="tbsa-btn tbsa-btn-primary" type="button" id="tbpGoNextAfterDetail">Neste</button>
+        </div>
+      </div>
+
+      <!-- Steg: velg dager -->
+      <div class="tbsa-panel" data-step="dager">
+        <div class="tbp-freq-opts" id="tbpFreqOpts">
+          <button class="tbp-freq-btn" type="button" data-freq="weekly">Ukentlig</button>
+          <button class="tbp-freq-btn" type="button" data-freq="biweekly">Annenhver uke</button>
+          <button class="tbp-freq-btn" type="button" data-freq="triweekly">Tredjehver uke</button>
+          <button class="tbp-freq-btn" type="button" data-freq="monthly">Månedlig</button>
+          <button class="tbp-freq-btn" type="button" data-freq="yearly">Årlig</button>
+        </div>
+        <div class="tbsa-days" id="tbpDaysGrid">
+          <div class="tbsa-day-presets">
+            <button class="tbsa-day-preset" type="button" data-preset="all">Alle dager</button>
+            <button class="tbsa-day-preset" type="button" data-preset="weekdays">Hverdager</button>
+            <button class="tbsa-day-preset" type="button" data-preset="weekend">Helg</button>
+          </div>
+          <button class="tbsa-day" type="button" data-day="mon">Mandag</button>
+          <button class="tbsa-day" type="button" data-day="tue">Tirsdag</button>
+          <button class="tbsa-day" type="button" data-day="wed">Onsdag</button>
+          <button class="tbsa-day" type="button" data-day="thu">Torsdag</button>
+          <button class="tbsa-day" type="button" data-day="fri">Fredag</button>
+          <button class="tbsa-day" type="button" data-day="sat">Lørdag</button>
+          <button class="tbsa-day" type="button" data-day="sun">Søndag</button>
+        </div>
+        <div class="tbsa-status" id="tbpDaysStatus">Velg dager for å gå videre.</div>
+        <p class="tbp-plan-duration tbsa-hidden" id="tbpPlanDuration"></p>
+        <div class="tbsa-actions">
+          <button class="tbsa-btn tbsa-btn-secondary" type="button" data-back="detalj">Tilbake</button>
+          <button class="tbsa-btn tbsa-btn-primary" type="button" id="tbpGoNextAfterDays" disabled>Neste</button>
+        </div>
+      </div>
+
+      <!-- Steg: resultat -->
+      <div class="tbsa-panel" data-step="result">
+        <div class="tbp-result-head">
+          <h3 id="tbpResultTitle">Din praksis</h3>
+        </div>
+        <p class="tbp-result-sub" id="tbpResultSub">Tilpasset deg.</p>
+        <div id="tbpResultList"></div>
+        <div class="tbsa-actions">
+          <button class="tbsa-btn tbsa-btn-secondary" type="button" id="tbpResultBack">Bytt valg</button>
+          <button class="tbsa-btn tbsa-btn-primary" type="button" id="tbpUseProgram">Legg i vanekalenderen</button>
+        </div>
+        <div class="tbp-saved-note" id="tbpSavedNote"></div>
+      </div>
+    </div>
+  </div>
+
+  <script data-tl-widget="aandelige-praksiser">
+    (function(){
+      const SUPABASE_URL = window.TLX_SUPABASE_URL || "https://cpqbdorxilssxylkqdkt.supabase.co";
+      const SUPABASE_ANON_KEY = window.TLX_SUPABASE_ANON_KEY || "sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd";
+
+      // Uten dette kan en treg/hengende mobilforbindelse la Supabase-kallet
+      // aldri verken lykkes eller feile — knappen blir stående på "Lagrer ..."
+      // permanent, uten feilmelding.
+      function withTimeout(promise, ms){
+        return Promise.race([
+          promise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Tidsavbrudd — ingen respons fra serveren")), ms))
+        ]);
+      }
+
+      async function getSupabaseClient(){
+        if (window.dppSupabaseClient) return window.dppSupabaseClient;
+        if (!window.supabase || !window.supabase.createClient) {
+          await new Promise((resolve, reject) => {
+            const existing = document.querySelector('script[data-dpp-supabase="1"]');
+            if (existing) {
+              existing.addEventListener("load", resolve, { once: true });
+              existing.addEventListener("error", () => reject(new Error("Kunne ikke laste Supabase-biblioteket")), { once: true });
+              return;
+            }
+            const s = document.createElement("script");
+            s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+            s.async = true;
+            s.setAttribute("data-dpp-supabase", "1");
+            s.onload = resolve;
+            s.onerror = () => reject(new Error("Kunne ikke laste Supabase-biblioteket"));
+            document.head.appendChild(s);
+          });
+        }
+        if (!window.supabase || !window.supabase.createClient) throw new Error("Supabase-biblioteket ble ikke lastet");
+        window.dppSupabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        return window.dppSupabaseClient;
+      }
+
+      function getMovementMember(){
+        const member = window.MVT_memberData || {};
+        return { id: member.id || "", name: member.name || "" };
+      }
+
+      // ============================================================
+      // Ni kjernepraksiser, inspirert av Practicing the Way (John Mark
+      // Comer) sin "Rule of Life"-tankegang — tilpasset til norsk og en
+      // enkel, konkret stegliste per praksis. photo = verifisert Pexels-
+      // bilde-ID (samme bruksmønster som en-sterk-kropp.html).
+      // ============================================================
+      const PRACTICES = {
+        sabbat: {
+          emoji: "🕊️", title: "Sabbat", photo: "33686012",
+          desc: "Sett av en hel dag i uken til hvile og glede i Gud.",
+          recommendedDays: 1,
+          recommendation: "Sabbat er ment å være ÉN dag i uken — jeg foreslår at du velger bare én fast dag, gjerne søndag, i stedet for å spre den utover.",
+          detailLabel: "Hva vil du gjøre for å hvile denne dagen?",
+          detailPlaceholder: "f.eks. gå tur i skogen, lese en bok, være med familien",
+          detailPrefix: "Hvil med",
+          suggestions: [
+            "Sett av tid til å nyte vakre ting",
+            "Avstå fra å kjøpe og selge på sabbaten",
+            "Invitér til eller delta i et sabbatsmåltid",
+            "Ha en digitalfri dag",
+            "Vær sammen med en nær venn",
+            "Ha familietid",
+            "Ta deg en lur",
+            "Vær nær ektefellen din",
+            "Gå en tur i naturen",
+            "Tilbring tid i stillhet",
+            "Hold en 24-timers sabbat"
+          ],
+        },
+        bonn: {
+          emoji: "🙏", title: "Bønn", photo: "20558487",
+          desc: "Direkte, ærlig samtale med Gud — hver dag.",
+          recommendedDays: 5,
+          recommendation: "Bønn bæres best av en jevn rytme.",
+          detailLabel: "Hva vil du be for i denne perioden?",
+          detailPlaceholder: "f.eks. familien min, en beslutning jeg står i",
+          detailPrefix: "Be for",
+          suggestions: [
+            "Be Fadervår sakte, ord for ord",
+            "Skriv ned bønneemner og be gjennom listen",
+            "Stopp opp for en kort bønn midt på dagen",
+            "Gå en bønnevandring alene ute",
+            "Be høyt sammen med noen andre",
+            "Avslutt dagen med å takke for tre ting",
+            "Be for en person du har på hjertet"
+          ],
+        },
+        faste: {
+          emoji: "🍽️", title: "Faste", photo: "12310576",
+          desc: "Å gi avkall på noe godt for å søke noe enda bedre.",
+          recommendedDays: 1,
+          recommendation: "Start smått — jeg anbefaler bare én dag i uken til å begynne med, ikke flere.",
+          detailLabel: "Hva faster du fra?",
+          detailPlaceholder: "f.eks. sosiale medier, sjokolade, kjøtt",
+          detailPrefix: "Faste fra",
+          suggestions: [
+            "Hopp over ett måltid og bruk tiden til bønn",
+            "Fast fra sosiale medier en hel dag",
+            "Fast fra søtsaker en uke",
+            "Fast fra nyheter og skjermtid en dag",
+            "Spis enkelt (kun brød og vann) ett måltid",
+            "Sett av én fast dag i uken til delvis faste"
+          ],
+        },
+        stillhet: {
+          emoji: "🌄", title: "Stillhet og aleine tid", photo: "27275214",
+          desc: "Tid alene, uten skjerm og støy, for å møte Gud.",
+          recommendedDays: 3,
+          recommendation: "Selv 10 minutter, 3 dager i uken, gjør en reell forskjell — du trenger ikke starte stort.",
+          detailLabel: "Hvor vil du finne stillheten?",
+          detailPlaceholder: "f.eks. på balkongen om morgenen, på en gåtur",
+          detailPrefix: "Stillhet",
+          suggestions: [
+            "Sitt ute i 10 minutter uten telefon",
+            "Gå en tur alene uten musikk eller podcast",
+            "Sett deg et sted med utsikt og bare pust",
+            "Skru av alle varsler en time",
+            "Stå opp 15 minutter tidligere",
+            "Skriv i en dagbok uten forstyrrelser"
+          ],
+        },
+        raushet: {
+          emoji: "💛", title: "Raushet", photo: "8910371",
+          desc: "Å gi fritt av tid, penger og oppmerksomhet.",
+          recommendedDays: 2,
+          recommendation: "To dager i uken er nok til å faktisk se etter anledninger, uten at det blir en stressende sjekkliste.",
+          detailLabel: "Hva vil du gi, og til hvem?",
+          detailPlaceholder: "f.eks. tid til en nabo, penger til en organisasjon",
+          detailPrefix: "Gi",
+          suggestions: [
+            "Gi en kompliment eller hjelpende hånd til en fremmed",
+            "Sett av et fast beløp til noen som trenger det",
+            "Lag mat til en nabo eller venn",
+            "Gi bort noe du selv er glad i",
+            "Betal kaffen til personen bak deg i køen",
+            "Tilby praktisk hjelp til noen"
+          ],
+        },
+        skriften: {
+          emoji: "📖", title: "Bibelen", photo: "6186376",
+          desc: "Å lese og la Guds ord forme deg. Dagens tekst vises automatisk i vanekalenderen.",
+          recommendedDays: 5,
+          recommendation: "Jevnlig kontakt betyr mer enn lange økter — jeg anbefaler minst 4–5 korte dager i uken.",
+          detailLabel: "Skriv inn ditt eget fokus (valgfritt)",
+          detailPlaceholder: "f.eks. Johannesevangeliet, Salmene",
+          detailPrefix: "Les",
+          suggestions: [
+            "Les ett kapittel fra et evangelium",
+            "Les i Salmene",
+            "Les Johannesevangeliet",
+            "Les dagens bibelvers, og reflekter over det",
+            "Les samme tekst tre dager på rad"
+          ],
+        },
+        fellesskap: {
+          emoji: "🫂", title: "Fellesskap", photo: "8556492",
+          desc: "Ekte, delt liv med andre troende.",
+          recommendedDays: 2,
+          recommendation: "To faste dager i uken gjør det lettere å faktisk prioritere fellesskap fremfor at det bare blir tilfeldig.",
+          detailLabel: "Hvem vil du prioritere kontakt med?",
+          detailPlaceholder: "f.eks. en venn jeg har mistet kontakt med, familien",
+          detailPrefix: "Ta kontakt med",
+          suggestions: [
+            "Ring en venn du ikke har snakket med på en stund",
+            "Inviter noen hjem til middag",
+            "Bli med på en samling i menigheten",
+            "Send en oppmuntrende melding til noen",
+            "Avtal en fast kaffeavtale med en venn"
+          ],
+        },
+        tjeneste: {
+          emoji: "🤲", title: "Tjeneste", photo: "6646816",
+          desc: "Å bruke det du har for andre, slik Jesus gjorde.",
+          recommendedDays: 2,
+          recommendation: "To dager i uken holder blikket ditt åpent for behov, uten at det blir overveldende.",
+          detailLabel: "Hvor eller for hvem vil du tjene?",
+          detailPlaceholder: "f.eks. i menigheten, en nabo, på jobb",
+          detailPrefix: "Tjen",
+          suggestions: [
+            "Meld deg som frivillig et sted",
+            "Hjelp en nabo med en praktisk oppgave",
+            "Kjør eller følg noen et sted",
+            "Rydd eller vask for noen andre",
+            "Gi litt av tiden din til noen som trenger det"
+          ],
+        },
+        vitnesbyrd: {
+          emoji: "✨", title: "Vitnesbyrd", photo: "5543191",
+          desc: "Å leve og dele troen din, ærlig og enkelt.",
+          recommendedDays: 3,
+          recommendation: "Tre dager i uken er nok til å faktisk legge merke til Gud i hverdagen, uten at det blir en prestasjon.",
+          detailLabel: "Hva vil du dele, og med hvem?",
+          detailPlaceholder: "f.eks. med en kollega, i familien",
+          detailPrefix: "Del",
+          suggestions: [
+            "Del noe Gud har gjort i livet ditt med en venn",
+            "Inviter noen til kirken eller en samling",
+            "Vær ærlig om troen din når det kommer naturlig opp",
+            "Del et bibelvers eller en tanke som har hjulpet deg",
+            "Be for noen som ikke tror"
+          ],
+        },
+        takknemlighet: {
+          emoji: "🙌", title: "Takknemlighet", photo: "32799902",
+          desc: "Å øve på å legge merke til og takke Gud for det gode, midt i hverdagen.",
+          recommendedDays: 5,
+          recommendation: "Takknemlighet vokser av gjentakelse — jeg anbefaler minst 4–5 dager i uken, gjerne hver kveld.",
+          detailLabel: "Hva er du takknemlig for akkurat nå?",
+          detailPlaceholder: "f.eks. god helse, en god venn, et svar på bønn",
+          detailPrefix: "Takknemlig for",
+          suggestions: [
+            "Skriv ned tre ting du er takknemlig for i kveld",
+            "Takk noen som har betydd noe for deg",
+            "Legg merke til én god ting i dag og si den høyt",
+            "Skriv et takkebrev til noen",
+            "Stopp opp og takk for et måltid før du spiser"
+          ],
+        }
+      };
+      const PRACTICE_ORDER = ["skriften", "sabbat", "bonn", "faste", "stillhet", "raushet", "fellesskap", "tjeneste", "vitnesbyrd", "takknemlighet"];
+
+      const DAY_LABELS = { mon:"Mandag", tue:"Tirsdag", wed:"Onsdag", thu:"Torsdag", fri:"Fredag", sat:"Lørdag", sun:"Søndag" };
+      const DAY_ORDER = Object.keys(DAY_LABELS);
+      const DEFAULT_TRAINING_DAYS = ["mon", "wed", "fri"];
+      const FREQ_LABELS = { weekly:"Ukentlig", biweekly:"Annenhver uke", triweekly:"Tredjehver uke", monthly:"Månedlig", yearly:"Årlig" };
+      // Antall dager de strukturerte bibel-leseplanene er laget for (samme
+      // tall som BIBLE_READING_PLANS i vanekalender.html) — brukes til å
+      // anslå hvor lang tid planen faktisk tar hvis kunden ikke leser hver
+      // eneste dag (planene forutsetter i utgangspunktet én lesing per dag).
+      const BIBLE_PLAN_DAYS = { year: 365, podcast: 365, glimt: 312, proverbs: 31, psalms: 30, nt90: 90 };
+
+      function estimatePlanDurationText(planKey, frequency, daysCount){
+        const planDays = BIBLE_PLAN_DAYS[planKey];
+        if(!planDays) return null;
+        let cycleWeeks, readingsPerCycle;
+        if(frequency === "weekly"){ cycleWeeks = 1; readingsPerCycle = daysCount; }
+        else if(frequency === "biweekly"){ cycleWeeks = 2; readingsPerCycle = daysCount; }
+        else if(frequency === "triweekly"){ cycleWeeks = 3; readingsPerCycle = daysCount; }
+        else if(frequency === "monthly"){ cycleWeeks = 4.345; readingsPerCycle = 1; }
+        else if(frequency === "yearly"){ cycleWeeks = 52.18; readingsPerCycle = 1; }
+        else return null;
+        if(!readingsPerCycle) return null;
+        // Leser kunden alle 7 dager i uken (ukentlig-modus), holder planen
+        // sin opprinnelige lengde — ingen grunn til å opplyse om noe da.
+        if(frequency === "weekly" && readingsPerCycle >= 7) return null;
+
+        const totalWeeks = (planDays / readingsPerCycle) * cycleWeeks;
+        if(totalWeeks <= 8) return `${Math.ceil(totalWeeks)} uker`;
+        const months = totalWeeks / 4.345;
+        if(months <= 20) return `${Math.ceil(months)} måneder`;
+        const years = months / 12;
+        return `${years.toFixed(1).replace(".0","")} år`;
+      }
+      const FREQ_NEEDS_DAYS = ["weekly", "biweekly", "triweekly"];
+
+      const state = { practiceId: null, detail: "", days: [], frequency: "weekly", bibleMode: "verse" };
+      const BIBLE_MODE_LABELS = {
+        verse: "Dagens bibelvers",
+        podcast: "Bibelen på ett år – lyd",
+        glimt: "Bibelglimt",
+        year: "Bibelen på ett år",
+        proverbs: "Ordspråkene på en måned",
+        psalms: "Salmene på en måned",
+        nt90: "Det nye testamentet på 90 dager",
+        custom: "Noe eget"
+      };
+
+      function getStepOrder(){
+        return ["praksis", "detalj", "dager", "result"];
+      }
+
+      const refs = {
+        panels: Array.from(document.querySelectorAll(".tbsa-panel")),
+        progressWrap: document.getElementById("tbpProgress"),
+        step: document.getElementById("tbpStep"),
+        heroTitle: document.getElementById("tbpHeroTitle"),
+        praksisList: document.getElementById("tbpPraksisList"),
+        detailLabel: document.getElementById("tbpDetailLabel"),
+        suggestWrap: document.getElementById("tbpSuggestWrap"),
+        detailInput: document.getElementById("tbpDetailInput"),
+        bibleModes: document.getElementById("tbpBibleModes"),
+        bibleModeButtons: Array.from(document.querySelectorAll(".tbp-bible-mode")),
+        goNextAfterDetailBtn: document.getElementById("tbpGoNextAfterDetail"),
+        freqOpts: document.getElementById("tbpFreqOpts"),
+        freqButtons: Array.from(document.querySelectorAll(".tbp-freq-btn")),
+        daysGrid: document.getElementById("tbpDaysGrid"),
+        dayButtons: Array.from(document.querySelectorAll(".tbsa-day")),
+        daysStatus: document.getElementById("tbpDaysStatus"),
+        planDuration: document.getElementById("tbpPlanDuration"),
+        goNextAfterDaysBtn: document.getElementById("tbpGoNextAfterDays"),
+        resultTitle: document.getElementById("tbpResultTitle"),
+        resultSub: document.getElementById("tbpResultSub"),
+        resultList: document.getElementById("tbpResultList"),
+        resultBack: document.getElementById("tbpResultBack"),
+        useProgramBtn: document.getElementById("tbpUseProgram"),
+        savedNote: document.getElementById("tbpSavedNote")
+      };
+
+      function escapeHtml(str){
+        return String(str).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+      }
+
+      // MÅ brukes i stedet for new Date().toISOString().slice(0,10) for
+      // datofelter som leses av vanekalender.html (startDate, addedDate) —
+      // toISOString() gir UTC-datoen, som i Norges tidssone (UTC+1/+2) kan
+      // vise "i går" like etter midnatt lokal tid. vanekalender.html regner
+      // alltid ut "i dag" med lokal dato (samme mønster som her), så et
+      // avvik her gjorde at f.eks. "Bibelen på ett år" startet på dag 2 i
+      // stedet for dag 1 hvis praksisen ble lagt til rett etter midnatt.
+      function toLocalDateValue(date){
+        return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+      }
+
+      function setStatus(el, text, mode){
+        el.textContent = text;
+        el.classList.remove("ok","warn");
+        if(mode) el.classList.add(mode);
+      }
+
+      function sortedDayLabel(ids){
+        return ids.slice().sort((a,b) => DAY_ORDER.indexOf(a) - DAY_ORDER.indexOf(b)).map(d => DAY_LABELS[d]).join(", ");
+      }
+
+      function renderProgressBar(){
+        const order = getStepOrder();
+        refs.progressWrap.innerHTML = order.map(() => "<div></div>").join("");
+      }
+
+      // ---- Forslags-chips på detalj-steget (inspirert av Practicing the
+      // Way) — kunden trykker på et forslag for å fylle det rett inn i
+      // feltet, kan redigere det etterpå akkurat som om de skrev det selv.
+      function renderSuggestChips(suggestions){
+        refs.suggestWrap.innerHTML = "";
+        if(!Array.isArray(suggestions) || !suggestions.length) return;
+        suggestions.forEach(text => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "tbp-suggest-chip";
+          chip.textContent = text;
+          chip.addEventListener("click", () => {
+            refs.detailInput.value = text;
+            refs.detailInput.focus();
+            refs.suggestWrap.querySelectorAll(".tbp-suggest-chip").forEach(c => c.classList.toggle("picked", c === chip));
+          });
+          refs.suggestWrap.appendChild(chip);
+        });
+      }
+
+      function showStep(step){
+        renderProgressBar();
+        const order = getStepOrder();
+        const idx = Math.max(order.indexOf(step), 0);
+        refs.panels.forEach(panel => panel.classList.toggle("active", panel.dataset.step === step));
+        refs.step.textContent = `Steg ${idx + 1} av ${order.length}`;
+        Array.from(refs.progressWrap.children).forEach((bar, i) => bar.classList.toggle("on", i <= idx));
+
+        if(step === "praksis"){
+          refs.heroTitle.innerHTML = 'Hvilken <span>praksis</span> vil du bygge en rytme rundt?';
+        }
+        if(step === "detalj"){
+          const practice = PRACTICES[state.practiceId];
+          const isSkriften = state.practiceId === "skriften";
+          refs.heroTitle.innerHTML = 'Fortell <span>litt mer</span>';
+          if(practice){
+            refs.detailLabel.textContent = practice.detailLabel;
+            refs.detailInput.placeholder = practice.detailPlaceholder;
+          }
+          refs.detailInput.value = state.detail || "";
+          renderSuggestChips(practice ? practice.suggestions : null);
+
+          refs.bibleModes.classList.toggle("tbsa-hidden", !isSkriften);
+          const showFreeText = !isSkriften || state.bibleMode === "custom";
+          refs.detailLabel.classList.toggle("tbsa-hidden", !showFreeText);
+          refs.suggestWrap.classList.toggle("tbsa-hidden", !showFreeText);
+          refs.detailInput.classList.toggle("tbsa-hidden", !showFreeText);
+          if(isSkriften){
+            refs.bibleModeButtons.forEach(btn => btn.classList.toggle("sel", btn.dataset.mode === state.bibleMode));
+          }
+          if(showFreeText) setTimeout(() => refs.detailInput.focus(), 200);
+        }
+        if(step === "dager"){
+          refs.heroTitle.innerHTML = 'Hvor <span>ofte</span>?';
+          if(!state.days.length){
+            const practice = PRACTICES[state.practiceId];
+            const count = practice ? Math.min(practice.recommendedDays || 3, 7) : 3;
+            state.days = DEFAULT_TRAINING_DAYS.slice(0, count).length === count
+              ? DEFAULT_TRAINING_DAYS.slice(0, count)
+              : DAY_ORDER.slice(0, count);
+          }
+          renderFreq();
+          renderDays();
+        }
+        if(step === "result"){
+          refs.heroTitle.innerHTML = 'Her er <span>praksisen din</span>';
+          refs.savedNote.classList.remove("show","warn");
+          renderResult();
+        }
+      }
+
+      // ---- Steg 1: velg praksis --------------------------------------------
+      function renderPraksisList(){
+        refs.praksisList.innerHTML = "";
+        PRACTICE_ORDER.forEach(id => {
+          const p = PRACTICES[id];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tbsa-option";
+          btn.dataset.group = "praksis";
+          btn.dataset.value = id;
+          const photoUrl = `https://images.pexels.com/photos/${p.photo}/pexels-photo-${p.photo}.jpeg?auto=compress&cs=tinysrgb&h=200&fit=crop&w=200`;
+          btn.innerHTML = `
+            <span class="tbsa-option-icon"><img src="${photoUrl}" alt=""></span>
+            <span class="tbsa-option-copy">
+              <span class="tbsa-option-title">${escapeHtml(p.title)}</span>
+              <span class="tbsa-option-text">${escapeHtml(p.desc)}</span>
+            </span>
+            <span class="tbsa-option-arrow">→</span>`;
+          btn.addEventListener("click", () => {
+            state.practiceId = id;
+            state.detail = "";
+            state.days = [];
+            state.bibleMode = "verse";
+            Array.from(refs.praksisList.children).forEach(b => b.classList.toggle("selected", b === btn));
+            setTimeout(() => showStep("detalj"), 120);
+          });
+          refs.praksisList.appendChild(btn);
+        });
+      }
+      renderPraksisList();
+
+      // ---- Steg 2: detaljer (fritekst / bibel-modus) -----------------------
+      refs.bibleModeButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.bibleMode = btn.dataset.mode;
+          refs.bibleModeButtons.forEach(b => b.classList.toggle("sel", b === btn));
+          const showFreeText = state.bibleMode === "custom";
+          refs.detailLabel.classList.toggle("tbsa-hidden", !showFreeText);
+          refs.suggestWrap.classList.toggle("tbsa-hidden", !showFreeText);
+          refs.detailInput.classList.toggle("tbsa-hidden", !showFreeText);
+          if(showFreeText) refs.detailInput.focus();
+        });
+      });
+      refs.goNextAfterDetailBtn.addEventListener("click", () => {
+        state.detail = refs.detailInput.value.trim();
+        // Bibelen har alltid en gyldig modus valgt (standard "verse") — bare
+        // andre praksiser krever at kunden faktisk skriver noe selv.
+        if(state.practiceId !== "skriften" && !state.detail){
+          refs.detailInput.focus();
+          return;
+        }
+        showStep("dager");
+      });
+      refs.detailInput.addEventListener("keydown", (e) => {
+        if(e.key === "Enter") refs.goNextAfterDetailBtn.click();
+      });
+
+      // ---- Steg 3: hvor ofte + dager ---------------------------------------
+      // Samme frekvens-alternativer som vanekalenderens egen "Legg til"-skjema
+      // (ukentlig/annenhver uke/tredjehver uke/månedlig/årlig) — se
+      // setFrequencyOptions() i vanekalender.html. Månedlig/årlig gjentar seg
+      // fra og med startdato (i dag), og trenger ingen ukedag-valg.
+      function renderFreq(){
+        refs.freqButtons.forEach(btn => btn.classList.toggle("sel", btn.dataset.freq === state.frequency));
+        refs.daysGrid.classList.toggle("tbsa-hidden", !FREQ_NEEDS_DAYS.includes(state.frequency));
+        updateDaysStatus();
+      }
+
+      refs.freqButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.frequency = btn.dataset.freq;
+          renderFreq();
+        });
+      });
+
+      function renderDays(){
+        refs.dayButtons.forEach(btn => {
+          btn.classList.toggle("sel", state.days.includes(btn.dataset.day));
+        });
+        document.querySelectorAll(".tbsa-day-preset").forEach(btn => {
+          const set = DAY_PRESETS[btn.dataset.preset] || [];
+          btn.classList.toggle("sel", set.length === state.days.length && set.every(d => state.days.includes(d)));
+        });
+        updateDaysStatus();
+      }
+
+      function updatePlanDurationNote(daysCount){
+        const isStructuredPlan = state.practiceId === "skriften" && BIBLE_PLAN_DAYS[state.bibleMode];
+        const durationText = isStructuredPlan ? estimatePlanDurationText(state.bibleMode, state.frequency, daysCount) : null;
+        if(!durationText){
+          refs.planDuration.classList.add("tbsa-hidden");
+          return;
+        }
+        refs.planDuration.textContent = `Planen er laget for lesing hver dag — med denne frekvensen tar den ca. ${durationText} å fullføre.`;
+        refs.planDuration.classList.remove("tbsa-hidden");
+      }
+
+      function updateDaysStatus(){
+        if(!FREQ_NEEDS_DAYS.includes(state.frequency)){
+          const today = new Date();
+          const dateLabel = today.toLocaleDateString("nb-NO", state.frequency === "yearly" ? { day:"numeric", month:"long" } : { day:"numeric" }).replace(/\.$/, "");
+          const text = state.frequency === "monthly"
+            ? `Gjentas én gang i måneden, den ${dateLabel}.`
+            : `Gjentas én gang i året, ${dateLabel}.`;
+          setStatus(refs.daysStatus, text, "ok");
+          refs.goNextAfterDaysBtn.disabled = false;
+          updatePlanDurationNote(1);
+          return;
+        }
+        if(!state.days.length){
+          setStatus(refs.daysStatus, "Velg minst én dag.");
+          refs.goNextAfterDaysBtn.disabled = true;
+          refs.planDuration.classList.add("tbsa-hidden");
+          return;
+        }
+        setStatus(refs.daysStatus, `${FREQ_LABELS[state.frequency]}: ${sortedDayLabel(state.days)}.`, "ok");
+        refs.goNextAfterDaysBtn.disabled = false;
+        updatePlanDurationNote(state.days.length);
+      }
+
+      refs.dayButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.day;
+          if(state.days.includes(id)) state.days = state.days.filter(d => d !== id);
+          else state.days = [...state.days, id];
+          renderDays();
+        });
+      });
+
+      // Hurtigvalg: alle dager / hverdager / helg (2026-11-18)
+      var DAY_PRESETS = { all:["mon","tue","wed","thu","fri","sat","sun"], weekdays:["mon","tue","wed","thu","fri"], weekend:["sat","sun"] };
+      document.querySelectorAll(".tbsa-day-preset").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.days = (DAY_PRESETS[btn.dataset.preset] || []).slice();
+          renderDays();
+        });
+      });
+
+      refs.goNextAfterDaysBtn.addEventListener("click", () => showStep("result"));
+
+      document.querySelectorAll("[data-back]").forEach(btn => {
+        btn.addEventListener("click", () => showStep(btn.dataset.back));
+      });
+
+      refs.resultBack.addEventListener("click", () => showStep("dager"));
+
+      // ---- Steg 4: resultat ------------------------------------------------
+      function renderResult(){
+        const practice = PRACTICES[state.practiceId];
+
+        refs.resultTitle.textContent = `${practice.emoji} ${practice.title}`;
+        const freqSummary = FREQ_NEEDS_DAYS.includes(state.frequency)
+          ? `${FREQ_LABELS[state.frequency]}: ${sortedDayLabel(state.days)}`
+          : FREQ_LABELS[state.frequency];
+        refs.resultSub.textContent = `${freqSummary} · en rytme, ikke en tidsfrist`;
+
+        const isSkriften = state.practiceId === "skriften";
+        const entryRows = [];
+        if(isSkriften && state.bibleMode !== "custom"){
+          entryRows.push(`Følger «${BIBLE_MODE_LABELS[state.bibleMode]}» — dagens lesning vises automatisk`);
+        }
+        if(state.detail){
+          entryRows.push(state.detail);
+        }
+        const entryHtml = entryRows.map(text => `
+            <div class="tbp-entry-item">
+              <div class="tbp-entry-dot"></div>
+              <div class="tbp-entry-text">${escapeHtml(text)}</div>
+            </div>`).join("");
+
+        refs.resultList.innerHTML = `
+          <p class="tbp-result-intro">${escapeHtml(practice.desc)}</p>
+          <div class="tbp-entry-list">${entryHtml}</div>
+          <p class="tbp-result-hint">Du kan legge til flere punkter direkte i vanekalenderen når som helst.</p>
+        `;
+      }
+
+      // ============================================================
+      // Skriver til SAMME Supabase-tabell som vanekalenderen leser fra
+      // ("movement_plans", state_json.assignedPrograms for member_id) —
+      // samme mønster som en-sterk-kropp.html, men med programType:
+      // "praksis". Vanekalenderen viser dette som et rolig kort med en
+      // popup der kunden kan legge til flere egne punkter over tid (ikke
+      // en oppgaveliste med avkrysning per steg — se dpp-praksis-modal-
+      // koden i vanekalender.html).
+      // ============================================================
+      async function saveProgramToCalendar(){
+        const member = getMovementMember();
+        if(!member.id) return { ok:false, reason:"no-member" };
+
+        const practice = PRACTICES[state.practiceId];
+
+        const newProgram = {
+          id: `praksis-${state.practiceId}`,
+          programType: "praksis",
+          // VIKTIG: tittelen skal ALDRI inneholde det kunden skrev inn i
+          // detalj-steget — bare selve praksisnavnet. Det første punktet
+          // endrer seg over tid (særlig for takknemlighet), og skal bare
+          // vises inne i listen i popupen, ikke bakes inn i overskriften.
+          title: `${practice.emoji} ${practice.title}`,
+          programUrl: "",
+          frequency: state.frequency,
+          days: FREQ_NEEDS_DAYS.includes(state.frequency) ? state.days.slice() : [],
+          startDate: toLocalDateValue(new Date()),
+          totalWeeks: null,
+          autoProgress: false,
+          intro: practice.desc,
+          photo: practice.photo,
+          bibleMode: state.practiceId === "skriften" ? state.bibleMode : undefined,
+          entries: state.detail ? [{ text: state.detail, addedDate: toLocalDateValue(new Date()) }] : []
+        };
+
+        try{
+          // ATOMISK skriving (fikset 2026-09-17) — se
+          // movement-plans-atomic-list-rpc.sql i prosjektroten. Samme
+          // assignedPrograms-felt skrives også til av en-sterk-kropp.html og
+          // ett-sterkt-hjerte.html.
+          const client = await withTimeout(getSupabaseClient(), 15000);
+          const { data: nextStateJson, error: saveError } = await withTimeout(client
+            .rpc("upsert_movement_plan_list_item", {
+              p_member_id: member.id,
+              p_member_name: member.name || "",
+              p_field: "assignedPrograms",
+              p_item: newProgram
+            }), 15000);
+          if(saveError) throw saveError;
+
+          return { ok:true, stateJson: nextStateJson };
+        }catch(e){
+          console.warn("Kunne ikke lagre praksisen i vanekalenderen.", e);
+          return { ok:false, reason:"error", error:e };
+        }
+      }
+
+      refs.useProgramBtn.addEventListener("click", async () => {
+        refs.useProgramBtn.disabled = true;
+        refs.useProgramBtn.textContent = "Lagrer ...";
+
+        let result = await saveProgramToCalendar();
+        for (let tlTry = 1; tlTry <= 2 && !result.ok && result.reason !== "no-member"; tlTry++) { await new Promise(r => setTimeout(r, 2000 * tlTry)); result = await saveProgramToCalendar(); }
+
+        refs.useProgramBtn.disabled = false;
+        refs.useProgramBtn.textContent = "Legg i vanekalenderen";
+
+        if(result.ok){
+          refs.savedNote.classList.remove("warn");
+          refs.savedNote.textContent = "✓ Praksisen er lagret! Du blir sendt tilbake til hjem-siden om et øyeblikk ...";
+          setTimeout(() => {
+            window.location.href = "index.html" + (window.TL_PT_HASH || "");
+          }, 1600);
+        } else if(result.reason === "no-member"){
+          refs.savedNote.classList.add("warn");
+          refs.savedNote.textContent = "Fant ingen kundeprofil å lagre på. Åpne denne siden fra Tro&Livsstil-appen, ikke i en frittstående nettleser.";
+        } else {
+          refs.savedNote.classList.add("warn");
+          refs.savedNote.textContent = ""; refs.savedNote.classList.remove("warn", "show"); refs.useProgramBtn.disabled = false; refs.useProgramBtn.textContent = "Prøv igjen";
+        }
+        refs.savedNote.classList.add("show");
+      });
+
+      showStep("praksis");
+    })();
+  </script>
+<script>
+/* Vakthund (samme idé som i vanekalenderen): movement.os kan bytte ut sidens
+   innhold etter at skriptene har kjørt. Da ligger en ny kopi av skriptene her
+   som aldri har startet, og siden står tom til kunden laster på nytt. Vakten
+   finner nye skript merket data-tl-widget="aandelige-praksiser" som ikke har kjørt, og
+   starter dem. Kjører nettleseren sidens skript på vanlig måte, tar den nye vakten over. */
+(function () {
+  var KEY = "aandelige-praksiser";
+  var counterKey = "__tlWatch_" + KEY;
+  var me = (window[counterKey] = (window[counterKey] || 0) + 1);
+  var sel = 'script[data-tl-widget="' + KEY + '"]';
+  // Husker selve skript-elementene som har kjørt (ikke et merke i HTML-en,
+  // som kan bli med når innholdet kopieres).
+  var known = new WeakSet();
+  document.querySelectorAll(sel).forEach(function (s) { known.add(s); });
+  var timer = setInterval(function () {
+    if (window[counterKey] !== me) { clearInterval(timer); return; }
+    var fresh = Array.prototype.filter.call(document.querySelectorAll(sel), function (s) { return !known.has(s); });
+    if (!fresh.length) return;
+    console.info("Tro & Livsstil (" + KEY + "): innholdet ble byttet ut – starter på nytt.");
+    var ran = {};
+    fresh.forEach(function (orig) {
+      known.add(orig);
+      var code = orig.textContent;
+      if (ran[code]) return; // samme skript to ganger (kopi av kopi) – kjør én gang
+      ran[code] = true;
+      var again = document.createElement("script");
+      again.setAttribute("data-tl-widget", KEY);
+      known.add(again);
+      again.textContent = code;
+      orig.parentNode.insertBefore(again, orig.nextSibling);
+    });
+  }, 700);
+})();
+</script>
+<nav class="tl-nav" aria-label="Meny"><a href="index.html" data-nav class="on"><span class="ms">home</span>Hjem</a><a href="helse.html" data-nav class=""><span class="ms">monitor_weight</span>Min Helse</a><a href="forum.html" data-nav class=""><span class="ms">grid_view</span>Forum</a><a href="om-oss.html" data-nav class=""><span class="ms">people_alt</span>Om oss</a><a href="min-side.html" data-nav class=""><span class="ms">folder_shared</span>Min side</a></nav>
+<div class="tl-drawer" id="tlDrawer"><div class="bg" data-close></div><nav aria-label="Meny"><a href="index.html" data-nav class="on"><span class="ms">home</span>Hjem</a><a href="helse.html" data-nav class=""><span class="ms">monitor_weight</span>Min Helse</a><a href="forum.html" data-nav class=""><span class="ms">grid_view</span>Forum</a><a href="om-oss.html" data-nav class=""><span class="ms">people_alt</span>Om oss</a><a href="min-side.html" data-nav class=""><span class="ms">folder_shared</span>Min side</a></nav><button class="x" type="button" data-close aria-label="Lukk"><span class="ms">close</span></button></div>
+<a href="#chat" id="ptChat" class="tl-chat-fab" aria-label="Chat med Kjetil"><span class="dot"></span></a>
+<script>
+(function () {
+  // Menyen tar med den personlige koden (#ID/navn) mellom sidene
+  document.querySelectorAll("[data-nav]").forEach(function (a) { a.href = a.getAttribute("href") + (window.TL_PT_HASH || ""); });
+  var d = document.getElementById("tlDrawer"), b = document.getElementById("tlMenuBtn");
+  if (b && d) b.addEventListener("click", function () { d.classList.add("open"); });
+  if (d) d.addEventListener("click", function (e) { if (e.target.closest("[data-close]")) d.classList.remove("open"); });
+  // Fornavnet øverst på Hjem (som «Kjetil» i movement)
+  var m = window.MVT_memberData || {}, nm = document.getElementById("tlFirst");
+  function paintName(n) { if (nm) nm.textContent = String(n || "").trim().split(/\s+/)[0] || ""; }
+  paintName(m.name);
+  if (m.id) fetch("https://cpqbdorxilssxylkqdkt.supabase.co/rest/v1/rpc/tl_plan_get", { method: "POST", headers: { apikey: "sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd", Authorization: "Bearer sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd", "Content-Type": "application/json" }, body: JSON.stringify({ p_member_id: m.id }) })
+    .then(function (x) { return x.ok ? x.json() : null; }).then(function (row) {
+      var n = row && row.member_name ? String(row.member_name) : ""; if (!n || /^Kunde [0-9a-f]{8}$/i.test(n)) return;
+      m.name = n; try { localStorage.setItem("tl_app_name:" + m.id, n); } catch (e) {} paintName(n);
+    }).catch(function () {});
+  // Sidene huskes på telefonen etter første besøk
+  if ("serviceWorker" in navigator && location.protocol === "https:") { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
+  var hiddenAt = 0;
+  document.addEventListener("visibilitychange", function () { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 15 * 60 * 1000) location.replace(location.pathname + "?r=" + Date.now() + location.hash); });
+})();
+</script><script>
+(function () {
+  var btn = document.getElementById("ptChat");
+  var m = window.MVT_memberData;
+  if (!btn || !m || !m.id) { if (btn) btn.hidden = true; return; }
+  try { var cl = JSON.parse(localStorage.getItem("tl_coach_link_v1") || "null"); if (cl && (cl.is_coach || !cl.can_write)) { btn.hidden = true; return; } } catch (e) {}
+  btn.insertAdjacentHTML("beforeend", '<span class="dot"></span>');
+  var URL = "https://cpqbdorxilssxylkqdkt.supabase.co", KEY = "sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd", PHOTO = "bilder/kjetil-lindefjell-saetre.jpg", ID = m.id;
+  var K_CACHE = "tl_pt_chat_cache:" + ID, K_PEND = "tl_pt_chat_pending:" + ID, K_LOCAL = "tl_pt_chat_local:" + ID, K_SEEN = "tl_pt_chat_seen:" + ID;
+  function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } }
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function rpc(name, body) {
+    return fetch(URL + "/rest/v1/rpc/" + name, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return null; }).then(function (j) { return { ok: r.ok, status: r.status, data: j }; }); });
+  }
+  var server = get(K_CACHE, []), hasThread = true, wrap = null, list = null, poll = null;
+  function all() {
+    var mine = hasThread ? [] : get(K_LOCAL, []);
+    var pend = get(K_PEND, []).map(function (p) { return { id: p.cid, me: true, text: p.text, at: p.at, pending: true }; });
+    return server.concat(mine, pend).sort(function (a, b) { return new Date(a.at) - new Date(b.at); });
+  }
+  function lastCoachAt() { var t = 0; server.forEach(function (x) { if (!x.me) t = Math.max(t, new Date(x.at).getTime()); }); return t; }
+  // Bytter ordet under chat-boblen (siste tekstnode i knappen) – tom tekst gir det opprinnelige ordet tilbake
+  function navLabel(t) {
+    var node = null; for (var i = btn.childNodes.length - 1; i >= 0; i--) { var c = btn.childNodes[i]; if (c.nodeType === 3 && c.nodeValue.trim()) { node = c; break; } }
+    if (!node) return;
+    if (!btn.dataset.ptcLabel) btn.dataset.ptcLabel = node.nodeValue;
+    node.nodeValue = t || btn.dataset.ptcLabel;
+  }
+  function markSeen() { put(K_SEEN, Date.now()); btn.classList.remove("unread"); navLabel(""); appBadge(0); }
+  function checkUnread() {
+    var seen = get(K_SEEN, 0), n = server.filter(function (x) { return !x.me && new Date(x.at).getTime() > seen; }).length;
+    var dot = btn.querySelector(".dot"); if (dot) dot.textContent = n > 9 ? "9+" : String(n || "");
+    btn.classList.toggle("unread", n > 0 && !wrap);
+    navLabel(n > 0 && !wrap ? (n > 1 ? n + " nye" : "Ny melding") : "");
+    if (n > 0) btn.setAttribute("aria-label", "Chat – " + n + " nytt svar fra Kjetil"); else btn.setAttribute("aria-label", "Skriv til Kjetil");
+    appBadge(wrap ? 0 : n);
+  }
+  // Tallet på app-ikonet (hjemskjermen) følger prikken i menyen – sw.js teller opp når et varsel kommer
+  function appBadge(n) {
+    try {
+      if (n > 0) { if (navigator.setAppBadge) navigator.setAppBadge(n).catch(function () {}); }
+      else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {});
+      if (window.caches) caches.open("tl-badge").then(function (c) { return c.put("antall", new Response(String(n || 0))); }).catch(function () {});
+    } catch (e) {}
+  }
+  function load() {
+    return rpc("tl_chat_list", { p_member_id: ID }).then(function (r) {
+      if (r.status === 404) { hasThread = false; return; }
+      if (r.ok && Array.isArray(r.data)) {
+        hasThread = true; server = r.data; put(K_CACHE, server);
+        // Første gang: gamle popuper er allerede sett i kalenderen – tell bare nye svar herfra
+        if (get(K_SEEN, null) === null) put(K_SEEN, Date.now());
+      }
+    }).catch(function () {}).then(function () { if (wrap) { render(); markSeen(); } else checkUnread(); });
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function dayLabel(d) {
+    var t = new Date(); t.setHours(0, 0, 0, 0); var x = new Date(d); x.setHours(0, 0, 0, 0);
+    var diff = Math.round((t - x) / 864e5);
+    if (diff === 0) return "I dag"; if (diff === 1) return "I går";
+    return d.toLocaleDateString("no-NO", diff < 7 ? { weekday: "long" } : { day: "numeric", month: "long" }).replace(/^./, function (c) { return c.toUpperCase(); });
+  }
+  function hm(d) { return d.toLocaleTimeString("no-NO", { hour: "2-digit", minute: "2-digit" }); }
+  function render() {
+    if (!list) return;
+    var msgs = all(), h = "", prevDay = "", first = (m.name || "").trim().split(/\s+/)[0];
+    if (!msgs.length) {
+      list.innerHTML = '<div class="ptc-empty"><span class="ptc-av" style="background-image:url(' + PHOTO + ')"></span></div>';   // tom chat: bare bildet (navnet står i toppen)
+      return;
+    }
+    msgs.forEach(function (x, i) {
+      var d = new Date(x.at), day = d.toDateString();
+      var prev = msgs[i - 1], next = msgs[i + 1];
+      var newDay = day !== prevDay;
+      if (newDay) { h += '<div class="ptc-day">' + dayLabel(d) + " " + hm(d) + "</div>"; prevDay = day; }
+      var gap = function (a, b) { return !a || !b || a.me !== b.me || new Date(b.at) - new Date(a.at) > 10 * 60 * 1000 || new Date(a.at).toDateString() !== new Date(b.at).toDateString(); };
+      var isFirst = newDay || gap(prev, x), isLast = gap(x, next);
+      h += '<div class="ptc-row' + (x.me ? " me" : "") + (isFirst ? " first" : "") + (isLast ? " last" : "") + (x.pending ? " pending" : "") + '">' +
+        (x.me ? "" : '<span class="ptc-mini" style="background-image:url(' + PHOTO + ')"></span>') + '<div class="ptc-b">' + esc(x.text) + "</div></div>";
+    });
+    var last = msgs[msgs.length - 1];
+    if (last.me) h += '<div class="ptc-st">' + (last.pending ? "Sender …" : "Sendt " + hm(new Date(last.at))) + "</div>";
+    var atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+    list.innerHTML = h;
+    if (atBottom || list.dataset.first !== "1") { list.scrollTop = list.scrollHeight; list.dataset.first = "1"; }
+  }
+  var sending = false;
+  function flush() {
+    if (sending) return; var pend = get(K_PEND, []); if (!pend.length) return;
+    sending = true; var p = pend[0];
+    var done = function (ok) {
+      sending = false;
+      if (!ok) { setTimeout(flush, 8000); return; }
+      put(K_PEND, get(K_PEND, []).filter(function (x) { return x.cid !== p.cid; }));
+      if (!hasThread) { var loc = get(K_LOCAL, []); loc.push({ id: p.cid, me: true, text: p.text, at: p.at }); put(K_LOCAL, loc.slice(-200)); render(); flush(); }
+      else load().then(flush);
+    };
+    rpc("tl_chat_send", { p_member_id: ID, p_member_name: m.name || "", p_text: p.text, p_client_id: p.cid }).then(function (r) {
+      if (r.status !== 404) return done(r.ok);
+      hasThread = false;   // pt-chat.sql er ikke kjørt ennå – send rett til vanekalenderen
+      return rpc("send_to_coach", { p_member_id: ID, p_member_name: m.name || "", p_kind: "message", p_title: "", p_text: p.text, p_ref: "chat-" + p.cid }).then(function (r2) { done(r2.ok); });
+    }).catch(function () { done(false); });
+  }
+  function fit() {
+    if (!wrap) return; var vv = window.visualViewport;
+    if (vv) { wrap.style.height = vv.height + "px"; wrap.style.top = vv.offsetTop + "px"; }
+    if (list) list.scrollTop = list.scrollHeight;
+  }
+  function open() {
+    if (wrap) return;
+    wrap = document.createElement("div"); wrap.className = "ptc"; wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-label", "Chat med Kjetil");
+    wrap.innerHTML = '<div class="ptc-head"><button type="button" class="ptc-back" aria-label="Lukk">‹</button><span class="ptc-av" style="background-image:url(' + PHOTO + ')"></span>' +
+      '<span class="ptc-who"><b>Kjetil Lindefjell Sætre</b><small>' + ((window.TL_STANDALONE || {}).brand === 'figgjo' ? 'Trener' : 'Livsstilscoach') + ' · svarer så snart han kan</small></span></div>' +
+      '<div class="ptc-push" hidden></div><div class="ptc-list" aria-live="polite"></div>' +
+      '<div class="ptc-bar"><textarea class="ptc-in" rows="1" maxlength="2000" placeholder="Skriv en melding …" aria-label="Melding"></textarea>' +
+      '<button type="button" class="ptc-send" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg></button></div>';
+    document.body.appendChild(wrap);
+    try { window.dispatchEvent(new CustomEvent("ptc-open", { detail: wrap })); } catch (e) {}   // pt_push.py: «Slå på varsler»
+    list = wrap.querySelector(".ptc-list");
+    var input = wrap.querySelector(".ptc-in"), send = wrap.querySelector(".ptc-send");
+    var grow = function () { input.style.height = "auto"; input.style.height = Math.min(128, input.scrollHeight + 2) + "px"; send.disabled = !input.value.trim(); };
+    input.addEventListener("input", grow);
+    var go = function () {
+      var t = input.value.trim(); if (!t) return;
+      var pend = get(K_PEND, []); pend.push({ cid: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), text: t, at: new Date().toISOString() }); put(K_PEND, pend);
+      input.value = ""; grow(); list.dataset.first = ""; render(); flush(); input.focus();
+    };
+    send.addEventListener("click", go);
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !("ontouchstart" in window)) { e.preventDefault(); go(); } });
+    wrap.querySelector(".ptc-back").addEventListener("click", close);
+    document.documentElement.style.overflow = "hidden";
+    if (window.visualViewport) { visualViewport.addEventListener("resize", fit); visualViewport.addEventListener("scroll", fit); }
+    render(); markSeen();
+    requestAnimationFrame(function () { wrap.classList.add("show"); fit(); });
+    load(); flush();
+    poll = setInterval(function () { if (!document.hidden) load(); }, 8000);
+    try { history.pushState({ ptChat: 1 }, ""); } catch (e) {}
+  }
+  function close(fromPop) {
+    if (!wrap) return; var w = wrap; wrap = null; list = null; clearInterval(poll);
+    try { window.dispatchEvent(new CustomEvent("ptc-close")); } catch (e) {}
+    if (window.visualViewport) { visualViewport.removeEventListener("resize", fit); visualViewport.removeEventListener("scroll", fit); }
+    document.documentElement.style.overflow = "";
+    w.classList.remove("show"); setTimeout(function () { w.remove(); }, 300);
+    if (fromPop !== true) { try { if (history.state && history.state.ptChat) history.back(); } catch (e) {} }
+  }
+  window.addEventListener("popstate", function () { if (wrap) close(true); });
+  btn.addEventListener("click", function (e) { e.preventDefault(); open(); });
+  window.ptOpenChat = open;
+  window.ptChatReload = load;
+  load(); flush();
+  // Trykk på varselet fra Kjetil åpner appen med ?chat=1
+  if (/[?&]chat=1/.test(location.search)) {
+    try { history.replaceState(history.state, "", location.pathname + location.search.replace(/([?&])chat=1&?/, "$1").replace(/[?&]$/, "") + location.hash); } catch (e) {}
+    setTimeout(open, 300);
+  }
+  setInterval(function () { if (!document.hidden && !wrap) load(); }, 60000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && !wrap) load(); });
+})();
+</script><script>
+(function () {
+  var m = window.MVT_memberData;
+  if (!m || !m.id) return;
+  var URL = "https://cpqbdorxilssxylkqdkt.supabase.co", KEY = "sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd", VAPID = "BBXVFYKvVn0ZauX3HNKA2WeMj-CA-sbecW5EPKAiO_uKHvmBQ398otku1EgeJ6sClczRm1SQJdOgyrAVkBp5eoA", APP = "tl", ID = m.id;
+  var K_HIDE = "tl_push_hide:" + ID, K_SYNC = "tl_push_sync:" + ID;
+  var nav = navigator, ua = nav.userAgent || "";
+  var ios = /iPad|iPhone|iPod/.test(ua) || (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
+  var standalone = nav.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  var can = window.isSecureContext && "serviceWorker" in nav && "PushManager" in window && "Notification" in window;
+  function log(e) { try { console.warn("Varsel:", e); } catch (x) {} }
+  function rpc(name, body) {
+    return fetch(URL + "/rest/v1/rpc/" + name, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error(name + " " + r.status); return r; });
+  }
+  function key(s) {
+    s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
+    var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a;
+  }
+  function reg() { return nav.serviceWorker.register("sw.js").then(function () { return nav.serviceWorker.ready; }); }
+  function openUrl() { return location.origin + location.pathname + (window.TL_PT_HASH || location.hash || ""); }
+  function save(sub) {
+    var j = sub.toJSON();
+    return rpc("tl_push_subscribe", { p_member_id: ID, p_sub: { endpoint: j.endpoint, keys: j.keys }, p_app: APP, p_open_url: openUrl() })
+      .then(function () { try { localStorage.setItem(K_SYNC, String(Date.now())); } catch (e) {} });
+  }
+  function subscribe(r) {
+    return r.pushManager.getSubscription().then(function (s) {
+      return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(VAPID) });
+    }).then(save);
+  }
+  function hidden() { try { return Date.now() - Number(localStorage.getItem(K_HIDE) || 0) < 30 * 864e5; } catch (e) { return false; } }
+  // Hva linja i chatten skal si (null = ingenting)
+  function state() {
+    if (can && Notification.permission === "default") return "ask";
+    if (!can && ios && !standalone) return "home";
+    return null;
+  }
+  var bar = null;
+  function paint() {
+    if (!bar) return;
+    var s = hidden() ? null : state();
+    if (s === "ask") bar.innerHTML = '<span class="ptc-push-t">🔔 Få varsel når Kjetil skriver</span><button type="button" class="ptc-push-on">Slå på</button><button type="button" class="ptc-push-x" aria-label="Ikke nå">✕</button>';
+    else if (s === "home") bar.innerHTML = '<span class="ptc-push-t">🔔 Vil du få varsel når Kjetil skriver? Legg appen på hjemskjermen (Del → «Legg til på Hjem-skjerm») og åpne den derfra.</span><button type="button" class="ptc-push-x" aria-label="Lukk">✕</button>';
+    else if (s === "ok") bar.innerHTML = '<span class="ptc-push-t">✓ Varsler er på. Du får beskjed når Kjetil skriver.</span>';
+    bar.hidden = !s;
+  }
+  function turnOn() {
+    var p;
+    try { p = Notification.requestPermission(); } catch (e) { p = null; }
+    Promise.resolve(p).then(function (res) {
+      if (res !== "granted") { paint(); return; }
+      bar.innerHTML = '<span class="ptc-push-t">🔔 Slår på …</span>';
+      return reg().then(subscribe).then(function () {
+        bar.hidden = false; bar.innerHTML = '<span class="ptc-push-t">✓ Varsler er på. Du får beskjed når Kjetil skriver.</span>';
+        setTimeout(function () { if (bar) bar.hidden = true; }, 4000);
+      });
+    }).catch(function (e) { log(e); if (bar) bar.hidden = true; });
+  }
+  window.addEventListener("ptc-open", function (e) {
+    bar = e.detail && e.detail.querySelector(".ptc-push");
+    if (!bar) return;
+    paint();
+    bar.addEventListener("click", function (ev) {
+      if (ev.target.closest(".ptc-push-on")) turnOn();
+      else if (ev.target.closest(".ptc-push-x")) { try { localStorage.setItem(K_HIDE, String(Date.now())); } catch (x) {} bar.hidden = true; }
+    });
+  });
+  window.addEventListener("ptc-close", function () { bar = null; });
+  if (!can) return;
+  // Beskjed fra sw.js: ny melding (oppdater prikken i menyen) eller trykk på varselet (åpne Chat)
+  nav.serviceWorker.addEventListener("message", function (e) {
+    var t = e.data && e.data.type;
+    if (t === "tl-push" && window.ptChatReload) window.ptChatReload();
+    if (t === "tl-open-chat" && window.ptOpenChat) window.ptOpenChat();
+  });
+  // Har kunden slått på før: hold adressen oppdatert (maks én gang i døgnet)
+  if (Notification.permission === "granted") {
+    var last = 0; try { last = Number(localStorage.getItem(K_SYNC) || 0); } catch (e) {}
+    if (Date.now() - last > 864e5) reg().then(subscribe).catch(log);
+  }
+})();
+</script>
+</body>
+</html>
