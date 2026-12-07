@@ -15,6 +15,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>En myk kropp – Tro & Livsstil</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cpqbdorxilssxylkqdkt.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <script>
@@ -33,6 +35,32 @@ window.MVT_memberData={id:id,name:name||hashName};
 }
 window.TL_TP_OK=ok(id)||!!(window.MVT_memberData&&window.MVT_memberData.id);
 window.TL_PT_HASH=ok(id)?"#"+id+(hashName?"/"+encodeURIComponent(hashName):""):"";
+})();
+(function(){
+var f0=window.fetch;if(!f0||!window.Promise)return;
+var t0=Date.now(),live={};
+window.fetch=function(u,o){
+try{
+var url=String(u&&u.url||u||"");
+if(Date.now()-t0<5000&&/\/rest\/v1\/rpc\/tl_plan_get(\?|$)/.test(url)&&o&&String(o.method||"").toUpperCase()==="POST"&&typeof o.body==="string"){
+var k=url+"|"+o.body,p=live[k];
+if(!p){
+var o2={};for(var x in o)if(x!=="signal")o2[x]=o[x];
+p=live[k]=f0.call(window,u,o2);
+var done=function(){delete live[k];};p.then(done,done);
+}
+var out=p.then(function(r){return r.clone();});
+var sig=o.signal;if(!sig)return out;
+return new Promise(function(res,rej){
+var ab=function(){rej(new DOMException("Aborted","AbortError"));};
+if(sig.aborted)return ab();
+sig.addEventListener("abort",ab,{once:true});
+out.then(res,rej);
+});
+}
+}catch(e){}
+return f0.apply(this,arguments);
+};
 })();
 document.addEventListener("DOMContentLoaded",function(){
 var hero=document.querySelector(".tl-hero, .th2-top, .tl-app > header.hero"),b=document.body;if(!b)return;

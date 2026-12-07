@@ -14,6 +14,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Tro & Livsstil</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cpqbdorxilssxylkqdkt.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <script>
@@ -32,6 +34,32 @@ window.MVT_memberData={id:id,name:name||hashName};
 }
 window.TL_TP_OK=ok(id)||!!(window.MVT_memberData&&window.MVT_memberData.id);
 window.TL_PT_HASH=ok(id)?"#"+id+(hashName?"/"+encodeURIComponent(hashName):""):"";
+})();
+(function(){
+var f0=window.fetch;if(!f0||!window.Promise)return;
+var t0=Date.now(),live={};
+window.fetch=function(u,o){
+try{
+var url=String(u&&u.url||u||"");
+if(Date.now()-t0<5000&&/\/rest\/v1\/rpc\/tl_plan_get(\?|$)/.test(url)&&o&&String(o.method||"").toUpperCase()==="POST"&&typeof o.body==="string"){
+var k=url+"|"+o.body,p=live[k];
+if(!p){
+var o2={};for(var x in o)if(x!=="signal")o2[x]=o[x];
+p=live[k]=f0.call(window,u,o2);
+var done=function(){delete live[k];};p.then(done,done);
+}
+var out=p.then(function(r){return r.clone();});
+var sig=o.signal;if(!sig)return out;
+return new Promise(function(res,rej){
+var ab=function(){rej(new DOMException("Aborted","AbortError"));};
+if(sig.aborted)return ab();
+sig.addEventListener("abort",ab,{once:true});
+out.then(res,rej);
+});
+}
+}catch(e){}
+return f0.apply(this,arguments);
+};
 })();
 document.addEventListener("DOMContentLoaded",function(){
 var hero=document.querySelector(".tl-hero, .th2-top, .tl-app > header.hero"),b=document.body;if(!b)return;
@@ -27200,6 +27228,135 @@ if(j.kind==="image")box.firstChild.addEventListener("click",function(){var w2=wi
 }
 new MutationObserver(function(){if(!queued){queued=true;setTimeout(scan,300);}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 setTimeout(scan,800);
+})();
+</script>
+
+<style>
+.dpp-conv-row .tlc-btn{ flex:none; width:40px; height:40px; border:0; border-radius:50%; background:transparent; color:#5d5866; font-size:19px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+.dpp-conv-row .tlc-btn:hover{ background:#f1eff4; }
+.dpp-conv-row .tlc-btn[disabled]{ opacity:.45; cursor:default; }
+.dpp-conv-row .tlc-btn.rec{ width:auto; padding:0 12px; border-radius:20px; background:#e0475f; color:#fff; font-size:15px; font-weight:700; gap:6px; }
+.dpp-conv-row .tlc-btn.rec::before{ content:""; width:9px; height:9px; border-radius:50%; background:#fff; animation:tlcBlink 1s infinite; }
+.dpp-conv-row .tlc-x{ display:none; } .dpp-conv-row.tlc-recording .tlc-x{ display:inline-flex; }
+.dpp-conv-row.tlc-recording .tlc-pic, .dpp-conv-row.tlc-recording textarea, .dpp-conv-row.tlc-recording .dpp-conv-send{ display:none; }
+@keyframes tlcBlink{ 50%{ opacity:.2; } }
+</style>
+<script>
+(function(){
+if(window.__tlcMediaVk||!window.MutationObserver)return;window.__tlcMediaVk=true;
+var U="https://cpqbdorxilssxylkqdkt.supabase.co",K="sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd";
+var REC=null,busy=false;
+function token(){
+try{
+for(var i=0;i<localStorage.length;i++){
+var k=localStorage.key(i);
+if(/^sb-cpqbdorxilssxylkqdkt-auth-token/.test(k)){var j=JSON.parse(localStorage.getItem(k)||"null");if(j&&j.access_token)return j.access_token;}
+}
+}catch(e){}
+return"";
+}
+function hint(t){var h=document.querySelector(".dpp-conv-status");if(h)h.textContent=t||"";}
+function save(kind,data,secs){
+var t=token();
+if(!t)return Promise.reject(new Error("Du er ikke logget inn"));
+return fetch(U+"/rest/v1/rpc/tl_chat_media_save_coach",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+t,"Content-Type":"application/json"},
+body:JSON.stringify({p_kind:kind,p_data:data,p_seconds:secs||null})})
+.then(function(r){
+if(r.status===404)throw new Error("Bilde/tale er ikke slått på ennå (coach-bilde-tale.sql)");
+return r.json().then(function(j){if(!r.ok||!j||!j.id)throw new Error((j&&j.message)||"Kunne ikke lagre");return j.id;});
+});
+}
+function who(){var h=document.querySelector(".dpp-conv-head b");return h?h.textContent:"";}
+function sendText(text){
+var row=document.querySelector(".dpp-conv-row"),ta=row&&row.querySelector("textarea"),btn=row&&row.querySelector(".dpp-conv-send");
+if(!ta||!btn||btn.disabled)throw new Error("Åpne en samtale først");
+var keep=ta.value;ta.value=text;btn.click();ta.value=keep;
+}
+function sendMedia(kind,data,secs,label){
+if(busy)return;busy=true;hint(kind==="image"?"Sender bildet …":"Sender talemeldingen …");
+var key=who();
+save(kind,data,secs).then(function(id){
+if(who()!==key)throw new Error("Du byttet samtale – ikke sendt");
+sendText(label+" [m:"+id+"]");
+}).catch(function(e){hint("⚠️ "+(e&&e.message||"Ikke sendt"));}).then(function(){busy=false;});
+}
+function shrink(f,cb){
+var src=(window.URL||window.webkitURL).createObjectURL(f),img=new Image();
+img.onload=function(){
+var tries=[[1440,.82],[1200,.75],[1000,.7],[800,.65]],out="";
+for(var i=0;i<tries.length;i++){
+var s=Math.min(1,tries[i][0]/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
+c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+out=c.toDataURL("image/jpeg",tries[i][1]);if(out.length<650000)break;
+}
+(window.URL||window.webkitURL).revokeObjectURL(src);cb(out.length<690000?out:"");
+};
+img.onerror=function(){(window.URL||window.webkitURL).revokeObjectURL(src);cb("");};
+img.src=src;
+}
+function fmt(s){return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
+function recUi(bar,on){
+if(!bar)return;bar.classList.toggle("tlc-recording",!!on);
+var m=bar.querySelector(".tlc-mic");if(!m)return;
+m.classList.toggle("rec",!!on);m.textContent=on?"0:00 · Send":"🎤";m.title=on?"Stopp og send":"Talemelding";
+}
+function recStop(cancel){if(REC&&REC.mr){REC.cancel=!!cancel;try{REC.mr.stop();}catch(e){}}else REC=null;}
+function recStart(bar){
+if(REC)return;
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){hint("⚠️ Nettleseren kan ikke ta opp lyd");return;}
+REC={starting:true};
+navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+var type=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/aac"].filter(function(t){try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})[0];
+var mr;try{mr=new MediaRecorder(stream,type?{mimeType:type}:undefined);}catch(e){mr=new MediaRecorder(stream);}
+var chunks=[],r={mr:mr,t0:Date.now(),cancel:false,bar:bar};
+if(!REC||!REC.starting){stream.getTracks().forEach(function(t){t.stop();});REC=null;return;}
+REC=r;
+mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+mr.onstop=function(){
+stream.getTracks().forEach(function(t){t.stop();});clearInterval(r.iv);if(REC===r)REC=null;
+recUi(document.querySelector(".dpp-conv-row"),false);
+if(r.cancel||!chunks.length)return;
+var secs=Math.max(1,Math.round((Date.now()-r.t0)/1000));
+var mime=String(mr.mimeType||type||chunks[0].type||"audio/mp4").split(";")[0];
+var fr=new FileReader();
+fr.onload=function(){
+var d=String(fr.result||"").replace(/^data:[^,]*;base64,/,"data:"+mime+";base64,");
+if(d.length>=2900000){hint("⚠️ Talemeldingen ble for lang");return;}
+sendMedia("audio",d,secs,"🎤 Talemelding "+fmt(secs));
+};
+fr.readAsDataURL(new Blob(chunks,{type:mime}));
+};
+mr.start(1000);recUi(bar,true);
+r.iv=setInterval(function(){
+var s=Math.round((Date.now()-r.t0)/1000),m=document.querySelector(".dpp-conv-row .tlc-mic.rec");
+if(m)m.textContent=fmt(s)+" · Send";else recUi(document.querySelector(".dpp-conv-row"),true);
+if(s>=180)recStop(false);
+},500);
+}).catch(function(){REC=null;hint("⚠️ Fikk ikke bruke mikrofonen");});
+}
+function add(){
+var bar=document.querySelector(".dpp-conv-row");
+if(!bar||bar.querySelector(".tlc-pic")||!token())return;
+var ta=bar.querySelector("textarea");if(!ta)return;
+var file=document.createElement("input");file.type="file";file.accept="image/*";file.hidden=true;
+var pic=document.createElement("button");pic.type="button";pic.className="tlc-btn tlc-pic";pic.title="Send bilde";pic.setAttribute("aria-label","Send bilde");pic.textContent="📷";
+var mic=document.createElement("button");mic.type="button";mic.className="tlc-btn tlc-mic";mic.title="Talemelding";mic.setAttribute("aria-label","Talemelding");mic.textContent="🎤";
+var x=document.createElement("button");x.type="button";x.className="tlc-btn tlc-x";x.title="Avbryt opptaket";x.setAttribute("aria-label","Avbryt opptaket");x.textContent="✕";
+pic.onclick=function(e){e.stopPropagation();if(!busy)file.click();};
+file.onchange=function(){
+var f=file.files&&file.files[0];file.value="";if(!f)return;
+hint("Gjør klar bildet …");
+shrink(f,function(d){if(!d){hint("⚠️ Kunne ikke lese bildet");return;}sendMedia("image",d,null,"📷 Bilde");});
+};
+mic.onclick=function(e){e.stopPropagation();if(REC)recStop(false);else if(!busy)recStart(bar);};
+x.onclick=function(e){e.stopPropagation();recStop(true);};
+bar.insertBefore(file,ta);bar.insertBefore(pic,ta);bar.insertBefore(mic,ta);bar.insertBefore(x,ta);
+if(REC&&REC.mr)recUi(bar,true);
+}
+var q=false;
+new MutationObserver(function(){if(!q){q=true;setTimeout(function(){q=false;add();},60);}}).observe(document.body,{childList:true,subtree:true});
+setTimeout(add,800);
 })();
 </script>
 
