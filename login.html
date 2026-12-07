@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#386d58">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tro & Livsstil">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Logg inn – Tro & Livsstil</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cpqbdorxilssxylkqdkt.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; min-height: 100%; font: 16px/1.5 Inter, -apple-system, sans-serif; color: #15201b; background: #0f1d16; }
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: #0f1d16 center/cover no-repeat fixed; }
+.lg-top { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff;
+padding: calc(env(safe-area-inset-top) + 48px) 28px 28px; min-height: 38vh; }
+.lg-mark { width: 58px; height: 58px; display: grid; place-items: center; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
+border-radius: 14px; font-size: 28px; margin-bottom: 18px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.lg-top h1 { font: 400 42px/1.05 "DM Serif Display", Georgia, serif; margin: 0 0 8px; letter-spacing: -.01em; }
+.lg-top p { margin: 0; opacity: .82; font-weight: 500; letter-spacing: .02em; }
+.lg-box { width: 100%; max-width: 460px; margin: 0 auto; background: rgba(255,255,255,.96); padding: 30px 24px calc(env(safe-area-inset-bottom) + 26px);
+border-radius: 18px 18px 0 0; box-shadow: 0 -20px 50px -20px rgba(0,0,0,.45); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+animation: lgUp .45s cubic-bezier(.2,.8,.2,1) both; }
+@media (min-width: 520px) { .lg-box { border-radius: 18px; margin-bottom: 48px; padding-bottom: 28px; } }
+@keyframes lgUp { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+.lg-box section { animation: lgIn .3s ease both; }
+@keyframes lgIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+.lg-box h2 { font: 800 25px/1.2 Inter, sans-serif; margin: 0 0 6px; letter-spacing: -.02em; }
+.lg-box p { margin: 0 0 20px; color: #5f6b64; font-size: 15.5px; }
+.lg-box label { display: block; font-weight: 600; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: #6b7a70; margin: 0 0 8px; }
+.lg-box input { width: 100%; font: 500 17px Inter, sans-serif; padding: 15px 16px; border: 0; border-radius: 12px; background: #f0f3f1; color: #15201b; outline: none;
+box-shadow: inset 0 0 0 1.5px transparent; transition: box-shadow .15s, background .15s; }
+.lg-box input:focus { background: #fff; box-shadow: inset 0 0 0 2px #386d58, 0 0 0 5px rgba(56,109,88,.12); }
+.lg-box input.code { letter-spacing: .5em; text-indent: .5em; text-align: center; font-size: 28px; font-weight: 700; padding: 16px 8px; font-variant-numeric: tabular-nums; }
+.lg-btn { margin-top: 16px; width: 100%; border: 0; border-radius: 12px; background: #1f3a2e; color: #fff; font: 700 16.5px Inter, sans-serif; padding: 16px;
+cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform .1s, background .15s; }
+.lg-btn:active { transform: scale(.98); } .lg-btn:hover { background: #224a3a; }
+.lg-btn[disabled] { opacity: .6; } .lg-btn[disabled]::after { content: ""; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: lgSpin .7s linear infinite; }
+@keyframes lgSpin { to { transform: rotate(360deg); } }
+.lg-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lg-row { display: flex; justify-content: space-between; margin-top: 14px; }
+.lg-link { background: none; border: 0; padding: 6px 0; color: #386d58; font: 600 14.5px Inter, sans-serif; cursor: pointer; }
+.lg-msg { min-height: 1.4em; margin-top: 12px; font-size: 14.5px; color: #a0522d; }
+.lg-msg:empty { min-height: 0; margin: 0; }
+.lg-note { margin: 20px 0 0; padding-top: 18px; border-top: 1px solid #e7ece8; text-align: center; color: #7d877f; font-size: 13.5px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body style="background-image:linear-gradient(180deg,rgba(10,22,16,.30),rgba(10,22,16,.80)),url('https://images.movement.so/https%3A%2F%2Ffitter-uploads-prod.s3.ap-southeast-2.amazonaws.com%2Fuploads%2F28277%2Fe10c4fd8-173d-4941-862c-743a11296475.jpeg?auto=compress&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&fp-z=1.0&v=cba1ff2d-b48a-4767-a3c3-6188c43bfb45-1773088843&w=900')">
+<header class="lg-top"><div class="lg-mark">✝</div><h1>Tro &amp; Livsstil</h1><p>Et målrettet liv</p></header><main class="lg-box"><section id="lgMail" hidden><h2 id="lgMailH">Velkommen</h2><p id="lgMailP">Logg inn med e-posten din. Du får en kode – ingen passord å huske.</p><label for="lgEmail">E-post</label><input id="lgEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="navn@eksempel.no"><button class="lg-btn" id="lgSend" type="button">Fortsett</button><p class="lg-note">Har du fått en egen lenke fra Kjetil? Den virker fortsatt.</p></section><section id="lgCode" hidden><h2>Sjekk e-posten din</h2><p>Vi sendte en kode til <b id="lgTo"></b>. Finner du den ikke, se i søppelposten.</p><label for="lgCodeIn">Kode</label><input id="lgCodeIn" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······"><button class="lg-btn" id="lgGo" type="button">Logg inn</button><div class="lg-row"><button class="lg-link" id="lgBack" type="button">← Bytt e-post</button><button class="lg-link" id="lgAgain" type="button">Send ny kode</button></div></section><section id="lgName" hidden><h2>Hyggelig å se deg 🌿</h2><p>Fortell litt om deg selv, så er du i gang.</p><div class="lg-two"><div><label for="lgFirst">Fornavn</label><input id="lgFirst" autocomplete="given-name" autocapitalize="words" maxlength="60"></div><div><label for="lgLast">Etternavn</label><input id="lgLast" autocomplete="family-name" autocapitalize="words" maxlength="60"></div></div><label for="lgPhone" style="margin-top:14px">Telefonnummer</label><input id="lgPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="000 00 000"><button class="lg-btn" id="lgNameGo" type="button">Kom i gang</button></section><section id="lgOff" hidden><h2>Velkommen</h2><p>Appen åpnes med lenken du har fått fra Kjetil. Spør ham om å få lenken på nytt.</p></section><div class="lg-msg" id="lgMsg" role="status"></div></main>
+<script>
+(function(){
+var U="https://cpqbdorxilssxylkqdkt.supabase.co",K="sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd",$=function(id){return document.getElementById(id);};
+var koble=/[?&]koble=1/.test(location.search),email="",busy=false;
+var ok=function(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v||""));};
+var mine="";try{mine=localStorage.getItem("tl_app_member")||"";}catch(e){}
+function show(id){["lgMail","lgCode","lgName","lgOff"].forEach(function(x){$(x).hidden=x!==id;});var f=$(id).querySelector("input");if(f)setTimeout(function(){f.focus();},50);}
+function msg(t){$("lgMsg").textContent=t||"";}
+function api(path,body,token){
+return fetch(U+path,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+(token||K),"Content-Type":"application/json"},body:JSON.stringify(body)})
+.then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}return{ok:r.ok,status:r.status,data:j};});});
+}
+api("/rest/v1/rpc/tl_app_login_ok",{}).then(function(r){
+if(!r.ok){show("lgOff");return;}
+if(koble&&ok(mine)){$("lgMailH").textContent="Legg til e-posten din";$("lgMailP").textContent="Da kan du logge inn med e-posten din på en ny telefon og finne alt igjen.";}
+show("lgMail");
+}).catch(function(){show("lgMail");});
+function sendCode(){
+if(busy)return;email=String($("lgEmail").value||"").trim().toLowerCase();
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){msg("Skriv inn e-postadressen din.");return;}
+busy=true;$("lgSend").disabled=true;msg("");
+api("/auth/v1/otp",{email:email,create_user:true}).then(function(r){
+busy=false;$("lgSend").disabled=false;
+if(r.ok){$("lgTo").textContent=email;$("lgCodeIn").value="";show("lgCode");return;}
+msg(r.status===429?"Vent litt før du ber om en ny kode.":"Vi fikk ikke sendt koden akkurat nå. Prøv igjen om litt.");
+}).catch(function(){busy=false;$("lgSend").disabled=false;msg("Ingen nettforbindelse. Prøv igjen.");});
+}
+function done(me){
+var first=String(me.name||"").trim().split(/\s+/)[0]||"";
+try{
+localStorage.setItem("tl_app_member",me.member_id);
+if(first)localStorage.setItem("tl_app_name:"+me.member_id,first);
+localStorage.setItem("tl_app_email",email);
+}catch(e){}
+location.replace("index.html#"+me.member_id+(first?"/"+encodeURIComponent(first):""));
+}
+var token="",me=null;
+function verify(){
+if(busy)return;var code=String($("lgCodeIn").value||"").replace(/\D/g,"");
+if(code.length<6){msg("Skriv inn koden fra e-posten.");return;}
+busy=true;$("lgGo").disabled=true;msg("");
+api("/auth/v1/verify",{type:"email",email:email,token:code}).then(function(r){
+if(!r.ok||!r.data||!r.data.access_token)throw{code:1};
+token=r.data.access_token;
+try{localStorage.setItem("tl_app_auth",JSON.stringify({refresh_token:r.data.refresh_token,email:email}));}catch(e){}
+return api("/rest/v1/rpc/tl_app_me",{p_member_id:koble&&ok(mine)?mine:null},token);
+}).then(function(r){
+if(!r.ok||!r.data||!ok(r.data.member_id))throw{code:2};
+me=r.data;busy=false;$("lgGo").disabled=false;
+if(me.new){show("lgName");return;}
+done(me);
+}).catch(function(e){
+busy=false;$("lgGo").disabled=false;
+msg(e&&e.code===1?"Koden stemte ikke, eller den er for gammel. Prøv igjen, eller be om en ny kode.":"Det tok litt lang tid. Prøv igjen om litt.");
+});
+}
+function saveName(){
+var f=String($("lgFirst").value||"").trim(),l=String($("lgLast").value||"").trim(),t=String($("lgPhone").value||"").replace(/[^0-9+]/g,"");
+if(!f||!l){msg("Skriv fornavn og etternavn.");return;}
+if(!/^\+?[0-9]{8,15}$/.test(t)){msg("Skriv telefonnummeret ditt (8 siffer).");return;}
+msg("");$("lgNameGo").disabled=true;
+var go=function(){me.name=f+" "+l;done(me);};
+api("/rest/v1/rpc/tl_app_set_profile",{p_first:f,p_last:l,p_phone:t},token).then(go,go);
+}
+$("lgSend").onclick=sendCode;$("lgEmail").onkeydown=function(e){if(e.key==="Enter")sendCode();};
+$("lgGo").onclick=verify;
+$("lgCodeIn").onkeydown=function(e){if(e.key==="Enter")verify();};
+$("lgAgain").onclick=function(){$("lgEmail").value=email;msg("");sendCode();};
+$("lgBack").onclick=function(){msg("");show("lgMail");};
+$("lgNameGo").onclick=saveName;$("lgPhone").onkeydown=function(e){if(e.key==="Enter")saveName();};
+})();
+</script>
+</body>
+</html>
