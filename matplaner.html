@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#386d58">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tro & Livsstil">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="ikon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="ikon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -34,6 +34,12 @@ window.MVT_memberData={id:id,name:name||hashName};
 window.TL_TP_OK=ok(id)||!!(window.MVT_memberData&&window.MVT_memberData.id);
 window.TL_PT_HASH=ok(id)?"#"+id+(hashName?"/"+encodeURIComponent(hashName):""):"";
 })();
+document.addEventListener("DOMContentLoaded",function(){
+var hero=document.querySelector(".tl-hero, .th2-top, .tl-app > header.hero"),b=document.body;if(!b)return;
+if(!hero){b.classList.add("tl-solidtop");return;}
+var tick=function(){b.classList.toggle("tl-solidtop",hero.getBoundingClientRect().bottom<60);};
+document.addEventListener("scroll",tick,{passive:true,capture:true});tick();
+});
 </script><style>
 html, body { margin: 0; background: #f4efe8; }
 body.tl-standalone { padding: 0 0 calc(76px + env(safe-area-inset-bottom)) !important; -webkit-text-size-adjust: 100%; }
@@ -300,6 +306,18 @@ box-shadow: 0 1px 2px rgba(22,19,26,.06), 0 14px 30px -16px rgba(22,19,26,.55); 
 .tl-chat-fab { width: 58px; height: 58px; box-shadow: 0 0 0 3px #fff, 0 14px 30px -10px rgba(22,19,26,.45); }
 .tl-chat-fab::after { background: #24503b; }
 @media (prefers-reduced-motion: reduce) { .tl-tile, .tl-row, .tl-nav .tl-ic { transition: none; } }
+body::after { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: #1f3a2e; z-index: 7990; pointer-events: none; opacity: 0; transition: opacity .2s; }
+body.tl-solidtop::after { opacity: 1; }
+body:not(:has(.tl-hero, .th2-top, .tl-app > header.hero, .fx-top, .tl-page)) { padding-top: env(safe-area-inset-top) !important; }
+body .tl-hero, body .tl-hero.tl-hello, body .tl-hero.small { border-radius: 0; }
+body .tl-drawer nav { border-radius: 0; }
+body .tl-drawer nav a { border-radius: 6px; }
+body .tl-tile { border-radius: 10px; }
+body .tl-person, body .tl-row, body .tl-me, body .tl-soon, body .tl-pk, body .ms-card { border-radius: 10px; }
+body .ms-stat { border-radius: 8px; }
+body .tl-row .ms:first-child { border-radius: 8px; }
+body .tl-share { border-radius: 10px; } body .tl-share button, body .ms-reply { border-radius: 8px; }
+body .tl-btn { border-radius: 8px; }
 .ptc { background: #ffffff; color: #1d1a22; font-family: Inter, -apple-system, system-ui, sans-serif; }
 .ptc-head { gap: 12px; padding: calc(env(safe-area-inset-top) + 10px) 14px 12px 10px; background: rgba(255,255,255,.94); border-bottom: 1px solid #ebe8ee;
 backdrop-filter: saturate(1.6) blur(16px); -webkit-backdrop-filter: saturate(1.6) blur(16px); }
