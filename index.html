@@ -27548,7 +27548,7 @@ box=document.createElement("div");box.className="tl-inst";box.setAttribute("role
 box.innerHTML='<div class="tl-inst-top"><img src="ikon-192.png" alt=""><div><b>Last ned appen</b><small>Raskere å åpne, og du får varsel når Kjetil skriver.</small></div><button type="button" class="tl-inst-x" aria-label="Ikke nå">✕</button></div>'+body;
 document.body.appendChild(box);
 box.querySelector(".tl-inst-x").addEventListener("click",function(){hide(4);});
-var go=box.querySelector(".go:not(.cp)");if(go)go.addEventListener("click",function(){
+var go=box.querySelector(".go:not(.cp):not(.op)");if(go)go.addEventListener("click",function(){
 if(!deferred)return;deferred.prompt();
 deferred.userChoice.then(function(c){hide(c&&c.outcome==="accepted"?3650:4);}).catch(function(){});deferred=null;
 });
@@ -27557,11 +27557,18 @@ setTimeout(function(){box&&box.classList.add("show");},50);
 if(inApp){
 var andr=/Android/i.test(ua),br=andr?"Chrome":"Safari";
 var app=/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(ua)?"Facebook":"appen du er i";
+var iosV=(ua.match(/OS (\d+)_/)||[])[1]|0;
+var jump=andr?"intent://"+location.host+location.pathname+location.search+"#Intent;scheme=https;package=com.android.chrome;end"
+:(iosV>=17?"x-safari-"+location.href:"");
+var go=function(){if(jump)try{location.href=jump;}catch(e){}};
+try{if(jump&&!sessionStorage.getItem("tl_hopp")){sessionStorage.setItem("tl_hopp","1");setTimeout(go,400);}}catch(e){}
 setTimeout(function(){
-show('<ol><li><span>Du er inne i '+app+'. Trykk på <span class="ic"><b style="font:800 14px/1 Inter,sans-serif;color:#1f3a2e">•••</b></span> øverst til høyre</span></li>'+
+show((jump?'<button type="button" class="go op">Åpne i '+br+'</button><p style="margin:12px 0 0;font-size:13.5px;color:#5d6b63">Virker ikke knappen? Gjør slik:</p>':'')+
+'<ol><li><span>Du er inne i '+app+'. Trykk på <span class="ic"><b style="font:800 14px/1 Inter,sans-serif;color:#1f3a2e">•••</b></span> øverst til høyre</span></li>'+
 '<li><span>Velg «Åpne i '+br+'» eller «Åpne i ekstern nettleser»</span></li>'+
 '<li><span>I '+br+': trykk <span class="ic">'+SHARE+'</span> og velg «Legg til på Hjem-skjerm»</span></li></ol>'+
-'<button type="button" class="go cp">Kopier adressen</button>');
+'<button type="button" class="go cp"'+(jump?' style="background:#eef3f0;color:#1f3a2e"':'')+'>Kopier adressen</button>');
+var op=box&&box.querySelector(".op");if(op)op.addEventListener("click",go);
 var cp=box&&box.querySelector(".cp");if(cp)cp.addEventListener("click",function(){
 var u=location.origin+"/";
 var done=function(){cp.textContent="Kopiert – lim inn i "+br;};
