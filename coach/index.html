@@ -2569,6 +2569,7 @@ body.view-msg #msgView{ display:block; }
 .cs-st b{ display:block; font-size:1.02rem; color:#16302a; margin-bottom:1px; }
 .cs-st.warn{ background:#fff3dd; border-color:#f2dcb0; } .cs-st.warn b{ color:#8a5200; }
 .cs-st button{ display:block; margin-top:6px; border:0; border-radius:999px; padding:5px 11px; font:inherit; font-size:.74rem; font-weight:800; cursor:pointer; background:#2f6f5a; color:#fff; }
+.tabgroup.lib{ margin-left:auto; opacity:.85; }
 .td-sent{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; color:#25623f; font-weight:800; font-size:.86rem; width:100%; }
 .td-write{ display:flex; gap:10px; align-items:center; background:#fff; border:1px solid #e7e2d6; border-radius:16px; padding:10px 14px; margin-bottom:12px; }
 .td-write label{ font-weight:800; font-size:.9rem; white-space:nowrap; }
@@ -2816,6 +2817,7 @@ body.view-msg #msgView{ display:block; }
                   <button class="tabgroup" data-group="plan" type="button">Plan</button>
                   <button class="tabgroup" data-group="samtale" type="button">Samtale</button>
                   <button class="tabgroup" data-group="helse" type="button">Helse</button>
+                  <button class="tabgroup lib" data-group="bibliotek" type="button" title="Maler, øvelser og måltider – felles for alle kunder">📚 Bibliotek</button>
                 </div>
                 <div class="tab-sub" id="tabSub">
                   <button class="tab" data-tab="kalender" data-group="uka" type="button">Dag for dag</button>
@@ -2823,14 +2825,14 @@ body.view-msg #msgView{ display:block; }
                   <button class="tab" data-tab="innsjekk" data-group="uka" type="button">Aktivitet og søvn</button>
                   <button class="tab" data-tab="ukesrapport" data-group="uka" type="button">Ukesrapport</button>
                   <button class="tab" data-tab="trening" data-group="plan" type="button">Program</button>
-                  <button class="tab" data-tab="oktbank" data-group="plan" type="button">📚 Øktbank <span data-ob-count></span></button>
-                  <button class="tab" data-tab="mat" data-group="plan" type="button">Måltider</button>
                   <button class="tab" data-tab="oppgaver" data-group="plan" type="button">Vaner og oppgaver</button>
-                  <button class="tab" data-tab="vaner" data-group="plan" type="button">Kundens vaner</button>
+                  <button class="tab" data-tab="mat" data-group="plan" type="button">Måltider</button>
                   <button class="tab" data-tab="oektlogg" data-group="plan" type="button">Øktlogg</button>
-                  <button class="tab" data-tab="maler" data-group="plan" type="button">Maler</button>
-                  <button class="tab" data-tab="ovelser" data-group="plan" type="button">Øvelsesbank</button>
-                  <button class="tab" data-tab="oppskrifter" data-group="plan" type="button">Måltidsbank</button>
+                  <button class="tab" data-tab="vaner" data-group="plan" type="button">Kundens vaner</button>
+                  <button class="tab" data-tab="oktbank" data-group="plan" type="button">Øktbank <span data-ob-count></span></button>
+                  <button class="tab" data-tab="maler" data-group="bibliotek" type="button">Maler</button>
+                  <button class="tab" data-tab="ovelser" data-group="bibliotek" type="button">Øvelsesbank</button>
+                  <button class="tab" data-tab="oppskrifter" data-group="bibliotek" type="button">Måltidsbank</button>
                   <button class="tab" data-tab="journal" data-group="samtale" type="button">Journal</button>
                   <button class="tab" data-tab="huskelapper" data-group="samtale" type="button">Huskelapper</button>
                   <button class="tab" data-tab="popuper" data-group="samtale" type="button">Popuper</button>
@@ -2849,14 +2851,14 @@ body.view-msg #msgView{ display:block; }
                 <section class="card" id="dataLossCard" hidden style="margin-bottom:12px;border:2px solid #e3a33d;background:#fff8ec;"></section>
 
                 
-                <section class="card kb-card" id="kbCard">
-                  <div id="kbBody"><div class="placeholder">Velg en kunde.</div></div>
-                </section>
-
-                
                 <section class="card fu-card" id="fuCustomerCard">
                   <div class="fu-card-head"><span>🎯</span><h2>Hva bør du gjøre nå?</h2></div>
                   <div id="fuCustomerBody"><div class="placeholder">Velg en kunde.</div></div>
+                </section>
+
+                
+                <section class="card kb-card" id="kbCard">
+                  <div id="kbBody"><div class="placeholder">Velg en kunde.</div></div>
                 </section>
 
                 <div class="ov2-hero simple-hide">
@@ -5512,8 +5514,19 @@ body.view-msg #msgView{ display:block; }
     // Profilbilde fra den nye appen (2026-12-08, profilbilde.sql). Stille hvis tabellen ikke finnes.
     async function loadProfilePhotos(){
       if(!customers.length) return;
-      const { data, error } = await sb.from('tl_profile_photos').select('member_id,photo');
-      if(error || !data) return;
+      // Fart (2026-12-08): bildene huskes på Mac-en; bare nye/endrede bilder lastes ned
+      const { data: heads, error } = await sb.from('tl_profile_photos').select('member_id,updated_at');
+      if(error || !heads) return;
+      let store = {}; try { store = JSON.parse(localStorage.getItem('dash_profile_photos') || '{}') || {}; } catch (e) { store = {}; }
+      const need = heads.filter(r => !store[r.member_id] || store[r.member_id].at !== r.updated_at).map(r => r.member_id);
+      for (let i = 0; i < need.length; i += 20) {
+        const { data: rows } = await sb.from('tl_profile_photos').select('member_id,photo,updated_at').in('member_id', need.slice(i, i + 20));
+        (rows || []).forEach(r => { store[r.member_id] = { at: r.updated_at, photo: r.photo }; });
+      }
+      const live = new Set(heads.map(r => String(r.member_id)));
+      Object.keys(store).forEach(k => { if (!live.has(k)) delete store[k]; });
+      try { localStorage.setItem('dash_profile_photos', JSON.stringify(store)); } catch (e) {}
+      const data = Object.entries(store).map(([member_id, v]) => ({ member_id, photo: v.photo }));
       const byId = new Map(data.map(r => [String(r.member_id), r.photo]));
       for(const c of customers){ c.profilePhoto = getAllMemberIds(c).map(id => byId.get(String(id))).find(Boolean) || null; }
       renderCustomerList(); renderHeader();
@@ -5547,7 +5560,14 @@ body.view-msg #msgView{ display:block; }
       renderCustomerList();
     }
 
-    async function loadHabitPlansForCustomers(){
+    // Fart (2026-12-08): samtidige kall deler én henting; hpLoadedAt brukes av I dag for å slippe å hente alt på nytt
+    var hpLoading = null, hpLoadedAt = 0;
+    function loadHabitPlansForCustomers(){
+      if (hpLoading) return hpLoading;
+      hpLoading = loadHabitPlansForCustomersNow().then(r => { hpLoadedAt = Date.now(); return r; }).finally(() => { hpLoading = null; });
+      return hpLoading;
+    }
+    async function loadHabitPlansForCustomersNow(){
       if(!customers.length){
         currentHabitPlanState = null;
         currentHabitPlanUpdatedAt = null;
@@ -5791,33 +5811,42 @@ body.view-msg #msgView{ display:block; }
       return keys;
     }
 
+    // Fart (2026-12-08): kolonnene som faktisk finnes (sjekket i Supabase). Oppslag på kolonner som ikke finnes, feilet alltid og sendes ikke lenger.
+    const LOOKUP_COLS = {
+      tro_livsstil_health_entries: ['customer_id','customer_key','customer_name','customer_name_normalized','movement_customer_id'],
+      tro_livsstil_health_settings: ['customer_id','customer_key','customer_name','customer_name_normalized','movement_customer_id'],
+      tro_livsstil_registreringer: ['coach_user_id','customer_id','customer_key','movement_customer_id','name'],
+      tro_livsstil_verdier: ['coach_user_id','customer_id','movement_customer_id','name']
+    };
     async function collectRowsWithFallbacks(tableName, customer, options = {}){
       if(!customer || !currentUser) return [];
       const ord = options.orderBy || 'entry_date';
       const asc = !!options.ascending;
       const normalizedName = normalizeName(customer.name);
+      const cols = LOOKUP_COLS[tableName];
+      const has = (...need) => !cols || need.every(c => cols.includes(c));
 
       // Build all queries upfront and fire them in parallel
       const builders = [];
       const q = (b) => builders.push(b);
 
-      if(options.includeCoachUserId !== false){
-        if(customer.id) q(sb.from(tableName).select('*').eq('coach_user_id', currentUser.id).eq('customer_id', customer.id).order(ord, { ascending: asc }));
-        getAllMemberIds(customer).forEach(id => q(sb.from(tableName).select('*').eq('coach_user_id', currentUser.id).eq('movement_customer_id', id).order(ord, { ascending: asc })));
+      if(options.includeCoachUserId !== false && has('coach_user_id')){
+        if(customer.id && has('customer_id')) q(sb.from(tableName).select('*').eq('coach_user_id', currentUser.id).eq('customer_id', customer.id).order(ord, { ascending: asc }));
+        if(has('movement_customer_id')) getAllMemberIds(customer).forEach(id => q(sb.from(tableName).select('*').eq('coach_user_id', currentUser.id).eq('movement_customer_id', id).order(ord, { ascending: asc })));
         if(normalizedName){
-          q(sb.from(tableName).select('*').eq('coach_user_id', currentUser.id).eq('customer_name_normalized', normalizedName).order(ord, { ascending: asc }));
-          q(sb.from(tableName).select('*').eq('coach_user_id', currentUser.id).ilike('name', customer.name).order(ord, { ascending: asc }));
+          if(has('customer_name_normalized')) q(sb.from(tableName).select('*').eq('coach_user_id', currentUser.id).eq('customer_name_normalized', normalizedName).order(ord, { ascending: asc }));
+          if(has('name')) q(sb.from(tableName).select('*').eq('coach_user_id', currentUser.id).ilike('name', customer.name).order(ord, { ascending: asc }));
         }
       }
 
-      if(customer.id) q(sb.from(tableName).select('*').eq('customer_id', customer.id).order(ord, { ascending: asc }));
-      getAllMemberIds(customer).forEach(id => q(sb.from(tableName).select('*').eq('movement_customer_id', id).order(ord, { ascending: asc })));
+      if(customer.id && has('customer_id')) q(sb.from(tableName).select('*').eq('customer_id', customer.id).order(ord, { ascending: asc }));
+      if(has('movement_customer_id')) getAllMemberIds(customer).forEach(id => q(sb.from(tableName).select('*').eq('movement_customer_id', id).order(ord, { ascending: asc })));
       if(normalizedName){
-        q(sb.from(tableName).select('*').eq('customer_name_normalized', normalizedName).order(ord, { ascending: asc }));
-        q(sb.from(tableName).select('*').ilike('customer_name', customer.name).order(ord, { ascending: asc }));
-        q(sb.from(tableName).select('*').ilike('name', customer.name).order(ord, { ascending: asc }));
+        if(has('customer_name_normalized')) q(sb.from(tableName).select('*').eq('customer_name_normalized', normalizedName).order(ord, { ascending: asc }));
+        if(has('customer_name')) q(sb.from(tableName).select('*').ilike('customer_name', customer.name).order(ord, { ascending: asc }));
+        if(has('name')) q(sb.from(tableName).select('*').ilike('name', customer.name).order(ord, { ascending: asc }));
       }
-      const customerKeys = getCustomerLookupKeys(customer).filter(k => k.type === 'customer_key');
+      const customerKeys = has('customer_key') ? getCustomerLookupKeys(customer).filter(k => k.type === 'customer_key') : [];
       for(const key of customerKeys) q(sb.from(tableName).select('*').eq('customer_key', key.value).order(ord, { ascending: asc }));
 
       const results = await Promise.allSettled(builders);
@@ -15239,6 +15268,15 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       const before = customers.map(c => [c, Object.fromEntries(PLAN_FIELDS.map(f => [f, c[f]]))]);
       const prevCurrent = [currentHabitPlanState, currentHabitPlanUpdatedAt];
       try {
+        // Fart (2026-12-08): spør først bare etter tidsstemplene – ingenting endret = ingen ny nedlasting
+        try {
+          const ids = [...new Set(customers.map(c => getMemberId(c)).filter(Boolean))];
+          const { data: stamps, error: se } = ids.length ? await sb.from(HABIT_PLAN_TABLE).select('member_id, updated_at').in('member_id', ids) : { data: [], error: null };
+          if (!se && Array.isArray(stamps)) {
+            const known = new Map(customers.map(c => [getMemberId(c), c.habitPlanUpdatedAt || null]));
+            if (!stamps.some(r => known.get(String(r.member_id || '').trim()) !== (r.updated_at || null))) return;
+          }
+        } catch (e) {}
         await loadHabitPlansForCustomers();
         if (customers.every(c => !c.habitPlanState) && before.some(([, v]) => v.habitPlanState)) {
           before.forEach(([c, v]) => Object.assign(c, v));
@@ -16196,7 +16234,9 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
     // ===== «I dag»-siden (2026-11-27): det som venter på coachen, samlet for alle kunder =====
     var TD_VERSES = [['Oppmuntre derfor hverandre og bygg hverandre opp.', '1 TESS 5,11'], ['Alt makter jeg i ham som gjør meg sterk.', 'FIL 4,13'], ['Dette er dagen som Herren har gjort. La oss juble og glede oss på den!', 'SAL 118,24'], ['Bær hverandres byrder, og oppfyll på den måten Kristi lov.', 'GAL 6,2']];
     var tdShownOnce = false, tdSeq = 0, tdPhotos = [];
-    function showToday(){ document.body.classList.add('view-today'); renderToday(); }
+    function showToday(){ document.body.classList.add('view-today'); tdFetchAt = 0; renderToday(); }
+    // Fart (2026-12-08): bytte av kundetype tegner på nytt uten å hente alt på nytt (ferskt i 30 s)
+    var tdFetchAt = 0, tdAllPhotos = [];
     function hideToday(){ document.body.classList.remove('view-today'); }
     const tdFirst = c => String(c.name || '').trim().split(/\s+/)[0];
     const tdTime = iso => { const d = new Date(iso); if (isNaN(d)) return ''; const today = dateValueFromDate(new Date()); return (dateValueFromDate(d) === today ? '' : d.toLocaleDateString('nb-NO', { weekday: 'short' }) + ' ') + d.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' }); };
@@ -16309,14 +16349,20 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       const byMid = new Map(list.filter(c => getMemberId(c)).map(c => [getMemberId(c), c]));
       const mids = [...byMid.keys()];
       let inbox = [];
-      try { await loadHabitPlansForCustomers(); } catch (e) {}
-      try {
-        const since = new Date(Date.now() - 4 * 864e5).toISOString();
-        const { data } = mids.length ? await sb.from('tl_meal_photos').select('id,member_id,meal_date,meal_kind,meal_title,note,thumb,created_at,coach_reaction,coach_comment,coach_seen_at,wants_feedback').gte('created_at', since).in('member_id', mids).order('created_at', { ascending: false }).limit(200) : { data: [] };
-        tdPhotos = (data || []).filter(r => r.wants_feedback !== false && !r.coach_reaction && !r.coach_comment);
-      } catch (e) { console.warn('I dag, bilder:', e); tdPhotos = []; }
-      // Meldinger hentes samme sted som «💬 Meldinger», så det som er avsluttet der, er borte her også
-      try { await msgLoad(); } catch (e) { console.warn('I dag, meldinger:', e); }
+      try { if (Date.now() - hpLoadedAt > 60000 || hpLoading) await loadHabitPlansForCustomers(); } catch (e) {}
+      if (Date.now() - tdFetchAt > 30000) {
+        const allMids = [...new Set(customers.filter(c => inOverview(c) && !isCoachCustomer(c) && getCustomerGroup(c) !== 'inaktiv').map(c => getMemberId(c)).filter(Boolean))];
+        try {
+          const since = new Date(Date.now() - 4 * 864e5).toISOString();
+          const { data } = allMids.length ? await sb.from('tl_meal_photos').select('id,member_id,meal_date,meal_kind,meal_title,note,created_at,coach_reaction,coach_comment,coach_seen_at,wants_feedback').gte('created_at', since).in('member_id', allMids).order('created_at', { ascending: false }).limit(200) : { data: [] };
+          tdAllPhotos = (data || []).filter(r => r.wants_feedback !== false);
+          await mpFillThumbs(tdAllPhotos);
+        } catch (e) { console.warn('I dag, bilder:', e); }
+        // Meldinger hentes samme sted som «💬 Meldinger», så det som er avsluttet der, er borte her også
+        try { await msgLoad(); } catch (e) { console.warn('I dag, meldinger:', e); }
+        tdFetchAt = Date.now();
+      }
+      tdPhotos = tdAllPhotos.filter(r => byMid.has(String(r.member_id)) && !r.coach_reaction && !r.coach_comment);
       if (seq !== tdSeq) return;
       const meetings = [], quiet = [], cheer = [], care = [];
       const dayAgo = n => dateValueFromDate(new Date(Date.now() - n * 864e5));
@@ -16373,6 +16419,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         const now = new Date().toISOString();
         const { error } = await sb.from('tl_meal_photos').update({ coach_reaction: b.dataset.k, coach_seen_at: r.coach_seen_at || now, coach_updated_at: now }).eq('id', r.id);
         if (error) { b.disabled = false; alert('Kunne ikke sende: ' + error.message); return; }
+        r.coach_reaction = b.dataset.k;
         try { mpCache.delete(String(r.member_id)); } catch (err) {}
         const row = b.closest('.td-row');
         const before = row.innerHTML;
@@ -16383,6 +16430,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
           ev.stopPropagation(); clearTimeout(hide); undo.disabled = true;
           const u = await sb.from('tl_meal_photos').update({ coach_reaction: null, coach_updated_at: new Date().toISOString() }).eq('id', r.id);
           if (u.error) { undo.textContent = 'Kunne ikke angre'; return; }
+          r.coach_reaction = null;
           try { mpCache.delete(String(r.member_id)); } catch (err) {}
           row.innerHTML = before;
           tdPhotos = [r, ...tdPhotos];
@@ -16471,6 +16519,28 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       const asks = (Array.isArray(ct.ask) ? ct.ask : []).map(q => '❓ ' + q);
       return [ct.text || (lines.length || asks.length ? '' : ct.hello || ''), ct.intro && lines.length ? ct.intro : '', ...lines, ...asks].filter(Boolean).join('\n').trim();
     }
+    // Fart (2026-12-08): småbilder (thumb) hentes én gang per bilde og huskes; listene hentes uten dem
+    var mpThumbCache = new Map();
+    async function mpFillThumbs(rows){
+      rows = (rows || []).filter(r => r && r.id);
+      const need = [...new Set(rows.filter(r => !mpThumbCache.has(r.id)).map(r => r.id))];
+      for (let i = 0; i < need.length; i += 60) {
+        const { data, error } = await sb.from('tl_meal_photos').select('id,thumb').in('id', need.slice(i, i + 60));
+        if (error) { console.warn('Småbilder:', error.message); break; }
+        (data || []).forEach(r => mpThumbCache.set(r.id, r.thumb || ''));
+      }
+      rows.forEach(r => { if (mpThumbCache.has(r.id)) r.thumb = mpThumbCache.get(r.id); });
+      return rows;
+    }
+    // Coachens egen plan (innboksen) hentes bare på nytt når den faktisk er endret
+    var msgPlanCache = { id: '', at: '', data: null };
+    async function msgCoachPlan(id){
+      const h = await sb.from('movement_plans').select('updated_at').eq('member_id', id).maybeSingle();
+      if (!h.error && h.data && msgPlanCache.id === id && msgPlanCache.at && msgPlanCache.at === h.data.updated_at && msgPlanCache.data) return { data: msgPlanCache.data };
+      const r = await sb.from('movement_plans').select('state_json,updated_at').eq('member_id', id).maybeSingle();
+      if (!r.error && r.data) msgPlanCache = { id, at: r.data.updated_at || '', data: r.data };
+      return r;
+    }
     async function msgLoad(){
       if (msg.loading) return msg.loading;
       msg.loading = (async () => {
@@ -16478,10 +16548,11 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         const mids = [...new Set(customers.flatMap(c => [c.member_id, c.movement_customer_id]).map(x => String(x || '').trim()).filter(Boolean))];
         const since = new Date(Date.now() - 21 * 864e5).toISOString();
         const [planRes, logRes, phRes] = await Promise.all([
-          coachId ? sb.from('movement_plans').select('state_json').eq('member_id', coachId).maybeSingle() : Promise.resolve({ data: null }),
+          coachId ? msgCoachPlan(coachId) : Promise.resolve({ data: null }),
           sb.from('tl_popup_log').select('member_id,kind,content,sent_at').order('sent_at', { ascending: false }).limit(800),
-          mids.length ? sb.from('tl_meal_photos').select('id,member_id,meal_date,meal_kind,meal_title,note,thumb,created_at,coach_reaction,coach_comment,coach_updated_at,coach_seen_at,wants_feedback').gte('created_at', since).in('member_id', mids).order('created_at', { ascending: false }).limit(300) : Promise.resolve({ data: [] })
+          mids.length ? sb.from('tl_meal_photos').select('id,member_id,meal_date,meal_kind,meal_title,note,created_at,coach_reaction,coach_comment,coach_updated_at,coach_seen_at,wants_feedback').gte('created_at', since).in('member_id', mids).order('created_at', { ascending: false }).limit(300) : Promise.resolve({ data: [] })
         ]);
+        try { await mpFillThumbs(phRes.data); } catch (e) {}
         let st = planRes.data?.state_json || {};
         if (typeof st === 'string') { try { st = JSON.parse(st); } catch (e) { st = {}; } }
         msg.tasks = Array.isArray(st.assignedTasks) ? st.assignedTasks : [];
@@ -17317,7 +17388,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
             .select('*')
             .eq('coach_user_id', currentUser.id)
             .order('created_at', { ascending:false })
-            .limit(50),
+            .limit(500),
           8000,
           'Kundehentingen brukte for lang tid'
         );
@@ -17332,7 +17403,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
               .from('tl_customers')
               .select('*')
               .order('created_at', { ascending:false })
-              .limit(50),
+              .limit(500),
             8000,
             'Reserveoppslag for kunder brukte for lang tid'
           );
@@ -17492,10 +17563,13 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       const show = fromSettings
         ? [...new Set([...fromSettings, ...hasData])].filter(k => healthMetricMeta[k])
         : hasData.size > 0 ? [...hasData] : Object.keys(healthMetricMeta);
-      if(show.length && !show.includes(activeHealthMetric)) activeHealthMetric = show[0];
-      healthMetricButtons.innerHTML = show.map(key =>
+      // Enklere (2026-12-08): uten målinger vises bare de vanligste, resten bak «Vis alle»
+      const few = !fromSettings && !hasData.size && !window.hmShowAll;
+      const list = few ? ['weight', 'waist', 'sleep', 'energy'].filter(k => healthMetricMeta[k]) : show;
+      if(list.length && !list.includes(activeHealthMetric)) activeHealthMetric = list[0];
+      healthMetricButtons.innerHTML = list.map(key =>
         `<button type="button" class="health-metric-btn ${activeHealthMetric === key ? 'active' : ''}" data-health-metric="${key}">${healthMetricMeta[key].label}</button>`
-      ).join('');
+      ).join('') + (few ? `<button type="button" class="health-metric-btn" data-hm-all>＋ Vis alle (${show.length})</button>` : '');
     }
     function renderHealthChart(){ if(healthChart) healthChart.destroy(); const canvas = document.getElementById('healthMetricChart'); const metric = healthMetricMeta[activeHealthMetric]; if(!metric){ const ctx = canvas.getContext('2d'); ctx.clearRect(0,0,canvas.width,canvas.height); return; } const rows = healthSort(currentHealthEntries).filter(row => row[activeHealthMetric] != null); if(!rows.length){ const ctx = canvas.getContext('2d'); ctx.clearRect(0,0,canvas.width,canvas.height); ctx.font = '14px Inter, Arial, sans-serif'; ctx.fillStyle = '#809098'; ctx.fillText('Ingen helseverdier på denne målingen ennå.', 20, 60); return; } healthChart = new Chart(canvas, { type:'line', data:{ labels: rows.map(row => formatDate(row.entry_date)), datasets:[{ label: metric.label, data: rows.map(row => row[activeHealthMetric]), borderColor: metric.color, backgroundColor: metric.color, tension:.35, borderWidth:3, pointRadius:3 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:true } }, scales:{ x:{ ticks:{ color:'#7a878f' }, grid:{ color:'rgba(120,98,79,.10)' } }, y:{ ticks:{ color:'#7a878f' }, grid:{ color:'rgba(120,98,79,.10)' } } } } }); }
     function renderHealthSummary(){ const latest = getLatestHealthEntry(); const activeMeta = healthMetricMeta[activeHealthMetric] || healthMetricMeta['weight']; document.getElementById('healthEntryCount').textContent = String(currentHealthEntries.length); document.getElementById('healthEntryCountSub').textContent = currentHealthEntries.length ? 'Totalt registrerte dager' : 'Ingen data ennå'; document.getElementById('healthLastDate').textContent = latest ? formatDate(latest.entry_date) : '—'; document.getElementById('healthLastDateSub').textContent = latest ? formatNorwegianDate(latest.entry_date) : 'Ingen dato'; document.getElementById('healthCurrentMetricValue').textContent = latest ? healthValueText(activeHealthMetric, latest[activeHealthMetric]) : '—'; document.getElementById('healthCurrentMetricLabel').textContent = activeMeta.label; const goalRaw = currentHealthSettings?.goals?.[activeHealthMetric]; document.getElementById('healthGoalValue').textContent = goalRaw != null && goalRaw !== '' ? healthValueText(activeHealthMetric, goalRaw) : '—'; document.getElementById('healthGoalLabel').textContent = goalRaw != null && goalRaw !== '' ? `Mål for ${healthMetricMeta[activeHealthMetric].label}` : 'Ingen mål lagret'; document.getElementById('healthSavedActiveMetric').textContent = currentHealthSettings?.active_metric ? (healthMetricMeta[currentHealthSettings.active_metric]?.label || currentHealthSettings.active_metric) : '—'; document.getElementById('healthSavedSelectedDate').textContent = currentHealthSettings?.selected_date ? formatNorwegianDate(currentHealthSettings.selected_date) : '—'; document.getElementById('healthVisibleMetrics').textContent = Array.isArray(currentHealthSettings?.visible_metrics) && currentHealthSettings.visible_metrics.length ? currentHealthSettings.visible_metrics.map(k => healthMetricMeta[k]?.label || k).join(', ') : '—'; const goals = currentHealthSettings?.goals || {}; const goalLines = Object.keys(goals).filter(k => goals[k] !== '' && goals[k] != null).map(k => `${healthMetricMeta[k]?.label || k}: ${healthValueText(k, goals[k])}`); document.getElementById('healthGoalsList').textContent = goalLines.length ? goalLines.join(' • ') : '—'; }
@@ -17684,7 +17758,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       ['sidensist', 'allepopuper', 'ukesrapport'].forEach(id => { const b = tabBtn(id); if (b) b.hidden = true; });
       // Nye navn
       const rename = (id, text) => { const b = tabBtn(id); if (b) b.textContent = text; };
-      rename('ovelser', 'Bibliotek');
+      rename('ovelser', 'Øvelser og maler');
       rename('oppgaver', 'Vaner og oppgaver');
       rename('maal', 'Mål og verdier');
       rename('trening', 'Program');
@@ -17848,6 +17922,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
     { const d = document.getElementById('hcDate'); if(d && !d.value){ const t = new Date(); d.value = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`; } }
     document.getElementById('hcSave').addEventListener('click', hcSaveEntry);
     document.getElementById('hcValue').addEventListener('keydown', e => { if(e.key === 'Enter') hcSaveEntry(); });
+    healthMetricButtons.addEventListener('click', e => { if (e.target.closest('[data-hm-all]')) { window.hmShowAll = true; renderHealthMetricButtons(); return; } });
     healthMetricButtons.addEventListener('click', e => { const btn = e.target.closest('[data-health-metric]'); if(!btn) return; activeHealthMetric = btn.dataset.healthMetric; renderHealthMetricButtons(); renderHealthSummary(); renderHealthHistory(); renderHealthChart(); });
     saveJournalBtn.addEventListener('click', saveJournal); clearJournalBtn.addEventListener('click', () => { journalTitle.value = ''; journalText.value = ''; clearJournalDraft(getSelectedCustomer()); setStatus(journalStatus, ''); });
     saveGoalsBtn.addEventListener('click', saveGoals); clearGoalsBtn.addEventListener('click', () => { goalMain.value = ''; goalSub.value = ''; goalBlockers.value = ''; });
