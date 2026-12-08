@@ -22,6 +22,35 @@
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <script>
 (function(){
+var F=window.fetch;if(!F||window.__tlFetchShim)return;window.__tlFetchShim=1;
+var plan={},LIB=/\/rest\/v1\/(tl_recipes|tl_exercises)\?/,LK="tl_lib:";
+function clone(p){return p.then(function(r){return r.clone();});}
+window.fetch=function(u,o){
+try{
+var url=String(u&&u.url||u),m=(o&&o.method||(u&&u.method)||"GET").toUpperCase();
+if(/\/rest\/v1\/rpc\/tl_plan_save/.test(url)||(/movement_plans/.test(url)&&m!=="GET"))plan={};
+if(m==="POST"&&/\/rest\/v1\/rpc\/tl_plan_get$/.test(url)&&o&&typeof o.body==="string"){
+var k=o.body,hit=plan[k];
+if(hit&&Date.now()-hit.t<8000)return clone(hit.p);
+var p=F.call(this,u,o).then(function(r){if(!r.ok)delete plan[k];return r;},function(e){delete plan[k];throw e;});
+plan[k]={t:Date.now(),p:p};return clone(p);
+}
+if(m==="GET"&&LIB.test(url)){
+var key=LK+url,c=null;try{c=localStorage.getItem(key);}catch(e){}
+var fresh=F.call(this,u,o).then(function(r){
+if(r.ok)r.clone().text().then(function(t){try{if(t.length<900000)localStorage.setItem(key,t);}catch(e){}});
+return r;
+});
+if(c){fresh.catch(function(){});return Promise.resolve(new Response(c,{status:200,headers:{"Content-Type":"application/json"}}));}
+return fresh;
+}
+}catch(e){}
+return F.apply(this,arguments);
+};
+})();
+</script>
+<script>
+(function(){
 var ok=function(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v||""))||/^\d{3,12}$/.test(String(v||""));};
 var raw=String(location.hash||"").replace(/^#\/?/,"").trim(),parts=raw.split("/"),id=parts[0],hashName="";
 try{hashName=decodeURIComponent(parts[1]||"").trim().slice(0,40);}catch(e){}
@@ -608,6 +637,24 @@ var EMO={pray:"🙏",heart:"❤️",amen:"🙌",party:"🎉",yum:"😋"};
 var SETS={takk:["party","amen","heart"],mat:["yum","heart"],svar:["heart","amen"],bonn:["heart"]};
 var TAG={bonn:"🙏 Bønneemne",takk:"✨ Takk og seier",mat:"🍲 Matbordet",svar:"✦ Ukens spørsmål"};
 var COLORS=["#c9876b","#6b8fc9","#9a7bc4","#3d7a5c","#c96b8f","#b59a4c","#5a9aa6","#d08a52"];
+var PH={},phWait=null;
+function phApply(){
+document.querySelectorAll(".fx-av[data-pid]").forEach(function(el){
+var v=PH[el.getAttribute("data-pid")];
+if(v&&!el.dataset.ph){el.dataset.ph="1";el.style.background="url('"+v+"') center/cover";el.style.color="transparent";}
+});
+}
+function phLoad(){
+phWait=null;
+var ids=[];document.querySelectorAll(".fx-av[data-pid]:not([data-ph])").forEach(function(el){var i=el.getAttribute("data-pid");if(!(i in PH)&&ids.indexOf(i)<0)ids.push(i);});
+if(!ids.length){phApply();return;}
+ids.forEach(function(i){PH[i]=PH[i]||"";});
+rpc("tl_forum_photos",{p_member_id:ME,p_ids:ids.slice(0,200)},1).then(function(d){
+if(d&&d.ids&&d.photos)Object.keys(d.ids).forEach(function(i){PH[i]=d.photos[d.ids[i]]||"";});
+phApply();
+}).catch(function(){});
+}
+try{new MutationObserver(function(){phApply();if(!phWait)phWait=setTimeout(phLoad,250);}).observe(document.body,{childList:true,subtree:true});}catch(e){}
 function rpc(name,args,tries){
 return fetch(URL+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args)})
 .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
@@ -622,14 +669,14 @@ if(d<604800)return Math.floor(d/86400)+" dager siden";
 return new Date(t).toLocaleDateString("nb-NO",{day:"numeric",month:"long"});
 }
 function color(n){var h=0;String(n||"").split("").forEach(function(c){h=(h*31+c.charCodeAt(0))>>>0;});return COLORS[h%COLORS.length];}
-function av(name,isCoach,anon){
+function av(name,isCoach,anon,pid){
 if(isCoach)return'<span class="fx-av" style="background-image:url(\''+COACH+'\')"></span>';
 if(anon)return'<span class="fx-av" style="background:linear-gradient(135deg,#b9a6d8,#8f6bc4)">?</span>';
-return'<span class="fx-av" style="background:'+color(name)+'">'+esc(String(name||"?").charAt(0).toUpperCase())+'</span>';
+return'<span class="fx-av" style="background:'+color(name)+'"'+(pid?' data-pid="'+esc(pid)+'"':'')+'>'+esc(String(name||"?").charAt(0).toUpperCase())+'</span>';
 }
 function head(p,extra){
 var who=p.anonymous&&p.author!=="Anonym"?esc(p.author)+" · anonymt":esc(p.author);
-return'<div class="fx-head">'+av(p.author,p.is_coach_post,p.anonymous&&p.author==="Anonym")+'<div class="fx-who"><b>'+who+'</b><small>'+(extra||ago(p.created_at))+'</small></div>'+
+return'<div class="fx-head">'+av(p.author,p.is_coach_post,p.anonymous&&p.author==="Anonym",p.anonymous?"":p.id)+'<div class="fx-who"><b>'+who+'</b><small>'+(extra||ago(p.created_at))+'</small></div>'+
 (TAG[p.kind]?'<span class="fx-tag">'+TAG[p.kind]+'</span>':'')+((p.mine||S.isCoach)?'<button class="fx-dots" data-menu="'+p.id+'">⋯</button>':'')+'</div>';
 }
 function reacts(p){
@@ -640,7 +687,7 @@ return'<button class="fx-re'+(on?' on':'')+'" data-re="'+k+'" data-id="'+p.id+'"
 }
 function comments(p){
 var list=(p.comments||[]).map(function(c){
-return'<div class="fx-c">'+av(c.author,c.is_coach)+'<div class="bub"><b>'+esc(c.author)+'</b>'+esc(c.body)+'</div>'+((c.mine||S.isCoach)?'<button class="x" data-hide="'+c.id+'" aria-label="Fjern">×</button>':'')+'</div>';
+return'<div class="fx-c">'+av(c.author,c.is_coach,false,c.id)+'<div class="bub"><b>'+esc(c.author)+'</b>'+esc(c.body)+'</div>'+((c.mine||S.isCoach)?'<button class="x" data-hide="'+c.id+'" aria-label="Fjern">×</button>':'')+'</div>';
 }).join("");
 var more=p.comment_count>(p.comments||[]).length?'<button class="fx-more" data-all="'+p.id+'">Se alle '+p.comment_count+' kommentarer</button>':'';
 return'<div class="fx-com" id="com-'+p.id+'"'+(list||p.open?'':' hidden')+'>'+more+list+
@@ -854,7 +901,7 @@ openSheet('<h3>'+esc(q?q.body:"Ukens spørsmål")+'</h3><div id="fxAns"><div cla
 rpc("tl_forum_answers",{p_member_id:ME,p_question_id:qid}).then(function(list){
 var box=$("fxAns");if(!box)return;
 box.innerHTML=(list||[]).length?list.map(function(a){
-return'<div class="fx-c" style="margin-bottom:10px">'+av(a.author,a.is_coach_post)+'<div class="bub" style="flex:1"><b>'+esc(a.author)+' · <span style="font-weight:500;color:#7a7480">'+ago(a.created_at)+'</span></b>'+esc(a.body)+'</div></div>';
+return'<div class="fx-c" style="margin-bottom:10px">'+av(a.author,a.is_coach_post,false,a.anonymous?"":a.id)+'<div class="bub" style="flex:1"><b>'+esc(a.author)+' · <span style="font-weight:500;color:#7a7480">'+ago(a.created_at)+'</span></b>'+esc(a.body)+'</div></div>';
 }).join(""):'<div class="fx-empty" style="padding:10px">Ingen har svart ennå. Bli den første!</div>';
 }).catch(function(){});
 }
