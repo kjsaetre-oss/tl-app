@@ -2538,6 +2538,15 @@ body.view-msg #msgView{ display:block; }
 .td-quick-chips{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
 .td-quick-chips button{ border:1px solid #e3dccf; background:#fff; border-radius:999px; padding:6px 10px; font:inherit; font-size:.78rem; cursor:pointer; color:#16302a; }
 .td-quick-foot{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .td-quick-foot small{ color:#8b958f; font-size:.72rem; margin-left:auto; }
+.ktype{ display:grid; grid-template-columns:repeat(4,1fr); gap:3px; background:rgba(255,255,255,.08); border-radius:14px; padding:4px; margin-bottom:12px; }
+.ktype button{ border:0; border-radius:10px; padding:8px 2px; font:inherit; font-size:.74rem; font-weight:800; cursor:pointer; background:transparent; color:rgba(255,255,255,.82); white-space:nowrap; }
+.ktype button.on{ background:#fff; color:#14332a; }
+.ktype button b{ display:inline-block; min-width:17px; margin-left:4px; padding:0 4px; border-radius:9px; background:#e0475f; color:#fff; font-size:.66rem; line-height:17px; }
+.kt-badge{ display:inline-block; font-style:normal; font-size:.64rem; font-weight:800; border-radius:6px; padding:1px 6px; margin-left:6px; vertical-align:1px; background:#eef4f0; color:#2f6f5a; }
+.kt-badge.pt{ background:#e8eefc; color:#2f4f9a; } .kt-badge.bt{ background:#fdeee0; color:#9a5a1a; }
+.more-tools{ margin-top:6px; } .more-tools > summary{ cursor:pointer; list-style:none; font-size:.8rem; font-weight:800; opacity:.75; padding:6px 2px; }
+.more-tools > summary::-webkit-details-marker{ display:none; } .more-tools[open] > summary{ opacity:1; }
+.td-card.now{ border-color:#cfe3d8; box-shadow:0 18px 34px -24px rgba(20,80,55,.55); }
 .td-sent{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; color:#25623f; font-weight:800; font-size:.86rem; width:100%; }
 .td-write{ display:flex; gap:10px; align-items:center; background:#fff; border:1px solid #e7e2d6; border-radius:16px; padding:10px 14px; margin-bottom:12px; }
 .td-write label{ font-weight:800; font-size:.9rem; white-space:nowrap; }
@@ -2666,6 +2675,7 @@ body.view-msg #msgView{ display:block; }
         <div class="layout">
           <aside class="left">
             <div class="panel-box">
+              <div class="ktype" id="kTypeSwitch" role="tablist" aria-label="Kundetype"></div>
               <button type="button" id="todayBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 10 11 5 20 5c0 9-5 15-12 14"/><path d="M5 19c2-5 6-8 10-9"/></svg> I dag</button>
               <button type="button" id="msgBtn">💬 Meldinger <b id="msgBadge" hidden></b></button>
               <button type="button" id="cmdkBtn"><span>Søk kunde eller handling</span><kbd>⌘K</kbd></button>
@@ -2676,6 +2686,7 @@ body.view-msg #msgView{ display:block; }
 
               <input class="search" id="customerSearch" type="text" placeholder="Søk etter kunde..." />
               <div class="group-filter" id="groupFilter"></div>
+              <details class="more-tools"><summary>⋯ Ny kunde, import og e-post</summary>
               <button class="btn primary full" id="openAddCustomerBtn" type="button">+ Legg til ny kunde</button>
               <div style="display:flex;gap:6px;margin-top:6px;">
                 <button class="btn" id="importCustomersBtn" type="button" style="flex:1;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M8 10l4 4 4-4"/><path d="M4 17v3h16v-3"/></svg> Importer kunder</button>
@@ -2683,6 +2694,7 @@ body.view-msg #msgView{ display:block; }
                 <button class="btn" id="groupEmailBtn" type="button" style="flex:1;" hidden>✉️ E-post til gruppe</button>
               </div>
               <button class="btn" id="templateEmailBtn" type="button" style="width:100%;margin-top:6px;" hidden>📰 E-post med mal (personlig + felles)</button>
+              </details>
               <div class="status" id="leftStatus"></div>
 
               <div class="customer-list" id="customerList"></div>
@@ -7308,6 +7320,7 @@ body.view-msg #msgView{ display:block; }
       renderFollowUp();
       renderGroupFilter();
       renderGroupSwitch();
+      try { renderKType(); } catch (e) {}
       if(!currentUser){
         topCustomerCount.textContent = '0 kunder';
         customerList.innerHTML = `<div class="placeholder">Logg inn for å se kundene.</div>`;
@@ -7317,7 +7330,7 @@ body.view-msg #msgView{ display:block; }
       const filtered = customers
         .filter(c => !query || `${c.name || ''} ${c.tag || ''} ${c.phone || ''}`.toLowerCase().includes(query))
         // Søker du, vises treff i alle grupper; ellers gjelder valgt gruppe.
-        .filter(c => query || isCoachCustomer(c) || (customerGroupFilter === 'alle' ? getCustomerGroup(c) !== 'inaktiv' : getCustomerGroup(c) === customerGroupFilter));
+        .filter(c => query || isCoachCustomer(c) || ((customerGroupFilter === 'alle' ? getCustomerGroup(c) !== 'inaktiv' : getCustomerGroup(c) === customerGroupFilter) && kTypeOk(c)));
       const appCount = customers.filter(c => c.appInstall).length;
       topCustomerCount.textContent = `${customers.length} ${customers.length === 1 ? 'kunde' : 'kunder'}` + (appCount ? ` · 📱 ${appCount} har appen` : '');
       if(!filtered.length){
@@ -16167,7 +16180,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       const verse = TD_VERSES[Math.floor(now.getTime() / 864e5) % TD_VERSES.length];
       const head = sub => `<div class="td-top"><div><h1>${hello}${name ? ', ' + escapeHtml(name) : ''}</h1><p>${escapeHtml(now.toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long' }))}${sub}</p></div><div class="td-verse">«${verse[0]}»<small>${verse[1]}</small></div></div>`;
       if (!box.querySelector('.td-cols')) box.innerHTML = head('') + '<div class="td-cols"><div class="td-card"><div class="skel w40"></div><div class="skel row"></div><div class="skel row"></div><div class="skel row"></div></div><div class="td-card"><div class="skel w40"></div><div class="skel row"></div><div class="skel row"></div></div></div>';
-      const list = customers.filter(c => inOverview(c) && !isCoachCustomer(c) && getCustomerGroup(c) !== 'inaktiv');
+      const list = customers.filter(c => inOverview(c) && !isCoachCustomer(c) && getCustomerGroup(c) !== 'inaktiv' && kTypeOk(c));
       const byMid = new Map(list.filter(c => getMemberId(c)).map(c => [getMemberId(c), c]));
       const mids = [...byMid.keys()];
       let inbox = [];
@@ -16177,15 +16190,8 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         const { data } = mids.length ? await sb.from('tl_meal_photos').select('id,member_id,meal_date,meal_kind,meal_title,note,thumb,created_at,coach_reaction,coach_comment,coach_seen_at,wants_feedback').gte('created_at', since).in('member_id', mids).order('created_at', { ascending: false }).limit(200) : { data: [] };
         tdPhotos = (data || []).filter(r => r.wants_feedback !== false && !r.coach_reaction && !r.coach_comment);
       } catch (e) { console.warn('I dag, bilder:', e); tdPhotos = []; }
-      try {
-        const coachId = coachMe.memberId || getCoachMemberId();
-        if (coachId) {
-          const { data } = await sb.from('movement_plans').select('state_json').eq('member_id', coachId).maybeSingle();
-          const st = data?.state_json ? (typeof data.state_json === 'string' ? JSON.parse(data.state_json) : data.state_json) : {};
-          const since = new Date(Date.now() - 3 * 864e5).toISOString();
-          inbox = (st.assignedTasks || []).filter(x => x.inbox && !x.removedAt && x.createdAt && x.createdAt >= since).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
-        }
-      } catch (e) { console.warn('I dag, meldinger:', e); }
+      // Meldinger hentes samme sted som «💬 Meldinger», så det som er avsluttet der, er borte her også
+      try { await msgLoad(); } catch (e) { console.warn('I dag, meldinger:', e); }
       if (seq !== tdSeq) return;
       const meetings = [], quiet = [], cheer = [], care = [];
       const dayAgo = n => dateValueFromDate(new Date(Date.now() - n * 864e5));
@@ -16206,14 +16212,21 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       const nameBtn = (c, text) => `<button type="button" data-td="open" data-c="${escapeHtml(c.id)}">${escapeHtml(text)}</button>`;
       try { renderCustomerList(); } catch (e) {}
       const photoRows = tdPhotos.slice(0, 8).map(r => { const c = byMid.get(String(r.member_id)); if (!c) return ''; return `<div class="td-row" data-photo="${escapeHtml(r.id)}"><img class="td-ph" src="${escapeHtml(r.thumb || '')}" alt=""><div class="td-txt">${nameBtn(c, tdFirst(c) + ' · ' + String(MP_KIND[r.meal_kind] || 'Måltid').replace(/^\S+\s/, ''))}<small>${escapeHtml([r.meal_title, r.note ? '«' + r.note + '»' : '', tdTime(r.created_at)].filter(Boolean).join(' · '))}</small></div><div style="display:flex;gap:5px;">${Object.entries(MP_REACT).map(([k, l]) => `<button type="button" class="td-react" data-td="react" data-k="${k}" data-id="${escapeHtml(r.id)}" title="Send «${escapeHtml(l)}»">${escapeHtml(l.split(' ')[0])}</button>`).join('')}<button type="button" class="td-react" data-td="photo" data-id="${escapeHtml(r.id)}" data-c="${escapeHtml(c.id)}" title="Åpne og skriv en kommentar">💬</button></div></div>`; }).join('');
-      const msgRows = inbox.slice(0, 6).map(m => { const c = list.find(x => getMemberId(x) === m.fromMemberId); return `<div class="td-row"><div class="td-ic">💬</div><div class="td-txt"><b>${escapeHtml(m.title || 'Melding')}</b><small>${escapeHtml(String(m.note || '').slice(0, 140))} · ${tdTime(m.createdAt)}</small></div>${c ? act('reply', c.id, 'Svar', true) + act('open', c.id, 'Åpne') : ''}</div>`; }).join('');
+      const convOpen = (msg.convs || []).filter(g => g.events.some(e => e.open && !e.photo) && (g.c ? kTypeOk(g.c) : (kType || 'alle') === 'alle'));
+      inbox = convOpen;
+      const msgRows = convOpen.slice(0, 10).map(g => {
+        const evs = g.events.filter(e => e.open && !e.photo), e = evs[evs.length - 1];
+        const label = e.title && !/^melding$/i.test(e.title) ? e.title + ': ' : '';
+        return `<div class="td-row"><div class="td-ic">💬</div><div class="td-txt"><b>${escapeHtml(g.name)}</b>${g.c ? kBadge(g.c) : ''}${evs.length > 1 ? ` <small style="display:inline">· ${evs.length} meldinger</small>` : ''}<small>${escapeHtml((label + String(e.text || '')).replace(/\s+/g, ' ').slice(0, 150))} · ${tdTime(e.at)}</small></div>`
+          + `<button type="button" class="td-react" data-td="mthumb" data-k="${escapeHtml(g.key)}" title="Svar med en tommel opp">👍</button><button type="button" class="td-btn main" data-td="mreply" data-k="${escapeHtml(g.key)}">Svar</button><button type="button" class="td-btn" data-td="mdone" data-k="${escapeHtml(g.key)}" title="Fjern fra «Venter på deg» uten å svare">✓ Avslutt</button></div>`;
+      }).join('');
       const waiting = tdPhotos.length + inbox.length + meetings.length;
       box.innerHTML = head(waiting ? ` · ${waiting} ting venter på deg` : ' · alt er besvart')
         + `<div class="td-write"><label for="tdWriteTo">✉️ Skriv til</label><select id="tdWriteTo"><option value="">Velg kunde …</option>${list.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'nb')).map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('')}</select></div>`
-        + `<div class="td-kpis">${kpi(tdPhotos.length, 'matbilder venter<br>på svar', true)}${kpi(inbox.length, 'meldinger<br>siste 3 dager')}${kpi(meetings.length, 'samtaler<br>i dag')}${kpi(quiet.length, 'har vært stille<br>i 5 dager eller mer')}</div>`
+        + `<div class="td-kpis">${kpi(tdPhotos.length, 'matbilder venter<br>på svar', true)}${kpi(inbox.length, 'meldinger<br>venter på svar', true)}${kpi(meetings.length, 'samtaler<br>i dag')}${kpi(quiet.length, 'har vært stille<br>i 5 dager eller mer')}</div>`
         + `<div class="td-cols"><div>
+            <div class="td-card now"><h2>Gjør nå · meldinger</h2>${msgRows || '<div class="td-empty">Ingen meldinger venter. 🌿</div>'}</div>
             <div class="td-card"><h2>Svar på bildene</h2>${photoRows || '<div class="td-empty">Ingen bilder venter. 🌿</div>'}</div>
-            ${msgRows ? `<div class="td-card"><h2>Meldinger</h2>${msgRows}</div>` : ''}
             <div class="td-card"><h2>Verdt å feire 🎉</h2>${cheer.slice(0, 6).map(x => `<div class="td-row"><div class="td-ic">${escapeHtml(x.icon)}</div><div class="td-txt">${nameBtn(x.c, x.title)}<small>${escapeHtml(x.sub)}</small></div>${act('cheer', x.c.id, 'Send en heia')}</div>`).join('') || '<div class="td-empty">Nye rekorder og aktiviteter dukker opp her.</div>'}</div>
           </div><div>
             <div class="td-card"><h2>I dag</h2>${meetings.map(x => `<div class="td-row"><div class="td-ic">📅</div><div class="td-txt">${nameBtn(x.c, (x.t.time ? x.t.time + ' ' : '') + (x.t.title || 'Samtale') + ' med ' + tdFirst(x.c))}<small>${escapeHtml(x.t.note || '')}</small></div>${act('prep', x.c.id, 'Forbered', true)}</div>`).join('') || '<div class="td-empty">Ingen samtaler i dag.</div>'}</div>
@@ -16254,6 +16267,21 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         const n = document.querySelector('#todayView .td-kpi b'); if (n) { n.textContent = tdPhotos.length; if (!tdPhotos.length) n.parentElement.classList.remove('warn'); }
         return;
       }
+      if (what === 'mthumb' || what === 'mdone' || what === 'mreply') {
+        const g = (msg.convs || []).find(x => x.key === b.dataset.k);
+        if (!g) return;
+        if (what === 'mreply') { showMessages(g.key); setTimeout(() => document.querySelector('#msgView .msg-in')?.focus(), 120); return; }
+        if (b.disabled) return;
+        const row = b.closest('.td-row'); row.querySelectorAll('button').forEach(x => { x.disabled = true; });
+        try {
+          const evs = g.events.filter(x => x.open && !x.photo);
+          if (what === 'mthumb') await msgSend(g, '👍'); else for (const ev of evs) await msgDone(g, ev);
+          evs.forEach(x => { x.open = false; }); g.open = g.events.filter(x => x.open).length; msgBadge();
+          row.innerHTML = `<div class="td-sent">✓ ${what === 'mthumb' ? '👍 er sendt til ' + escapeHtml(msgFirst(g.name)) : 'Avsluttet'}</div>`;
+          const k = document.querySelectorAll('#todayView .td-kpi b')[1]; if (k) { k.textContent = Math.max(0, (+k.textContent || 1) - 1); if (k.textContent === '0') k.parentElement.classList.remove('warn'); }
+        } catch (err) { row.querySelectorAll('button').forEach(x => { x.disabled = false; }); alert('Kunne ikke lagre: ' + (err.message || err)); }
+        return;
+      }
       const c = customers.find(x => String(x.id) === b.dataset.c);
       if (!c) return;
       // Melding, heia og svar åpnes oppå startsiden, så du blir stående der
@@ -16281,6 +16309,27 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
     function msgCustomer(mid){ mid = String(mid || ''); return mid ? customers.find(c => String(c.member_id || '') === mid || String(c.movement_customer_id || '') === mid) || null : null; }
     // PT-/BT-kunder har chat i appen (tl_chat_list leser tl_popup_log) – der holder det med chatmeldingen, ingen popup i tillegg
     function msgChatOnly(c){ return !!c && tpIsLinkCustomer(c); }
+    // ===== Tre kundetyper (2026-12-08): Alle · T&L · PT · Bordtennis – gjelder I dag, Meldinger og kundelista =====
+    var kType = (function () { try { return localStorage.getItem('dash_ktype') || 'alle'; } catch (e) { return 'alle'; } })();
+    const KTYPES = [{ id: 'alle', label: 'Alle' }, { id: 'tl', label: '🌿 T&L' }, { id: 'pt', label: '💪 PT' }, { id: 'bt', label: '🏓 BT' }];
+    function kTypeOf(c){ if (!c) return ''; if (getCustomerGroup(c) === 'bordtennis') return 'bt'; return Array.isArray(c.dashboard_tags) && c.dashboard_tags.includes('treningsside') ? 'pt' : 'tl'; }
+    function kTypeOk(c){ const t = kType || 'alle'; return t === 'alle' || (!!c && kTypeOf(c) === t); }
+    function kBadge(c){ const t = kTypeOf(c); return t ? `<i class="kt-badge ${t}">${t === 'tl' ? 'T&amp;L' : t.toUpperCase()}</i>` : ''; }
+    function renderKType(){
+      const el = document.getElementById('kTypeSwitch'); if (!el) return;
+      const wait = { alle: 0, tl: 0, pt: 0, bt: 0 };
+      ((typeof msg !== 'undefined' && msg && msg.convs) || []).filter(g => g.open).forEach(g => { wait.alle++; const t = kTypeOf(g.c); if (t) wait[t]++; });
+      const names = { alle: 'alle kunder', tl: 'Tro & Livsstil-kunder', pt: 'PT-kunder', bt: 'bordtenniskunder' };
+      el.innerHTML = KTYPES.map(k => `<button type="button" role="tab" data-ktype="${k.id}" class="${(kType || 'alle') === k.id ? 'on' : ''}" aria-selected="${(kType || 'alle') === k.id}" title="Vis ${names[k.id]}${wait[k.id] ? ' – ' + wait[k.id] + ' venter på svar' : ''}">${k.label}${wait[k.id] ? `<b>${wait[k.id]}</b>` : ''}</button>`).join('');
+    }
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-ktype]'); if (!b) return;
+      kType = b.dataset.ktype; try { localStorage.setItem('dash_ktype', kType); } catch (err) {}
+      renderKType();
+      try { renderCustomerList(); } catch (err) {}
+      if (document.body.classList.contains('view-today')) renderToday();
+      if (document.body.classList.contains('view-msg')) msgRender({ keepInput: true });
+    });
     function msgApp(c){ if (!c) return ''; if (getCustomerGroup(c) === 'bordtennis') return 'BT'; return Array.isArray(c.dashboard_tags) && c.dashboard_tags.includes('treningsside') ? 'PT' : 'T&L'; }
     const msgFirst = n => String(n || '').trim().split(/\s+/)[0] || 'kunden';
     function msgWhen(iso, long){
@@ -16381,6 +16430,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       if (b) { b.textContent = n > 99 ? '99+' : String(n); b.hidden = !n; }
       const m = document.getElementById('mBadgeMsg');
       if (m) { m.textContent = String(n); m.hidden = !n; }
+      try { renderKType(); } catch (e) {}
       document.title = (n ? '(' + n + ') ' : '') + document.title.replace(/^\(\d+\+?\)\s*/, '');
     }
     function msgNext(g){ return msg.convs.find(x => x.open && x !== g) || null; }
@@ -16432,7 +16482,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
     function msgRenderList(){
       const list = document.querySelector('#msgView .msg-list'); if (!list) return;
       const q = msg.q.trim().toLowerCase();
-      let rows = msg.convs.filter(g => (!q ? (msg.filter === 'alle' || g.open) : String(g.name).toLowerCase().includes(q)));
+      let rows = msg.convs.filter(g => (!q ? ((msg.filter === 'alle' || g.open) && (g.c ? kTypeOk(g.c) : (kType || 'alle') === 'alle')) : String(g.name).toLowerCase().includes(q)));
       let html = rows.map(g => {
         const e = g.lastEv;
         const prev = !e ? '' : (e.who === 'coach' ? 'Du: ' : '') + (e.kind === 'photo' ? '📷 ' + (e.text || 'Matbilde') : (e.text || e.title || ''));
