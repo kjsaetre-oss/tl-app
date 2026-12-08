@@ -1157,6 +1157,8 @@ setTimeout(scan,800);
 (function(){
 var cl=null;try{cl=JSON.parse(localStorage.getItem("tl_coach_link_v1")||"null");}catch(e){}
 if(!cl||!cl.is_coach)return;
+var dn=document.querySelector("#tlDrawer nav");
+if(dn&&!dn.querySelector("[data-coach-dash]"))dn.insertAdjacentHTML("beforeend",'<a href="coach/index.html" data-coach-dash style="margin-top:10px;border-top:1px solid #ece6dc;padding-top:16px"><span class="ms" style="width:24px;font-size:24px">dashboard</span>Dashbordet</a>');
 var b=document.getElementById("ptChat");if(!b)return;
 b.hidden=false;b.classList.add("tl-coach-fab");b.setAttribute("aria-label","Alle samtaler");
 if(!b.querySelector(".dot"))b.insertAdjacentHTML("beforeend",'<span class="dot"></span>');
