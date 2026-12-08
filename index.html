@@ -9415,7 +9415,7 @@ renderHabitStats();
 weekBar.appendChild(btn);
 });
 }
-const VK_COURSES={"kurs-mmm":{name:"Mål med mening",url:"/courses/m%C3%A5l-med-mening",photos:["photo-1689193504223-cc83c0122a7b","photo-1711598850173-0b0a0f69b4f4","photo-1790878489625-db6d51077efa","photo-1760842084082-724ffc224887","photo-1662038271111-5b1c0b4157e8","photo-1701634441311-e624c7fdfedf","photo-1552838671-4c793a745d03"]}};
+const VK_COURSES={"kurs-mmm":{name:"Mål med mening",url:"kurs-mal-med-mening.html",photos:["photo-1689193504223-cc83c0122a7b","photo-1711598850173-0b0a0f69b4f4","photo-1790878489625-db6d51077efa","photo-1760842084082-724ffc224887","photo-1662038271111-5b1c0b4157e8","photo-1701634441311-e624c7fdfedf","photo-1552838671-4c793a745d03"]}};
 function vkCourseDay(item){
 const m=window.TL_STANDALONE?null:/^(kurs-.+)-dag(\d+)$/.exec(String(item&&item.id));
 const c=m&&VK_COURSES[m[1]];
@@ -9758,7 +9758,7 @@ cl.className="dpp-time-inline";
 cl.textContent=course.name+" · "+(isDone?"Fullført":"Åpne ›");
 main.appendChild(cl);
 box.classList.add("dpp-card-clickable");
-box.addEventListener("click",()=>{window.location.href=course.url;});
+box.addEventListener("click",()=>{window.location.href=course.url+(window.TL_PT_HASH||location.hash||"");});
 }else if(timeText||isOpenableCard){
 const timeInline=document.createElement("div");
 timeInline.className="dpp-time-inline";
