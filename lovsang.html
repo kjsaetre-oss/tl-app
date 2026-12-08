@@ -461,7 +461,67 @@ transform: translateX(100%); transition: transform .24s cubic-bezier(.2,.8,.2,1)
 #dppCoachConv.tl-full .dpp-inbox-quick button { flex: none; border-radius: 999px; }
 #dppCoachConv.tl-full .dpp-conv-status { text-align: center; color: #8a948e; font-size: 12px; font-weight: 500; }
 </style>
-</head>
+<style>
+body.tl-own { background: #f6f5f1; }
+.ls-hero { position: relative; overflow: hidden; padding: calc(env(safe-area-inset-top) + 86px) 22px 40px; color: #fff; text-align: center;
+background: radial-gradient(120% 90% at 20% 10%, #3d6b55 0%, #1d3a2d 45%, #0f1f18 100%); }
+.ls-hero::before { content: ""; position: absolute; inset: -40%; background: conic-gradient(from 0deg, rgba(246,231,191,.0), rgba(246,231,191,.16), rgba(185,216,197,.0), rgba(246,231,191,.12), rgba(246,231,191,.0));
+animation: lsSpin 26s linear infinite; }
+@keyframes lsSpin { to { transform: rotate(360deg); } }
+.ls-hero > * { position: relative; }
+.ls-eq { display: inline-flex; gap: 4px; align-items: flex-end; height: 22px; margin-bottom: 14px; }
+.ls-eq i { width: 4px; border-radius: 2px; background: #f6e7bf; animation: lsEq 1.1s ease-in-out infinite; }
+.ls-eq i:nth-child(1) { animation-delay: -.2s } .ls-eq i:nth-child(2) { animation-delay: -.7s } .ls-eq i:nth-child(3) { animation-delay: -.4s } .ls-eq i:nth-child(4) { animation-delay: -.9s } .ls-eq i:nth-child(5) { animation-delay: -.1s }
+@keyframes lsEq { 0%, 100% { height: 5px } 50% { height: 22px } }
+.ls-hero h1 { margin: 0; font: 400 40px/1.05 "DM Serif Display", Georgia, serif; }
+.ls-hero .v { margin: 12px auto 0; max-width: 300px; font: italic 400 17px/1.45 "DM Serif Display", Georgia, serif; color: rgba(255,255,255,.86); }
+.ls-hero .v small { display: block; font: 600 11.5px Inter, sans-serif; font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: rgba(246,231,191,.8); margin-top: 6px; }
+.ls-start { margin-top: 22px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 13px 22px; background: #f6e7bf; color: #1d3a2d;
+font: 700 15px Inter, sans-serif; cursor: pointer; box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); }
+.ls-start .ms { font-size: 20px; }
+.ls-wrap { max-width: 620px; margin: 0 auto; padding: 18px 16px 40px; font: 15px/1.5 Inter, -apple-system, sans-serif; color: #15201b; }
+.ls-sec { margin: 22px 6px 10px; font: 700 12px/1 Inter, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: #8a938d; }
+.ls-card { background: #fff; border: 1px solid #e7e8e3; border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+.ls-top { display: flex; align-items: center; gap: 12px; }
+.ls-ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none; background: #f1f4f1; color: #2f5d46; }
+.ls-top b { display: block; font: 400 21px/1.15 "DM Serif Display", Georgia, serif; }
+.ls-top small { color: #7b877f; font-size: 13px; }
+.ls-card p { margin: 10px 0 12px; color: #3b4a42; font-size: 14.5px; }
+.ls-play { position: relative; border-radius: 14px; overflow: hidden; background: #f1f4f1; min-height: 152px; }
+.ls-play iframe { display: block; width: 100%; border: 0; }
+.ls-load { width: 100%; min-height: 152px; border: 0; border-radius: 14px; cursor: pointer; display: grid; place-items: center; gap: 6px; align-content: center;
+background: linear-gradient(135deg, #24503b, #13281f); color: #fff; font: 600 14.5px Inter, sans-serif; }
+.ls-load .ms { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #f6e7bf; color: #1d3a2d; font-size: 30px; }
+.ls-links { display: flex; gap: 14px; margin-top: 10px; }
+.ls-links a { white-space: nowrap; color: #2f5d46; font-weight: 600; font-size: 13.5px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.ls-links a .ms { font-size: 16px; }
+.ls-note { color: #8a938d; font-size: 12.5px; text-align: center; margin-top: 18px; }
+.ls-pause { position: fixed; inset: 0; z-index: 9700; display: none; flex-direction: column; color: #fff; overflow: hidden;
+background: radial-gradient(120% 80% at 50% 0%, #2c5644 0%, #13281f 55%, #0a1510 100%); font-family: Inter, sans-serif; }
+.ls-pause.open { display: flex; }
+.ls-pause::before { content: ""; position: absolute; inset: -50%; background: radial-gradient(closest-side, rgba(246,231,191,.18), transparent 70%) 30% 30%/60% 60% no-repeat,
+radial-gradient(closest-side, rgba(185,216,197,.14), transparent 70%) 70% 60%/55% 55% no-repeat; animation: lsDrift 18s ease-in-out infinite alternate; }
+@keyframes lsDrift { to { transform: translate(6%, -4%) scale(1.08); } }
+.ls-pause > * { position: relative; }
+.ls-px { position: absolute; top: calc(env(safe-area-inset-top) + 14px); right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3);
+background: rgba(255,255,255,.08); color: #fff; display: grid; place-items: center; cursor: pointer; z-index: 2; }
+.ls-pmid { flex: 1; display: grid; place-items: center; align-content: center; gap: 26px; padding: 70px 28px 10px; text-align: center; }
+.ls-ring { width: 150px; height: 150px; position: relative; }
+.ls-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ls-ring circle { fill: none; stroke-width: 4; } .ls-ring .bg { stroke: rgba(255,255,255,.14); } .ls-ring .fg { stroke: #f6e7bf; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.ls-ring b { position: absolute; inset: 0; display: grid; place-items: center; font: 300 34px/1 Inter, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.ls-breath { position: absolute; inset: 22px; border-radius: 50%; background: rgba(246,231,191,.10); animation: lsBreath 10s ease-in-out infinite; }
+@keyframes lsBreath { 0%, 100% { transform: scale(.82); opacity: .5 } 50% { transform: scale(1.06); opacity: 1 } }
+.ls-pv { min-height: 92px; max-width: 320px; font: italic 400 23px/1.4 "DM Serif Display", Georgia, serif; transition: opacity 1.2s; }
+.ls-pv small { display: block; margin-top: 10px; font: 600 11.5px Inter, sans-serif; font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: rgba(246,231,191,.8); }
+.ls-len { display: flex; gap: 8px; justify-content: center; }
+.ls-len button { border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; border-radius: 999px; padding: 8px 15px; font: 600 13.5px Inter, sans-serif; cursor: pointer; }
+.ls-len button.on { background: #f6e7bf; color: #1d3a2d; border-color: #f6e7bf; }
+.ls-pbot { padding: 0 16px calc(env(safe-area-inset-bottom) + 16px); }
+.ls-pbot iframe { display: block; width: 100%; height: 152px; border: 0; border-radius: 14px; }
+.ls-done { font: 400 26px/1.3 "DM Serif Display", Georgia, serif; }
+body.ls-lock { overflow: hidden; }
+</style></head>
 <body class="tl-standalone tl-own">
 <div class="pt-nolink"><h1 style="font-family:'DM Serif Display',serif;font-weight:400">Tro &amp; Livsstil</h1><p>Denne siden åpnes med lenken du har fått fra Kjetil.<br>Spør ham om å få lenken på nytt.</p></div>
 <script>
@@ -469,7 +529,33 @@ if(!window.TL_TP_OK){document.body.classList.add("tp-missing");location.replace(
 </script>
 <a class="tl-fab-top" data-nav href="disippelskap.html" aria-label="Tilbake"><span class="ms">arrow_back</span></a>
 <div class="tl-app">
-<section class="tl-hero small" style="background-image:url('bilder/m-07ac26dc97a1.jpg')"><h1>Lovsang</h1></section><div class="tl-page"><div class="tl-soon">🎵 Lovsangen (7 Hills Worship, Kollektivet Lovsang og Chris Tomlin) flyttes hit snart.</div></div>
+<section class="ls-hero"><div class="ls-eq"><i></i><i></i><i></i><i></i><i></i></div><h1>Lovsang</h1><p class="v" id="lsVerse"></p><button type="button" class="ls-start" id="lsStart"><span class="ms">spa</span>Ta en stille pause med Gud</button></section><div class="ls-wrap"><section class="ls-card"><div class="ls-top"><span class="ls-ic"><span class="ms">music_note</span></span><span><b>Syng for Herren</b><small>Lovsang i hverdagen</small></span></div><p>Lovsang er bønn med melodi. Sett på en sang du er glad i, syng med i bilen, på tur eller på kjøkkenet – og la takken få plass i dagen din.</p><p style="margin-bottom:0">Trenger du en rolig stund? Trykk «Ta en stille pause med Gud» over, og la et bibelvers følge deg noen minutter.</p></section></div><div class="ls-pause" id="lsPause" role="dialog" aria-label="Lovsangspause"><button type="button" class="ls-px" id="lsClose" aria-label="Lukk"><span class="ms">close</span></button><div class="ls-pmid"><div class="ls-ring"><span class="ls-breath"></span><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="lsFg" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="0"/></svg><b id="lsTime">5:00</b></div><div class="ls-pv" id="lsPv"></div><div class="ls-len" id="lsLen"><button type="button" data-m="3">3 min</button><button type="button" data-m="5" class="on">5 min</button><button type="button" data-m="10">10 min</button></div></div><div class="ls-pbot" id="lsPbot"></div></div><script>
+(function(){
+var A=["25geT8tyKD7aiRAKJsQVGI","7LAgx7C5EDDxJcVnOtfXZx","72AujkDTGgHNkVcPERPLaE"],V=[["Syng for Herren en ny sang!","Salme 96,1"],["Vær stille og kjenn at jeg er Gud.","Salme 46,11"],["Alt som har ånde, skal prise Herren!","Salme 150,6"],["Herren er min hyrde, jeg mangler ikke noe.","Salme 23,1"],["Min sjel, lov Herren!","Salme 103,1"],["Gled dere alltid i Herren!","Filipperne 4,4"],["Kom, la oss juble for Herren!","Salme 95,1"],["Han gav meg en ny sang i munnen.","Salme 40,4"]],$=function(id){return document.getElementById(id);};
+var day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),wk=Math.floor((day+3)/7);
+var v=V[day%V.length];$("lsVerse").innerHTML=v[0]+"<small>"+v[1]+"</small>";
+var cards=$("lsRest")?$("lsRest").children:[],w=cards.length?wk%cards.length:0;if(cards.length)$("lsWeek").appendChild(cards[w]);
+function frame(id,h){return'<iframe src="https://open.spotify.com/embed/album/'+id+'?utm_source=generator" height="'+h+'" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify"></iframe>';}
+document.addEventListener("click",function(e){
+var b=e.target.closest&&e.target.closest(".ls-load");if(!b)return;
+b.parentNode.innerHTML=frame(b.getAttribute("data-alb"),352);
+});
+var P=$("lsPause"),mins=5,left=0,total=0,tick=null,vi=0,vt=null;
+function fmt(s){return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
+function showVerse(){var x=V[(day+vi++)%V.length],el=$("lsPv");el.style.opacity=0;setTimeout(function(){el.innerHTML=x[0]+"<small>"+x[1]+"</small>";el.style.opacity=1;},700);}
+function paint(){$("lsTime").textContent=fmt(left);$("lsFg").style.strokeDashoffset=String(289*(1-left/total));}
+function run(m){mins=m;total=left=m*60;clearInterval(tick);paint();
+tick=setInterval(function(){left--;paint();if(left<=0){clearInterval(tick);clearInterval(vt);$("lsPv").innerHTML='<span class="ls-done">Amen 🙏</span><small>Godt at du tok deg tid</small>';}},1000);}
+$("lsStart").onclick=function(){
+P.classList.add("open");document.body.classList.add("ls-lock");vi=0;showVerse();clearInterval(vt);vt=setInterval(showVerse,20000);
+if(false&&!$("lsPbot").firstChild)$("lsPbot").innerHTML=frame(A[w],152);
+run(mins);
+};
+$("lsLen").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b);});run(+b.getAttribute("data-m"));});
+$("lsClose").onclick=function(){P.classList.remove("open");document.body.classList.remove("ls-lock");clearInterval(tick);clearInterval(vt);$("lsPbot").innerHTML="";};
+})();
+</script>
 </div>
 <nav class="tl-nav" aria-label="Meny"><a href="index.html" data-nav class="on"><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hjem</a><a href="helse.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg>Min Helse</a><a href="forum.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Fellesskap</a><a href="om-oss.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v4h1"/></svg>Om oss</a><a href="min-side.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Min side</a></nav>
 <div class="tl-drawer" id="tlDrawer"><div class="bg" data-close></div><nav aria-label="Meny"><a href="index.html" data-nav class="on"><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hjem</a><a href="helse.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg>Min Helse</a><a href="forum.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Fellesskap</a><a href="om-oss.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v4h1"/></svg>Om oss</a><a href="min-side.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Min side</a><a href="index.html?sok=1" data-nav><span class="ms" style="width:24px;font-size:24px">search</span>Søk</a></nav><button class="x" type="button" data-close aria-label="Lukk"><span class="ms">close</span></button></div>
