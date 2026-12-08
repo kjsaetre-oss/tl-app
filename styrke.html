@@ -17,6 +17,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://cpqbdorxilssxylkqdkt.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <script>
@@ -1575,6 +1577,26 @@ var go=function(){var p=pages.shift();if(!p)return;if(location.pathname.slice(-p
 });
 var hiddenAt=0;
 document.addEventListener("visibilitychange",function(){if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>15*60*1000)location.replace(location.pathname+"?r="+Date.now()+location.hash);});
+})();
+</script><script>
+(function(){
+var vv=window.visualViewport;if(!vv)return;
+var t=0;
+function typing(){var a=document.activeElement;return a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable);}
+function fix(){
+var nav=document.querySelector(".tl-nav");if(!nav)return;
+if(typing()){nav.style.transform="";return;}
+nav.style.transform="";
+var gap=Math.round(vv.height+vv.offsetTop-nav.getBoundingClientRect().bottom);
+if(gap>2&&gap<600)nav.style.transform="translateY("+gap+"px)";
+}
+function later(){clearTimeout(t);t=setTimeout(fix,120);}
+vv.addEventListener("resize",later);vv.addEventListener("scroll",later);
+window.addEventListener("scroll",later,{passive:true});
+window.addEventListener("pageshow",later);window.addEventListener("orientationchange",later);
+document.addEventListener("focusout",function(){setTimeout(function(){try{window.scrollTo(window.scrollX,window.scrollY);}catch(e){}fix();},350);});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)later();});
+setTimeout(fix,600);
 })();
 </script><script>
 (function(){
