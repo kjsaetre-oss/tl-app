@@ -800,17 +800,18 @@ $("msInst").onclick=function(){try{localStorage.removeItem("tl_install_hidden_un
 })();
 </script><script>
 (function(){
-var K=[{"fil":"kurs-mal-med-mening.html","navn":"Mål med mening","lengde":"7 dager · ca. 10 min om dagen","dager":7,"nokkel":"tl_mmm_","bilde":"https://images.unsplash.com/photo-1689193504223-cc83c0122a7b?auto=format&fit=crop&w=200&q=70"}],m=window.MVT_memberData||{},list=document.getElementById("msKursList");if(!list)return;
+var K=[{"fil":"","navn":"Mål med mening","lengde":"7 dager · ca. 10 min om dagen","dager":7,"nokkel":"tl_mmm_","bilde":"https://images.unsplash.com/photo-1689193504223-cc83c0122a7b?auto=format&fit=crop&w=200&q=70"}],m=window.MVT_memberData||{},list=document.getElementById("msKursList");if(!list)return;
 function ls(k){try{return localStorage.getItem(k)||"";}catch(e){return"";}}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 var rows=K.map(function(k){
-var base=k.nokkel+(m.id||"x")+"_",done=0;for(var i=0;i<k.dager;i++)if(ls(base+"ferdig"+i)==="1")done++;
+var base=k.nokkel+(m.id||"x")+"_",done=0;if(!k.fil)return{k:k,done:0,started:false};for(var i=0;i<k.dager;i++)if(ls(base+"ferdig"+i)==="1")done++;
 return{k:k,done:done,started:ls(base+"startet")==="1"||done>0};
 });
 var mine=rows.filter(function(r){return r.started;}),vis=mine.length?mine:rows.slice(0,1);
-document.getElementById("msKursTxt").textContent=mine.length?(mine.length===1?"1 kurs":mine.length+" kurs"):"Anbefalt";
+document.getElementById("msKursTxt").textContent=mine.length?(mine.length===1?"1 kurs":mine.length+" kurs"):(vis[0]&&!vis[0].k.fil?"Kommer snart":"Anbefalt");
 list.innerHTML=vis.map(function(r){
 var k=r.k,full=r.done>=k.dager,sub=!r.started?k.lengde:full?"Fullført ✓":"Dag "+Math.min(k.dager,r.done+1)+" av "+k.dager;
+if(!k.fil)return'<a class="ms-kr" data-nav href="kurs.html"><span class="th" style="background-image:url(\''+esc(k.bilde)+'\')"></span><span class="tx"><b>'+esc(k.navn)+'</b><small>'+esc(k.lengde)+'</small></span><span class="go">Snart</span></a>';
 return'<a class="ms-kr" data-nav href="'+esc(k.fil)+'"><span class="th" style="background-image:url(\''+esc(k.bilde)+'\')"></span>'
 +'<span class="tx"><b>'+esc(k.navn)+'</b><small>'+esc(sub)+'</small>'
 +(r.started?'<span class="bar"><i style="width:'+Math.max(4,Math.round(r.done/k.dager*100))+'%"></i></span>':"")+'</span>'
