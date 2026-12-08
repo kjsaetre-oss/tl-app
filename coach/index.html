@@ -2419,6 +2419,9 @@ body.view-msg #msgView{ display:block; }
 .msg-row-top small{ margin-left:auto; color:#7a8a83; font-size:12px; white-space:nowrap; }
 .msg-row-prev{ color:#5c6b65; font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .msg-row.open .msg-row-prev{ color:#16302a; font-weight:700; }
+.msg-rdone{ flex:none; width:30px; height:30px; border-radius:15px; border:1.5px solid #cfd8d3; background:#fff; color:#2f6b4f; font-size:15px; font-weight:800; display:grid; place-items:center; cursor:pointer; }
+.msg-rdone:hover{ background:#2f6b4f; border-color:#2f6b4f; color:#fff; }
+.msg-rdone.busy{ opacity:.5; pointer-events:none; }
 .msg-dot{ flex:none; min-width:22px; height:22px; border-radius:11px; background:#e0475f; color:#fff; font-size:12px; font-weight:800; display:grid; place-items:center; padding:0 6px; }
 .msg-app{ font-style:normal; font-size:10.5px; font-weight:800; padding:1px 6px; border-radius:6px; background:#eef0ec; color:#4c5b55; flex:none; }
 .msg-app-pt{ background:#e8e2f6; color:#4b3a83; } .msg-app-bt{ background:#fde9d7; color:#8a4a12; } .msg-app-tl{ background:#dfeee6; color:#24573f; }
@@ -16438,7 +16441,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
           <span class="msg-av">${escapeHtml(msgFirst(g.name).charAt(0).toUpperCase())}</span>
           <span class="msg-row-txt"><span class="msg-row-top"><b>${escapeHtml(g.name)}</b>${app ? `<i class="msg-app msg-app-${app === 'T&L' ? 'tl' : app.toLowerCase()}">${escapeHtml(app)}</i>` : ''}<small>${escapeHtml(msgWhen(g.last))}</small></span>
           <span class="msg-row-prev">${escapeHtml(prev.replace(/\s+/g, ' ').slice(0, 90))}</span></span>
-          ${g.open ? `<span class="msg-dot">${g.open}</span>` : ''}
+          ${g.open ? `<span class="msg-dot">${g.open}</span><span class="msg-rdone" role="button" tabindex="0" data-rowdone="${escapeHtml(g.key)}" title="Avslutt – fjern fra «Venter på deg» uten å svare" aria-label="Avslutt samtalen med ${escapeHtml(g.name)}">✓</span>` : ''}
         </button>`;
       }).join('');
       if (q) {
@@ -16606,6 +16609,17 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       const root = e.target.closest('#msgView'); if (!root) return;
       const mf = e.target.closest('[data-mf]');
       if (mf) { msg.filter = mf.dataset.mf; msg.q = ''; const s = root.querySelector('.msg-search'); if (s) s.value = ''; msgRender({ keepInput: true }); return; }
+      // ✓ rett i lista: avslutt uten å åpne samtalen (2026-12-08)
+      const rd = e.target.closest('[data-rowdone]');
+      if (rd) {
+        e.preventDefault(); e.stopPropagation();
+        const g = msg.convs.find(x => x.key === rd.dataset.rowdone);
+        if (!g || rd.classList.contains('busy')) return;
+        rd.classList.add('busy'); rd.textContent = '…';
+        try { await msgDone(g, null); msgLocalDone(g); msgRender({ keepInput: true }); msgLoad().then(() => msgRender({ keepInput: true })); }
+        catch (err) { rd.classList.remove('busy'); rd.textContent = '✓'; alert('Kunne ikke lagre: ' + (err.message || err)); }
+        return;
+      }
       const row = e.target.closest('[data-conv]');
       if (row) { msg.sel = row.dataset.conv; msg.pending = null; msgRender(); setTimeout(() => root.querySelector('.msg-in')?.focus(), 30); return; }
       const st = e.target.closest('[data-start]');
