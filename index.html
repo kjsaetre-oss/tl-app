@@ -27535,7 +27535,8 @@ var nav=window.navigator||{},ua=nav.userAgent||"";
 var standalone=nav.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
 var mobile=/iPhone|iPad|iPod|Android/i.test(ua)||(nav.maxTouchPoints>1&&/Macintosh/.test(ua));
 if(standalone||!mobile)return;
-var K="tl_install_hidden_until";try{if(+localStorage.getItem(K)>Date.now())return;}catch(e){}
+var inApp=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|LinkedInApp|Snapchat|musical_ly|TikTok|Pinterest|Line\//i.test(ua);
+var K=inApp?"tl_install_inapp_hidden_until":"tl_install_hidden_until";try{if(+localStorage.getItem(K)>Date.now())return;}catch(e){}
 var ios=/iPhone|iPad|iPod/i.test(ua)||(nav.maxTouchPoints>1&&/Macintosh/.test(ua));
 var deferred=null,box=null;
 var SHARE='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1f3a2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
@@ -27547,11 +27548,27 @@ box=document.createElement("div");box.className="tl-inst";box.setAttribute("role
 box.innerHTML='<div class="tl-inst-top"><img src="ikon-192.png" alt=""><div><b>Last ned appen</b><small>Raskere å åpne, og du får varsel når Kjetil skriver.</small></div><button type="button" class="tl-inst-x" aria-label="Ikke nå">✕</button></div>'+body;
 document.body.appendChild(box);
 box.querySelector(".tl-inst-x").addEventListener("click",function(){hide(4);});
-var go=box.querySelector(".go");if(go)go.addEventListener("click",function(){
+var go=box.querySelector(".go:not(.cp)");if(go)go.addEventListener("click",function(){
 if(!deferred)return;deferred.prompt();
 deferred.userChoice.then(function(c){hide(c&&c.outcome==="accepted"?3650:4);}).catch(function(){});deferred=null;
 });
 setTimeout(function(){box&&box.classList.add("show");},50);
+}
+if(inApp){
+var andr=/Android/i.test(ua),br=andr?"Chrome":"Safari";
+var app=/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(ua)?"Facebook":"appen du er i";
+setTimeout(function(){
+show('<ol><li><span>Du er inne i '+app+'. Trykk på <span class="ic"><b style="font:800 14px/1 Inter,sans-serif;color:#1f3a2e">•••</b></span> øverst til høyre</span></li>'+
+'<li><span>Velg «Åpne i '+br+'» eller «Åpne i ekstern nettleser»</span></li>'+
+'<li><span>I '+br+': trykk <span class="ic">'+SHARE+'</span> og velg «Legg til på Hjem-skjerm»</span></li></ol>'+
+'<button type="button" class="go cp">Kopier adressen</button>');
+var cp=box&&box.querySelector(".cp");if(cp)cp.addEventListener("click",function(){
+var u=location.origin+"/";
+var done=function(){cp.textContent="Kopiert – lim inn i "+br;};
+try{navigator.clipboard.writeText(u).then(done,function(){prompt("Kopier adressen:",u);});}catch(e){prompt("Kopier adressen:",u);}
+});
+},2500);
+return;
 }
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;setTimeout(function(){show('<button type="button" class="go">Installer appen</button>');},2500);});
 window.addEventListener("appinstalled",function(){hide(3650);});
