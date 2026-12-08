@@ -652,6 +652,14 @@ body.tl-own { background: #f6f5f1; }
 .ms-row.out { color: #a5432d; }
 #msOutBox { margin-top: 12px; }
 .ms-foot { margin-top: 30px; }
+.ms-clean-top .ms-avw { position: relative; cursor: pointer; }
+.ms-av.has-photo { background-size: cover !important; background-position: center !important; color: transparent !important; }
+.ms-cam { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #2f5d46;
+display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.18); font-size: 15px !important; pointer-events: none; }
+.ms-psheet { position: fixed; inset: 0; z-index: 9500; background: rgba(15,22,18,.45); display: flex; align-items: flex-end; justify-content: center; }
+.ms-psheet > div { width: 100%; max-width: 480px; background: #fff; border-radius: 18px 18px 0 0; padding: 10px 14px calc(env(safe-area-inset-bottom) + 14px); }
+.ms-psheet button { display: block; width: 100%; border: 0; background: none; padding: 15px 8px; font: 600 16.5px Inter, sans-serif; color: #1f3a2e; border-bottom: 1px solid #eef1ef; cursor: pointer; }
+.ms-psheet button.del { color: #a0442d; } .ms-psheet button.no { color: #6f7a73; border: 0; }
 </style></head>
 <body class="tl-standalone tl-own">
 <div class="pt-nolink"><h1 style="font-family:'DM Serif Display',serif;font-weight:400">Tro &amp; Livsstil</h1><p>Denne siden åpnes med lenken du har fått fra Kjetil.<br>Spør ham om å få lenken på nytt.</p></div>
@@ -808,6 +816,59 @@ return'<a class="ms-kr" data-nav href="'+esc(k.fil)+'"><span class="th" style="b
 +(r.started?'<span class="bar"><i style="width:'+Math.max(4,Math.round(r.done/k.dager*100))+'%"></i></span>':"")+'</span>'
 +'<span class="go">'+(!r.started?"Start":full?"Les":"Fortsett")+'</span></a>';
 }).join("");
+})();
+</script><script>
+(function(){
+var m=window.MVT_memberData||{},id=m.id||"";try{id=id||localStorage.getItem("tl_app_member")||"";}catch(e){}
+if(!/^[0-9a-f-]{36}$/i.test(id))return;
+var U="https://cpqbdorxilssxylkqdkt.supabase.co",KEY="sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd",LK="tl_photo:"+id,PK="tl_photo_pending:"+id;
+var av=document.getElementById("msAv"),wrap=av&&av.parentNode;if(!av||!wrap)return;
+wrap.setAttribute("role","button");wrap.setAttribute("aria-label","Legg til bilde av deg");
+var cam=document.createElement("span");cam.className="ms ms-cam";cam.textContent="photo_camera";wrap.appendChild(cam);
+var inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.hidden=true;document.body.appendChild(inp);
+function get(k){try{return localStorage.getItem(k)||"";}catch(e){return"";}}
+function put(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
+function show(src){if(src){av.style.backgroundImage="url("+src+")";av.classList.add("has-photo");}else{av.style.backgroundImage="";av.classList.remove("has-photo");}}
+function rpc(fn,body){return fetch(U+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});}
+function sync(){
+var pend=get(PK);if(!pend)return;
+var req=pend==="slett"?rpc("tl_profile_photo_delete",{p_member_id:id}):rpc("tl_profile_photo_save",{p_member_id:id,p_photo:get(LK)});
+req.then(function(r){if(r.ok)put(PK,"");}).catch(function(){});
+}
+show(get(LK));
+if(get(PK))sync();
+else rpc("tl_profile_photo_get",{p_member_id:id}).then(function(r){return r.ok?r.json():null;}).then(function(src){
+if(typeof src==="string"&&/^data:image\//.test(src)&&src!==get(LK)){put(LK,src);show(src);}
+}).catch(function(){});
+function shrink(file){
+return new Promise(function(ok,no){
+var url=URL.createObjectURL(file),img=new Image();
+img.onload=function(){
+var S=320,w=img.naturalWidth,h=img.naturalHeight,side=Math.min(w,h),c=document.createElement("canvas");
+c.width=S;c.height=S;var g=c.getContext("2d");
+g.drawImage(img,(w-side)/2,(h-side)/2,side,side,0,0,S,S);
+URL.revokeObjectURL(url);ok(c.toDataURL("image/jpeg",0.82));
+};
+img.onerror=function(){URL.revokeObjectURL(url);no();};
+img.src=url;
+});
+}
+inp.addEventListener("change",function(){
+var f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+shrink(f).then(function(src){put(LK,src);show(src);put(PK,"lagre");sync();}).catch(function(){});
+});
+function sheet(){
+var s=document.createElement("div");s.className="ms-psheet";
+s.innerHTML='<div><button type="button" class="ch">Bytt bilde</button><button type="button" class="del">Fjern bildet</button><button type="button" class="no">Avbryt</button></div>';
+document.body.appendChild(s);
+var close=function(){s.remove();};
+s.addEventListener("click",function(e){if(e.target===s)close();});
+s.querySelector(".no").onclick=close;
+s.querySelector(".ch").onclick=function(){close();inp.click();};
+s.querySelector(".del").onclick=function(){close();put(LK,"");show("");put(PK,"slett");sync();};
+}
+wrap.addEventListener("click",function(){if(get(LK))sheet();else inp.click();});
+window.addEventListener("online",sync);
 })();
 </script>
 </div>

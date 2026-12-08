@@ -5469,6 +5469,16 @@ body.view-msg #msgView{ display:block; }
       }
       renderCustomerList(); renderHeader();
     }
+    // Profilbilde fra den nye appen (2026-12-08, profilbilde.sql). Stille hvis tabellen ikke finnes.
+    async function loadProfilePhotos(){
+      if(!customers.length) return;
+      const { data, error } = await sb.from('tl_profile_photos').select('member_id,photo');
+      if(error || !data) return;
+      const byId = new Map(data.map(r => [String(r.member_id), r.photo]));
+      for(const c of customers){ c.profilePhoto = getAllMemberIds(c).map(id => byId.get(String(id))).find(Boolean) || null; }
+      renderCustomerList(); renderHeader();
+    }
+    function photoStyle(c){ return c && c.profilePhoto && /^data:image\//.test(c.profilePhoto) ? ` style="background:url('${c.profilePhoto}') center/cover;color:transparent"` : ''; }
     function appInstallText(c){
       const a = c && c.appInstall; if(!a) return '';
       const d = String(a.first_at || '').slice(0,10);
@@ -7335,7 +7345,7 @@ body.view-msg #msgView{ display:block; }
         }
         return `
         <div class="customer-item ${customer.id === selectedCustomerId ? 'active' : ''} ${getCustomerGroup(customer) === 'inaktiv' && !isCoachCustomer(customer) ? 'is-inaktiv' : ''} ${isCoachCustomer(customer) ? 'is-coach' : ''}" data-customer-id="${customer.id}">
-          <div class="customer-avatar grad-${escapeHtml(customer.color || 'mint')}">${escapeHtml(getInitials(customer.name))}</div>
+          <div class="customer-avatar grad-${escapeHtml(customer.color || 'mint')}"${photoStyle(customer)}>${escapeHtml(getInitials(customer.name))}</div>
           <div class="customer-info">
             <strong>${escapeHtml(customer.name)}${customer.appInstall ? ` <span class="cl-app" title="${escapeHtml(appInstallText(customer))}">📱</span>` : ''}</strong>
             ${isCoachCustomer(customer) ? '<span class="group-badge g-coach">🧑‍🏫 Coach (deg)</span>' : `<span class="group-badge ${groupDef(getCustomerGroup(customer)).cls}">${groupDef(getCustomerGroup(customer)).icon} ${escapeHtml(groupDef(getCustomerGroup(customer)).label)}</span>`}
@@ -7349,9 +7359,9 @@ body.view-msg #msgView{ display:block; }
     function renderHeader(){
       const customer = getSelectedCustomer();
       if(!customer){
-        customerName.textContent = 'Velg en kunde'; customerAvatar.textContent = '–'; customerAvatar.className = 'avatar grad-mint'; customerTagChip.textContent = 'Status: –'; customerConnectionChip.textContent = 'Ikke koblet'; customerConnectionChip.className = 'connection-chip warn'; customerPhoneText.textContent = 'Ikke lagt inn'; customerAddressText.textContent = 'Ikke lagt inn'; statJournal.textContent = '0'; statValues.textContent = '0'; statCreated.textContent = '–'; statLastSeen.textContent = '–'; customerLastSeenChip.textContent = 'Sist inne: –'; statLastSeen.title = ''; customerIdPill.textContent = 'Kunde-ID: –'; movementIdPill.textContent = 'Movement-ID: –'; deleteCustomerBtn.style.display = 'none'; editCustomerBtn.style.display = 'none'; openCustomerInfoBtn.style.display = 'none'; setValueImportInfo('Velg en kunde for å hente verdier automatisk fra skjema.', 'Verdier: ingen valgt kunde'); return;
+        customerName.textContent = 'Velg en kunde'; customerAvatar.textContent = '–'; customerAvatar.className = 'avatar grad-mint'; customerAvatar.style.background = ''; customerAvatar.style.color = ''; customerTagChip.textContent = 'Status: –'; customerConnectionChip.textContent = 'Ikke koblet'; customerConnectionChip.className = 'connection-chip warn'; customerPhoneText.textContent = 'Ikke lagt inn'; customerAddressText.textContent = 'Ikke lagt inn'; statJournal.textContent = '0'; statValues.textContent = '0'; statCreated.textContent = '–'; statLastSeen.textContent = '–'; customerLastSeenChip.textContent = 'Sist inne: –'; statLastSeen.title = ''; customerIdPill.textContent = 'Kunde-ID: –'; movementIdPill.textContent = 'Movement-ID: –'; deleteCustomerBtn.style.display = 'none'; editCustomerBtn.style.display = 'none'; openCustomerInfoBtn.style.display = 'none'; setValueImportInfo('Velg en kunde for å hente verdier automatisk fra skjema.', 'Verdier: ingen valgt kunde'); return;
       }
-      customerName.textContent = customer.name; customerAvatar.textContent = getInitials(customer.name); customerAvatar.className = `avatar grad-${customer.color || 'mint'}`; customerTagChip.textContent = `Status: ${customer.tag || 'Kunde'}`; applyLinkChip(customer); applyMeetingChip(customer); customerPhoneText.textContent = customer.phone || 'Ikke lagt inn'; customerAddressText.textContent = customer.address || 'Ikke lagt inn'; statJournal.textContent = String((customer.journalEntries || []).length); statValues.textContent = String([value1.value, value2.value, value3.value].filter(v => String(v || '').trim()).length); statCreated.textContent = formatDate(String(customer.created_at || '').slice(0,10)); statLastSeen.textContent = formatLastActive(customer); customerLastSeenChip.textContent = `Sist inne: ${formatLastActive(customer)}` + (customer.appInstall ? ' · 📱 Har appen' : ''); customerLastSeenChip.title = appInstallText(customer); statLastSeen.title = formatLastActiveFull(customer); customerIdPill.textContent = `Kunde-ID: ${customer.id || '–'}`; movementIdPill.textContent = `Movement-ID: ${customer.movement_customer_id || '–'}`; deleteCustomerBtn.style.display = 'inline-flex'; editCustomerBtn.style.display = 'inline-flex'; openCustomerInfoBtn.style.display = 'inline-flex'; populateCustomerInfoModal(customer);
+      customerName.textContent = customer.name; customerAvatar.textContent = getInitials(customer.name); customerAvatar.className = `avatar grad-${customer.color || 'mint'}`; customerAvatar.style.background = customer.profilePhoto && /^data:image\//.test(customer.profilePhoto) ? `url('${customer.profilePhoto}') center/cover` : ''; customerAvatar.style.color = customer.profilePhoto ? 'transparent' : ''; customerTagChip.textContent = `Status: ${customer.tag || 'Kunde'}`; applyLinkChip(customer); applyMeetingChip(customer); customerPhoneText.textContent = customer.phone || 'Ikke lagt inn'; customerAddressText.textContent = customer.address || 'Ikke lagt inn'; statJournal.textContent = String((customer.journalEntries || []).length); statValues.textContent = String([value1.value, value2.value, value3.value].filter(v => String(v || '').trim()).length); statCreated.textContent = formatDate(String(customer.created_at || '').slice(0,10)); statLastSeen.textContent = formatLastActive(customer); customerLastSeenChip.textContent = `Sist inne: ${formatLastActive(customer)}` + (customer.appInstall ? ' · 📱 Har appen' : ''); customerLastSeenChip.title = appInstallText(customer); statLastSeen.title = formatLastActiveFull(customer); customerIdPill.textContent = `Kunde-ID: ${customer.id || '–'}`; movementIdPill.textContent = `Movement-ID: ${customer.movement_customer_id || '–'}`; deleteCustomerBtn.style.display = 'inline-flex'; editCustomerBtn.style.display = 'inline-flex'; openCustomerInfoBtn.style.display = 'inline-flex'; populateCustomerInfoModal(customer);
     }
 
     function setFieldValue(field, value){
@@ -17161,6 +17171,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         loadHabitPlansForCustomers().then(() => renderCustomerList()).catch(err => console.error('HABIT BULK LOAD ERROR:', err));
         loadActivityDatesForCustomers().catch(err => console.error('ACTIVITY LOAD ERROR:', err));
         loadAppInstalls().catch(() => {});
+        loadProfilePhotos().catch(() => {});
         loadCoachCloudData();
 
         if(!selectedCustomerId){
