@@ -439,6 +439,27 @@ transform: translateX(100%); transition: transform .24s cubic-bezier(.2,.8,.2,1)
 .tcl-row.new .top b::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #3bb273; margin-right: 8px; vertical-align: 1px; }
 .tcl-row.new .pv { color: #15201b; font-weight: 700; }
 .tcl-empty { text-align: center; color: #8a948e; padding: 40px 20px; }
+#dppCoachConv.tl-full { padding: 0 !important; background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; align-items: stretch; justify-content: stretch; }
+#dppCoachConv.tl-full .dpp-conv-card { max-width: none !important; width: 100%; margin: 0; height: var(--vk-vvh, 100dvh); max-height: none !important; border-radius: 0; box-shadow: none; transform: none; background: #fff; }
+#dppCoachConv.tl-full .dpp-conv-body { max-height: none; height: 100%; font-family: Inter, -apple-system, sans-serif; }
+#dppCoachConv.tl-full .dpp-conv-head { background: #fff; border-bottom: 1px solid #ececec; padding: calc(10px + env(safe-area-inset-top)) 12px 10px 6px; gap: 10px; }
+#dppCoachConv.tl-full .dpp-conv-x { display: none; }
+#dppCoachConv.tl-full .dpp-conv-back { border: 0; background: none; font-size: 0; min-width: 40px; height: 40px; padding: 0; color: #15201b; }
+#dppCoachConv.tl-full .dpp-conv-back::before { content: "arrow_back"; font-family: "Material Icons"; font-size: 26px; font-weight: normal; line-height: 1; -webkit-font-feature-settings: "liga"; font-feature-settings: "liga"; }
+#dppCoachConv .tl-conv-av { display: none; }
+#dppCoachConv.tl-full .tl-conv-av { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #e3eee7; color: #2f5d3a; font-weight: 700; font-size: 14px; flex: none; }
+#dppCoachConv.tl-full .dpp-conv-head b { font-size: 17px; font-weight: 700; }
+#dppCoachConv.tl-full .dpp-conv-thread { background: #fff; padding: 14px 12px; gap: 6px; }
+#dppCoachConv.tl-full .dpp-conv-msg { max-width: 78%; border-radius: 20px; padding: 9px 14px; font-size: 15.5px; }
+#dppCoachConv.tl-full .dpp-conv-msg.them { background: #f0f2f1; border: 0; border-bottom-left-radius: 6px; }
+#dppCoachConv.tl-full .dpp-conv-msg.me { background: #2f5d3a; border-bottom-right-radius: 6px; }
+#dppCoachConv.tl-full .dpp-conv-closebar { background: #fff; border-top: 0; }
+#dppCoachConv.tl-full .dpp-conv-compose { background: #fff; border-top: 1px solid #ececec; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); }
+#dppCoachConv.tl-full .dpp-conv-row textarea { border-radius: 22px; background: #f4f5f4; border-color: transparent; padding: 11px 16px; }
+#dppCoachConv.tl-full .dpp-conv-send { border-radius: 22px; min-height: 44px; }
+#dppCoachConv.tl-full .dpp-inbox-quick { display: flex; gap: 6px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+#dppCoachConv.tl-full .dpp-inbox-quick button { flex: none; border-radius: 999px; }
+#dppCoachConv.tl-full .dpp-conv-status { text-align: center; color: #8a948e; font-size: 12px; font-weight: 500; }
 </style>
 <style>
 .ms-hero { min-height: 0 !important; padding: calc(env(safe-area-inset-top) + 58px) 22px 78px !important; justify-items: center !important; text-align: center !important; background-position: center 35% !important; }
