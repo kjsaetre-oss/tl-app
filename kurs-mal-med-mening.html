@@ -461,13 +461,27 @@ transform: translateX(100%); transition: transform .24s cubic-bezier(.2,.8,.2,1)
 #dppCoachConv.tl-full .dpp-inbox-quick button { flex: none; border-radius: 999px; }
 #dppCoachConv.tl-full .dpp-conv-status { text-align: center; color: #8a948e; font-size: 12px; font-weight: 500; }
 </style>
-</head>
+<style>
+.tl-kl { max-width: 600px; margin: calc(64px + env(safe-area-inset-top)) auto 30px; padding: 0 14px; font-family: Inter, -apple-system, sans-serif; color: #16302a; }
+.tl-kl-card { border-radius: 24px; overflow: hidden; background: #fff; box-shadow: 0 18px 40px -20px rgba(15,42,32,.45), 0 0 0 1px rgba(15,42,32,.06); }
+.tl-kl-top { padding: 26px 22px 20px; background: linear-gradient(160deg,#0f2a20,#2f6650); color: #fff; }
+.tl-kl-top small { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #ebd3a0; }
+.tl-kl-top h2 { margin: 8px 0 6px; font: 700 30px/1.1 "Iowan Old Style", Palatino, Georgia, serif; }
+.tl-kl-top p { margin: 0; color: #dfeae4; font-size: 15px; line-height: 1.5; }
+.tl-kl-body { padding: 18px 22px 22px; display: grid; gap: 12px; }
+.tl-kl-price { font-size: 28px; font-weight: 800; }
+.tl-kl-price span { font-size: 14px; font-weight: 600; color: #667a70; margin-left: 6px; }
+.tl-kl-buy { display: block; text-align: center; padding: 15px; border-radius: 999px; background: #2f6650; color: #fff; font-weight: 800; font-size: 16px; text-decoration: none; }
+.tl-kl-note { margin: 0; font-size: 13px; color: #667a70; line-height: 1.45; text-align: center; }
+.tl-kl-wait { text-align: center; padding: 30px 10px; font-size: 16px; }
+.tl-kl-locked > :not(.tl-kl) { display: none !important; }
+</style></head>
 <body class="tl-standalone tl-own">
 <div class="pt-nolink"><h1 style="font-family:'DM Serif Display',serif;font-weight:400">Tro &amp; Livsstil</h1><p>Denne siden åpnes med lenken du har fått fra Kjetil.<br>Spør ham om å få lenken på nytt.</p></div>
 <script>
 if(!window.TL_TP_OK){document.body.classList.add("tp-missing");location.replace("login.html");}
 </script>
-<a class="tl-fab-top" data-nav href="disippelskap.html" aria-label="Tilbake"><span class="ms">arrow_back</span></a>
+<a class="tl-fab-top" data-nav href="kurs.html" aria-label="Tilbake"><span class="ms">arrow_back</span></a>
 <div class="tl-app">
 <div id="tl-mmm"></div>
 <style>
@@ -1456,7 +1470,43 @@ var forsok=0,vent=setInterval(function(){if(member().id){clearInterval(vent);ini
 }
 })();
 </script>
-
+<script>
+(function(){
+var COURSE="kurs-mmm",BOX="#tl-mmm";
+var URL="https://cpqbdorxilssxylkqdkt.supabase.co",KEY="sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd";
+var m=window.MVT_memberData||{};if(!m.id)return;
+var host=document.querySelector(BOX);if(!host)return;
+var wrap=host.parentNode,card=null,betalt=/[?&]betalt=1/.test(location.search);
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function status(){
+return fetch(URL+"/rest/v1/rpc/tl_course_status",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},
+body:JSON.stringify({p_course:COURSE,p_member_id:m.id})}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+}
+function open(){wrap.classList.remove("tl-kl-locked");if(card){card.remove();card=null;}}
+function lock(s){
+wrap.classList.add("tl-kl-locked");
+if(!card){card=document.createElement("div");card.className="tl-kl";wrap.insertBefore(card,host);}
+if(betalt){card.innerHTML='<div class="tl-kl-card"><div class="tl-kl-wait">Takk for kjøpet! 🌿<br>Kurset åpnes om et øyeblikk …</div></div>';return;}
+var em="";try{em=localStorage.getItem("tl_app_email")||"";}catch(e){}
+var link=String(s.link||"");
+if(link)link+=(link.indexOf("?")<0?"?":"&")+"client_reference_id="+encodeURIComponent(m.id)+(em?"&prefilled_email="+encodeURIComponent(em):"");
+card.innerHTML='<div class="tl-kl-card"><div class="tl-kl-top"><small>Kurs</small><h2>'+esc(s.name||document.title.split(" – ")[0])+'</h2>'
++'<p>Kjøp kurset én gang, så er det ditt – på alle telefonene dine.</p></div><div class="tl-kl-body">'
++(s.price?'<div class="tl-kl-price">'+esc(s.price)+' kr<span>engangsbeløp</span></div>':"")
++(link?'<a class="tl-kl-buy" href="'+esc(link)+'">Kjøp kurset</a>':'<p class="tl-kl-note">Kurset kan snart kjøpes her. Spør Kjetil i chatten om du vil være med.</p>')
++'<p class="tl-kl-note">Trygg betaling med kort eller Apple Pay hos Stripe. Kvitteringen kommer på e-post.</p></div></div>';
+}
+function check(n){
+status().then(function(s){
+if(!s||!s.paid||s.access){open();if(s&&s.access&&betalt){try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}}return;}
+lock(s);
+if(betalt&&n<20)setTimeout(function(){check(n+1);},3000);
+else if(betalt){betalt=false;lock(s);}
+});
+}
+check(0);
+})();
+</script>
 </div>
 <nav class="tl-nav" aria-label="Meny"><a href="index.html" data-nav class="on"><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hjem</a><a href="helse.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg>Min Helse</a><a href="forum.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Fellesskap</a><a href="om-oss.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v4h1"/></svg>Om oss</a><a href="min-side.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Min side</a></nav>
 <div class="tl-drawer" id="tlDrawer"><div class="bg" data-close></div><nav aria-label="Meny"><a href="index.html" data-nav class="on"><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hjem</a><a href="helse.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg>Min Helse</a><a href="forum.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Fellesskap</a><a href="om-oss.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v4h1"/></svg>Om oss</a><a href="min-side.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Min side</a></nav><button class="x" type="button" data-close aria-label="Lukk"><span class="ms">close</span></button></div>
