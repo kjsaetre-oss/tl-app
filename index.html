@@ -252,6 +252,12 @@ background: #1d1822 center/cover no-repeat; color: #fff; font-family: Inter, -ap
 .tl-hero h2 { margin: 26px 0 8px; font: 400 26px/1.1 "DM Serif Display", Georgia, serif; }
 .tl-hero.home { min-height: 0; padding: calc(env(safe-area-inset-top) + 48px) 22px 26px; background-color: #120d1a; }
 .tl-hero.home h2 { margin-top: 30px; }
+.tl-hero.home h1 { font: 700 24px/1.2 Fraunces, Georgia, serif; }
+.tl-hero.home p { font: 400 13.5px/1.53 Montserrat, -apple-system, sans-serif; margin-top: 8px; opacity: 1; }
+.tl-hero.home .sub { font-weight: 700; font-size: 13.5px; margin-top: 8px; }
+.tl-hero.home h2 { font: 700 20px/1.24 Fraunces, Georgia, serif; margin: 61px 0 8px; }
+.tl-hero.home h2 + p { line-height: 28.5px; margin-top: 0; }
+.tl-hero.home h2 + p + p { line-height: 28.5px; margin-top: 0; }
 .tl-hero.small { min-height: 210px; align-content: end; }
 .tl-hero.small h1 { font-size: 32px; }
 .tl-intro { max-width: 620px; margin: 18px auto 4px; padding: 0 20px; font: 15px/1.6 Inter, -apple-system, sans-serif; color: #3b3640; text-align: center; }
@@ -461,6 +467,7 @@ transform: translateX(100%); transition: transform .24s cubic-bezier(.2,.8,.2,1)
 #dppCoachConv.tl-full .dpp-inbox-quick button { flex: none; border-radius: 999px; }
 #dppCoachConv.tl-full .dpp-conv-status { text-align: center; color: #8a948e; font-size: 12px; font-weight: 500; }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
 <style>
 .tl-more { margin: 26px 0 0; }
 .tl-more h3 { margin: 0 16px 12px; font: 700 20px/1.2 Inter, -apple-system, sans-serif; color: #15201b; }
@@ -484,6 +491,18 @@ font-family: Inter, -apple-system, sans-serif; transform: translateY(130%); opac
 .tl-inst li { counter-increment: s; display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.35; padding: 6px 0; }
 .tl-inst li::before { content: counter(s); flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1f3a2e; color: #fff; font: 700 13px/24px Inter, sans-serif; text-align: center; }
 .tl-inst .ic { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #eef3f0; vertical-align: middle; }
+.tl-arrow { position: fixed; z-index: 8950; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 4px;
+font: 800 13px/1.2 Inter, sans-serif; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6); opacity: 0; transition: opacity .3s; }
+.tl-arrow.show { opacity: 1; }
+.tl-arrow svg { width: 50px; height: 50px; padding: 10px; box-sizing: border-box; background: #1f3a2e; border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 6px 16px rgba(0,0,0,.4); }
+.tl-arrow span { background: #1f3a2e; padding: 5px 10px; border-radius: 99px; text-shadow: none; box-shadow: 0 4px 12px rgba(0,0,0,.3); white-space: nowrap; }
+.tl-arrow.up { top: calc(env(safe-area-inset-top) + 4px); right: 10px; align-items: flex-end; }
+.tl-arrow.up svg { animation: tlArUp 1s ease-in-out infinite; margin-right: 4px; }
+.tl-arrow.down { bottom: calc(env(safe-area-inset-bottom) + 4px); left: 50%; transform: translateX(-50%); flex-direction: column-reverse; }
+.tl-arrow.down.right { left: auto; right: 10px; transform: none; align-items: flex-end; }
+.tl-arrow.down svg { animation: tlArDown 1s ease-in-out infinite; }
+@keyframes tlArUp { 50% { transform: translateY(-8px); } }
+@keyframes tlArDown { 50% { transform: translateY(8px); } }
 .tl-inst .go { width: 100%; margin-top: 12px; border: 0; border-radius: 10px; background: #1f3a2e; color: #fff; font: 700 16px Inter, sans-serif; padding: 13px; cursor: pointer; }
 </style></head>
 <body class="tl-standalone tl-own">
@@ -27534,14 +27553,31 @@ return once;
 var nav=window.navigator||{},ua=nav.userAgent||"";
 var standalone=nav.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
 var mobile=/iPhone|iPad|iPod|Android/i.test(ua)||(nav.maxTouchPoints>1&&/Macintosh/.test(ua));
+if(standalone)try{
+var mid=localStorage.getItem("tl_app_member")||"",dag=new Date().toISOString().slice(0,10);
+if(/^[0-9a-f-]{36}$/i.test(mid)&&localStorage.getItem("tl_hjem_dag")!==dag){
+fetch("https://cpqbdorxilssxylkqdkt.supabase.co/rest/v1/rpc/tl_app_hjemskjerm",{method:"POST",headers:{apikey:"sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd",Authorization:"Bearer sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd","Content-Type":"application/json"},
+body:JSON.stringify({p_member_id:mid,p_platform:/Android/i.test(ua)?"android":/iPhone|iPad|iPod|Macintosh/i.test(ua)?"ios":"annet"})})
+.then(function(r){if(r.ok)localStorage.setItem("tl_hjem_dag",dag);}).catch(function(){});
+}
+}catch(e){}
 if(standalone||!mobile)return;
+var arrow=null;
+function pil(cls,label){
+if(arrow)arrow.remove();
+arrow=document.createElement("div");arrow.className="tl-arrow "+cls;arrow.setAttribute("aria-hidden","true");
+var up=cls.indexOf("up")>-1;
+arrow.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+
+(up?'<path d="M12 21V4"/><path d="M5 11l7-7 7 7"/>':'<path d="M12 3v17"/><path d="M5 13l7 7 7-7"/>')+'</svg><span>'+label+'</span>';
+document.body.appendChild(arrow);setTimeout(function(){arrow&&arrow.classList.add("show");},60);
+}
 var inApp=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|LinkedInApp|Snapchat|musical_ly|TikTok|Pinterest|Line\//i.test(ua);
 var K=inApp?"tl_install_inapp_hidden_until":"tl_install_hidden_until";try{if(+localStorage.getItem(K)>Date.now())return;}catch(e){}
 var ios=/iPhone|iPad|iPod/i.test(ua)||(nav.maxTouchPoints>1&&/Macintosh/.test(ua));
 var deferred=null,box=null;
 var SHARE='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1f3a2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 var PLUS='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1f3a2e" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>';
-function hide(days){try{localStorage.setItem(K,String(Date.now()+days*864e5));}catch(e){}if(box){box.classList.remove("show");setTimeout(function(){box&&box.remove();},400);}}
+function hide(days){try{localStorage.setItem(K,String(Date.now()+days*864e5));}catch(e){}if(box){box.classList.remove("show");setTimeout(function(){box&&box.remove();},400);}if(arrow){arrow.remove();arrow=null;}}
 function show(body){
 if(box)return;
 box=document.createElement("div");box.className="tl-inst";box.setAttribute("role","dialog");box.setAttribute("aria-label","Last ned appen");
@@ -27568,6 +27604,7 @@ show((jump?'<button type="button" class="go op">Åpne i '+br+'</button><p style=
 '<li><span>Velg «Åpne i '+br+'» eller «Åpne i ekstern nettleser»</span></li>'+
 '<li><span>I '+br+': trykk <span class="ic">'+SHARE+'</span> og velg «Legg til på Hjem-skjerm»</span></li></ol>'+
 '<button type="button" class="go cp"'+(jump?' style="background:#eef3f0;color:#1f3a2e"':'')+'>Kopier adressen</button>');
+pil("up","Trykk ••• her");
 var op=box&&box.querySelector(".op");if(op)op.addEventListener("click",go);
 var cp=box&&box.querySelector(".cp");if(cp)cp.addEventListener("click",function(){
 var u=location.origin+"/";
@@ -27581,7 +27618,10 @@ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();def
 window.addEventListener("appinstalled",function(){hide(3650);});
 if(ios)setTimeout(function(){
 var safari=/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua);
-show('<ol><li><span>Trykk på <span class="ic">'+SHARE+'</span> '+(safari?"nederst i Safari":"(Del) i nettleseren")+'</span></li>'+
+var v=(ua.match(/OS (\d+)_/)||[])[1]|0,ipad=/iPad|Macintosh/.test(ua);
+if(safari&&!ipad){if(v>=26)pil("down right","Trykk ••• og så Del");else pil("down","Del-knappen er her nede");}
+else if(safari&&ipad)pil("up","Trykk Del her");
+show('<ol><li><span>Trykk på <span class="ic">'+SHARE+'</span> '+(safari?(v>=26&&!ipad?"(Del) – den ligger under ••• nede til høyre i Safari":ipad?"(Del) øverst til høyre i Safari":"nederst i Safari"):"(Del) i nettleseren")+'</span></li>'+
 '<li><span>Velg <span class="ic">'+PLUS+'</span> «Legg til på Hjem-skjerm»</span></li>'+
 '<li><span>Trykk «Legg til» – så ligger appen sammen med de andre appene dine</span></li></ol>');
 },2500);
