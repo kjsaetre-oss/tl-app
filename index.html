@@ -26381,6 +26381,7 @@ const m=getMovementMember();
 if(!m.id)return;
 try{
 const client=await getSupabaseClient();
+client.rpc("tl_coach_sent",{p_member_id:m.id}).then(r=>{if(r&&!r.error&&Array.isArray(r.data)){window.tlCoachSent=r.data;if(window.tlConvRefresh)window.tlConvRefresh();}},()=>{});
 const{data:rows,error}=await client.rpc("tl_meal_photos_coach_inbox",{p_member_id:m.id});
 if(!error&&Array.isArray(rows))coachPhotoInbox=rows;
 }catch(e){}
@@ -26602,6 +26603,14 @@ g.events.push({who:"kunde",at:p.created_at||"",kind:"photo",title:"matbilde"+(p.
 if(p.coach_reaction||p.coach_comment)g.events.push({who:"coach",at:p.created_at||"",text:[MEAL_REACTIONS[p.coach_reaction]||"",p.coach_comment||""].filter(Boolean).join(" "),afterPhoto:true});
 else if(!closedPh.has(p.id))g.open++;
 });
+(Array.isArray(window.tlCoachSent)?window.tlCoachSent:[]).forEach(s=>{
+if(!s||!s.member_id||!s.text)return;
+const g=by.get(s.member_id)||by.get(nameKey(s.name))||add(s.member_id,s.name);
+if(!g.memberId)g.memberId=s.member_id;
+const txt=String(s.text).trim(),t0=Date.parse(s.at)||0;
+if(g.events.some(ev=>ev.who==="coach"&&String(ev.text||"").trim()&&(txt===String(ev.text).trim()||txt.endsWith(String(ev.text).trim()))&&Math.abs((Date.parse(ev.at)||0)-t0)<5*60e3))return;
+g.events.push({who:"coach",at:s.at,text:txt});
+});
 by.forEach(g=>{
 g.events.sort((a,b)=>String(a.at).localeCompare(String(b.at))||(a.afterPhoto?1:0)-(b.afterPhoto?1:0));
 g.last=g.events.length?g.events[g.events.length-1].at:"";
@@ -26698,7 +26707,7 @@ const send=async(txt,btn)=>{
 if(!txt||btn.disabled)return;
 const tasks=g.events.filter(ev=>ev.task).map(ev=>ev.task);
 const openTask=tasks.filter(t=>!(Array.isArray(t.doneDates)&&t.doneDates.length)).pop();
-const target=openTask||tasks[tasks.length-1];
+const target=openTask||tasks[tasks.length-1]||(g.memberId?{id:"",fromMemberId:g.memberId,note:""}:null);
 if(!target)return;
 const label=btn.textContent;
 body.querySelectorAll(".dpp-conv-compose button").forEach(b=>{b.disabled=true;});
@@ -26707,6 +26716,7 @@ const ok=await sendCoachReply(target,txt,{noQuote:!openTask});
 body.querySelectorAll(".dpp-conv-compose button").forEach(b=>{b.disabled=false;});
 btn.textContent=label;
 if(!ok){status.textContent="Prøv igjen om et lite øyeblikk 🙂";return;}
+if(!target.id)window.tlCoachSent=(window.tlCoachSent||[]).concat({member_id:g.memberId,name:g.name,text:txt,at:new Date().toISOString()});
 showThread(key);
 const st=body.querySelector(".dpp-conv-status");if(st)st.textContent="✓ Sendt til "+first;
 };
