@@ -26684,11 +26684,11 @@ body.innerHTML=`
         <div class="dpp-conv-head"><button type="button" class="dpp-conv-back" aria-label="Tilbake">‹ Alle</button><span class="tl-conv-av">${escapeExHtml(String(g.name||"?").trim().split(/\s+/).filter(Boolean).map((w,i,a)=>i===0||i===a.length-1?w.charAt(0):"").join("").toUpperCase())}</span><b>${escapeExHtml(g.name)}</b><button type="button" class="dpp-conv-x" aria-label="Lukk">✕</button></div>
         <div class="dpp-conv-thread">${g.events.map(ev=>ev.who==="coach"
 ?`<div class="dpp-conv-msg me"><span>${escapeExHtml(ev.text)}</span><small>Du · ${escapeExHtml(convWhen(ev.at))}</small></div>`
-:`<div class="dpp-conv-msg them">${ev.photo&&ev.photo.thumb?`<img src="${escapeExHtml(ev.photo.thumb)}" alt="Matbilde" data-cph="${escapeExHtml(ev.photo.id)}">`:""}${ev.title?`<em>${ic(ev.kind)} ${escapeExHtml(ev.title)}</em>`:""}${ev.text?`<span>${escapeExHtml(ev.text)}</span>`:""}<small>${escapeExHtml(convWhen(ev.at))}</small></div>${ev.photo&&!ev.photo.coach_reaction&&!ev.photo.coach_comment&&!coachPhotosClosed().has(ev.photo.id)?`<div class="tl-phr" data-phr="${escapeExHtml(ev.photo.id)}"><div class="dpp-ph-reacts">${Object.entries(MEAL_REACTIONS).map(([k,l])=>`<button type="button" class="dpp-ph-react" data-react="${k}">${escapeExHtml(l)}</button>`).join("")}</div><div class="tl-phr-row"><input class="dpp-ph-cmt" maxlength="300" placeholder="Kommentar til bildet (valgfritt)"><button type="button" class="dpp-ph-send">Send</button></div></div>`:""}`).join("")}</div>
+:`<div class="dpp-conv-msg them${ev.task&&g.memberId?" can-reply":""}"${ev.task?` data-ti="${escapeExHtml(ev.task.id)}"`:""}>${ev.photo&&ev.photo.thumb?`<img src="${escapeExHtml(ev.photo.thumb)}" alt="Matbilde" data-cph="${escapeExHtml(ev.photo.id)}">`:""}${ev.title?`<em>${ic(ev.kind)} ${escapeExHtml(ev.title)}</em>`:""}${ev.text?`<span>${escapeExHtml(ev.text)}</span>`:""}<small>${escapeExHtml(convWhen(ev.at))}${ev.task&&g.memberId?" · ↩ Svar":""}</small></div>${ev.photo&&!ev.photo.coach_reaction&&!ev.photo.coach_comment&&!coachPhotosClosed().has(ev.photo.id)?`<div class="tl-phr" data-phr="${escapeExHtml(ev.photo.id)}"><div class="dpp-ph-reacts">${Object.entries(MEAL_REACTIONS).map(([k,l])=>`<button type="button" class="dpp-ph-react" data-react="${k}">${escapeExHtml(l)}</button>`).join("")}</div><div class="tl-phr-row"><input class="dpp-ph-cmt" maxlength="300" placeholder="Kommentar til bildet (valgfritt)"><button type="button" class="dpp-ph-send">Send</button></div></div>`:""}`).join("")}</div>
         ${g.open?`<div class="dpp-conv-closebar"><button type="button" class="dpp-inbox-done dpp-conv-close">✓ Avslutt uten å svare</button></div>`:""}
         ${g.memberId?`<div class="dpp-conv-compose">
           <span class="dpp-inbox-quick">${INBOX_QUICK_REPLIES.map(q=>`<button type="button" data-quick="${escapeExHtml(q)}">${escapeExHtml(q)}</button>`).join("")}</span>
-          <div class="dpp-conv-row"><textarea rows="1" maxlength="400" placeholder="Skriv til ${escapeExHtml(first)} …" aria-label="Svar"></textarea><button type="button" class="dpp-ph-send dpp-conv-send">Send</button></div>
+          <style>.dpp-conv-msg.can-reply{cursor:pointer}.dpp-conv-msg.picked{box-shadow:0 0 0 2px #38715a}.dpp-conv-replyto{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:7px 10px 7px 12px;border-left:3px solid #38715a;background:#eef4f0;border-radius:10px;font-size:.82rem;color:#2f4a3e}.dpp-conv-replyto span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dpp-conv-replyto button{border:0;background:none;font-size:1rem;color:#5f6d67;padding:2px 4px;cursor:pointer}</style><div class="dpp-conv-replyto" hidden><span></span><button type="button" aria-label="Ikke svar på denne meldingen">✕</button></div><div class="dpp-conv-row"><textarea rows="1" maxlength="400" placeholder="Skriv til ${escapeExHtml(first)} …" aria-label="Svar"></textarea><button type="button" class="dpp-ph-send dpp-conv-send">Send</button></div>
           <div class="dpp-conv-status" aria-live="polite">${escapeExHtml(first)} får svaret i appen.</div>
         </div>`:`<div class="dpp-conv-status" style="padding:10px 16px 16px;">Svar på matbildet med knappene under bildet.</div>`}`;
 const thread=body.querySelector(".dpp-conv-thread");
@@ -26751,16 +26751,37 @@ const ta=body.querySelector(".dpp-conv-compose textarea");
 if(!ta)return;
 ta.addEventListener("input",()=>{ta.style.height="auto";ta.style.height=Math.min(140,ta.scrollHeight+2)+"px";});
 const status=body.querySelector(".dpp-conv-status");
+let replyTo="";
+const rbar=body.querySelector(".dpp-conv-replyto");
+const pickReply=(id)=>{
+replyTo=id||"";
+thread.querySelectorAll(".dpp-conv-msg.picked").forEach(x=>x.classList.remove("picked"));
+if(!rbar)return;
+if(!replyTo){rbar.hidden=true;return;}
+const ev=g.events.find(x=>x.task&&x.task.id===replyTo);
+const el=[...thread.querySelectorAll("[data-ti]")].find(x=>x.dataset.ti===replyTo);
+if(el)el.classList.add("picked");
+const q=String((ev&&(ev.task.note||ev.title))||"").replace(/\s+/g," ").trim();
+rbar.querySelector("span").textContent="↩ Svarer på: «"+(q.length>70?q.slice(0,70)+"…":q)+"»";
+rbar.hidden=false;
+ta.focus();
+};
+thread.addEventListener("click",(e)=>{const m=e.target.closest(".dpp-conv-msg.can-reply");if(m)pickReply(m.dataset.ti===replyTo?"":m.dataset.ti);});
+if(rbar)rbar.querySelector("button").addEventListener("click",()=>pickReply(""));
 const send=async(txt,btn)=>{
 if(!txt||btn.disabled)return;
 const tasks=g.events.filter(ev=>ev.task).map(ev=>ev.task);
 const openTask=tasks.filter(t=>!(Array.isArray(t.doneDates)&&t.doneDates.length)).pop();
-const target=openTask||tasks[tasks.length-1]||(g.memberId?{id:"",fromMemberId:g.memberId,note:""}:null);
+const picked=replyTo?tasks.find(t=>t.id===replyTo):null;
+const target=picked||openTask||tasks[tasks.length-1]||(g.memberId?{id:"",fromMemberId:g.memberId,note:""}:null);
 if(!target)return;
 const label=btn.textContent;
 body.querySelectorAll(".dpp-conv-compose button").forEach(b=>{b.disabled=true;});
 btn.textContent="Sender …";
-const ok=await sendCoachReply(target,txt,{noQuote:!openTask});
+const ok=await sendCoachReply(target,txt,{noQuote:!picked&&!openTask});
+if(ok&&(picked||openTask===target)&&target.inboxKind==="note"&&String(target.title||"").indexOf(" – notat om ")>0){
+try{const client=await getSupabaseClient();await client.rpc("tl_coach_exercise_reply",{p_member_id:target.fromMemberId,p_exercise:String(target.title).split(" – notat om ").slice(1).join(" – notat om ").trim(),p_reply:txt});}catch(e){}
+}
 body.querySelectorAll(".dpp-conv-compose button").forEach(b=>{b.disabled=false;});
 btn.textContent=label;
 if(!ok){status.textContent="Prøv igjen om et lite øyeblikk 🙂";return;}
