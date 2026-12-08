@@ -2547,6 +2547,28 @@ body.view-msg #msgView{ display:block; }
 .more-tools{ margin-top:6px; } .more-tools > summary{ cursor:pointer; list-style:none; font-size:.8rem; font-weight:800; opacity:.75; padding:6px 2px; }
 .more-tools > summary::-webkit-details-marker{ display:none; } .more-tools[open] > summary{ opacity:1; }
 .td-card.now{ border-color:#cfe3d8; box-shadow:0 18px 34px -24px rgba(20,80,55,.55); }
+.tt-sum{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.tt-sum button{ border:1px solid #e7e2d6; background:#fbfaf6; border-radius:16px; padding:12px; text-align:left; font:inherit; cursor:pointer; color:#16302a; }
+.tt-sum button:hover{ background:#eef5f1; }
+.tt-sum b{ display:block; font-size:.82rem; margin-bottom:6px; } .tt-sum span{ display:block; font-size:.78rem; color:#5c6b65; line-height:1.45; }
+.tt-bar{ height:8px; border-radius:4px; background:#eee9dd; overflow:hidden; margin:6px 0 10px; } .tt-bar i{ display:block; height:100%; background:#2f6f5a; border-radius:4px; }
+.tt-h{ font-size:.74rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#7a8a83; margin:12px 0 2px; }
+.tt-num{ font-family:Georgia,serif; font-size:1.25rem; font-weight:700; min-width:34px; text-align:center; }
+.group-switch:not(.open) button:not(.active){ display:none; }
+.group-switch:not(.open) button.active::after{ content:' ▾'; font-size:.7em; opacity:.8; }
+.act-more{ position:relative; } .act-more > summary{ list-style:none; cursor:pointer; } .act-more > summary::-webkit-details-marker{ display:none; }
+.act-menu{ position:absolute; z-index:60; top:calc(100% + 6px); left:0; min-width:230px; background:#fff; border:1px solid #e7e2d6; border-radius:16px; padding:6px; box-shadow:0 18px 40px -18px rgba(20,50,40,.45); display:flex; flex-direction:column; gap:2px; }
+.act-menu .btn{ width:100%; justify-content:flex-start; text-align:left; background:#fff !important; color:#16302a !important; border-color:transparent !important; box-shadow:none !important; }
+.act-menu .btn:hover{ background:#eef4f0 !important; }
+.act-menu #deleteCustomerBtn{ color:#b23a3a !important; margin-top:4px; border-top:1px solid #f0ece2 !important; border-radius:0 0 10px 10px; }
+.btn.cs-main{ background:#2f6f5a !important; color:#fff !important; border-color:transparent !important; }
+.cs-status{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-top:12px; }
+.cs-status:empty{ display:none; }
+@media (max-width: 900px){ .current .actions{ flex-wrap:wrap !important; overflow:visible !important; } .act-menu{ position:fixed; left:12px; right:12px; top:auto; bottom:96px; min-width:0; } }
+.cs-st{ background:rgba(255,255,255,.92); border:1px solid #e7e2d6; border-radius:14px; padding:10px 12px; font-size:.8rem; color:#5c6b65; line-height:1.35; }
+.cs-st b{ display:block; font-size:1.02rem; color:#16302a; margin-bottom:1px; }
+.cs-st.warn{ background:#fff3dd; border-color:#f2dcb0; } .cs-st.warn b{ color:#8a5200; }
+.cs-st button{ display:block; margin-top:6px; border:0; border-radius:999px; padding:5px 11px; font:inherit; font-size:.74rem; font-weight:800; cursor:pointer; background:#2f6f5a; color:#fff; }
 .td-sent{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; color:#25623f; font-weight:800; font-size:.86rem; width:100%; }
 .td-write{ display:flex; gap:10px; align-items:center; background:#fff; border:1px solid #e7e2d6; border-radius:16px; padding:10px 14px; margin-bottom:12px; }
 .td-write label{ font-weight:800; font-size:.9rem; white-space:nowrap; }
@@ -2742,19 +2764,22 @@ body.view-msg #msgView{ display:block; }
                   </div>
 
                   <div class="actions" style="margin-top:0;">
+                    <button class="btn cs-main" id="msgCustomerBtn" type="button" title="Åpne samtalen med kunden">💬 Melding</button>
+                    <button class="btn" id="sendGreetingBtn" type="button" style="background:linear-gradient(90deg,#c0335a,#e0607e);color:#fff;border-color:transparent;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="M10 13 21 3"/></svg> Send popup</button>
+                    <button class="btn" id="startTalkBtn" type="button" style="background:#1f3b2f;color:#fff;border-color:transparent;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Start samtale</button>
+                    <button class="btn" id="planMeetingBtn" type="button" style="background:linear-gradient(90deg,#1a73e8,#4285f4);color:#fff;border-color:transparent;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> <span id="planMeetingLabel">Planlegg samtale</span></button>
+                    <details class="act-more"><summary class="btn">⋯ Mer</summary><div class="act-menu">
                     <button class="btn blue" id="openCustomerInfoBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg> Kundeinfo</button>
                     <button class="btn" type="button" data-open-goals style="background:linear-gradient(90deg,#295945,#42876a);color:#fff;border-color:transparent;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg> Mål</button>
+                    <button class="btn" id="prepTalkBtn" type="button" style="background:linear-gradient(90deg,#1f5c56,#2c7a72);color:#fff;border-color:transparent;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg> Forbered samtale</button>
                     <button class="btn blue" id="obOpenBtn" type="button">📚 Øktbank <span data-ob-count></span></button>
                     <button class="btn blue" id="editCustomerBtn" type="button">Rediger</button>
-                    <button class="btn" id="startTalkBtn" type="button" style="background:#1f3b2f;color:#fff;border-color:transparent;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Start samtale</button>
-                    <button class="btn" id="prepTalkBtn" type="button" style="background:linear-gradient(90deg,#1f5c56,#2c7a72);color:#fff;border-color:transparent;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg> Forbered samtale</button>
-                    <button class="btn" id="msgCustomerBtn" type="button" title="Åpne samtalen med kunden">💬 Melding</button>
-                    <button class="btn" id="sendGreetingBtn" type="button" style="background:linear-gradient(90deg,#c0335a,#e0607e);color:#fff;border-color:transparent;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="M10 13 21 3"/></svg> Send popup</button>
-                    <button class="btn" id="planMeetingBtn" type="button" style="background:linear-gradient(90deg,#1a73e8,#4285f4);color:#fff;border-color:transparent;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> <span id="planMeetingLabel">Planlegg samtale</span></button>
                     <button class="btn blue simple-hide" id="copyCustomerIdBtn" type="button">Kopier kunde-ID</button>
                     <button class="btn blue simple-hide" id="copyMovementIdBtn" type="button">Kopier Movement-ID</button>
-                    <button class="btn peach" id="deleteCustomerBtn" type="button" style="margin-left:auto;">Slett kunde</button>
+                    <button class="btn peach" id="deleteCustomerBtn" type="button">Slett kunde</button>
+                    </div></details>
                   </div>
+                  <div class="cs-status" id="csStatus" aria-label="Status nå"></div>
                 </div>
 
                 <div class="current-right simple-hide">
@@ -5590,6 +5615,7 @@ body.view-msg #msgView{ display:block; }
           customer.sleepLogs = extractSleepLogs(row.state_json);
           customer.activityLogs = extractActivityLogs(row.state_json);
           customer.coachTasks = extractCoachTasks(row.state_json);
+          try { const raw = typeof row.state_json === 'string' ? JSON.parse(row.state_json) : (row.state_json || {}); customer.matchNotes = (Array.isArray(raw.playerMatchNotes) ? raw.playerMatchNotes : []).filter(n => n && !n.removedAt); } catch (e) { customer.matchNotes = []; }
         });
 
         const selected = getSelectedCustomer();
@@ -6965,6 +6991,7 @@ body.view-msg #msgView{ display:block; }
       const find = () => document.querySelector(`.customer-item[data-customer-id="${CSS.escape(id)}"]`);
       if(!find() && customerSearch.value){ customerSearch.value = ''; renderCustomerList(); }
       if(!find() && customerGroupFilter !== 'alle'){ customerGroupFilter = 'alle'; renderCustomerList(); }
+      if(!find() && typeof kType !== 'undefined' && kType !== 'alle'){ kType = 'alle'; try { localStorage.setItem('dash_ktype', 'alle'); } catch (e) {} try { renderKType(); } catch (e) {} renderCustomerList(); }
       find()?.click();
     }
 
@@ -7274,7 +7301,10 @@ body.view-msg #msgView{ display:block; }
       if(!customer){ el.innerHTML = ''; return; }
       const current = getCustomerGroup(customer);
       el.innerHTML = CUSTOMER_GROUPS.map(g => `<button type="button" class="${current === g.id ? 'active' : ''}" data-set-group="${g.id}" title="Flytt til ${escapeHtml(g.label)}">${g.icon} ${escapeHtml(g.label)}</button>`).join('');
-      el.querySelectorAll('[data-set-group]').forEach(btn => btn.addEventListener('click', () => setCustomerGroup(customer.id, btn.dataset.setGroup)));
+      el.querySelectorAll('[data-set-group]').forEach(btn => btn.addEventListener('click', () => { if (btn.classList.contains('active') && !el.classList.contains('open')) { el.classList.add('open'); return; } el.classList.remove('open'); setCustomerGroup(customer.id, btn.dataset.setGroup); }));
+      el.classList.remove('open');
+      el.querySelector('.active')?.setAttribute('title', 'Trykk for å flytte kunden til en annen gruppe');
+      try { renderCsStatus(); } catch (e) { console.warn('Status nå:', e); }
     }
 
     async function setCustomerGroup(customerId, group){
@@ -16040,6 +16070,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
 
     function renderOverview(){
       try { renderUpcomingMeetings(); } catch (e) { console.warn('Kommende samtaler:', e); }
+      try { renderCsStatus(); } catch (e) { console.warn('Status nå:', e); }
       try { renderKundebilde(); } catch (e) { console.warn('Kundebilde:', e); }
       renderFollowUpForSelected();
       const customer = getSelectedCustomer();
@@ -16170,6 +16201,100 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
     const tdFirst = c => String(c.name || '').trim().split(/\s+/)[0];
     const tdTime = iso => { const d = new Date(iso); if (isNaN(d)) return ''; const today = dateValueFromDate(new Date()); return (dateValueFromDate(d) === today ? '' : d.toLocaleDateString('nb-NO', { weekday: 'short' }) + ' ') + d.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' }); };
     function tdLastActive(c){ return customerLastActive(c).date || ''; }
+    // ===== Eget innhold per kundetype (2026-12-08): T&L = vaner og samtaler, PT = økter og rekorder, BT = turneringer og kampnotater =====
+    function tdTypeCard(list){
+      const today = dateValueFromDate(new Date());
+      const ago = n => dateValueFromDate(new Date(Date.now() - n * 864e5));
+      const ahead = n => dateValueFromDate(new Date(Date.now() + n * 864e5));
+      const wk = ago(6);
+      const fn = c => escapeHtml(tdFirst(c));
+      const open = c => `<button type="button" data-td="open" data-c="${escapeHtml(c.id)}">${fn(c)}</button>`;
+      const write = c => `<button type="button" class="td-btn" data-td="write" data-c="${escapeHtml(c.id)}">Skriv</button>`;
+      const short = d => { const x = new Date(d + 'T12:00:00'); return isNaN(x) ? '' : x.toLocaleDateString('nb-NO', { weekday: 'short', day: 'numeric', month: 'short' }); };
+      const sessions = c => { let n = 0; (c.assignedPrograms || []).forEach(p => (Array.isArray(p?.completedDates) ? p.completedDates : []).forEach(x => { const d = checkKeyDate(x); if (d && d >= wk && d <= today) n++; })); return n; };
+      const habitOk = c => (c.lastHabitCheckDate || '') >= wk;
+      const by = t => list.filter(c => kTypeOf(c) === t);
+      const tours = cs => { const m = new Map(); cs.forEach(c => (c.coachTasks || []).filter(t => t && t.tournament && t.tournament.coach && !t.removedAt).forEach(t => { const end = t.tournament.endDate || t.startDate; if (!t.startDate || end < today || t.startDate > ahead(45)) return; const k = t.tournament.id || t.id; if (!m.has(k)) m.set(k, { t, players: [] }); m.get(k).players.push(c); })); return [...m.values()].sort((a, b) => String(a.t.startDate).localeCompare(String(b.t.startDate))); };
+      const notes = cs => cs.flatMap(c => (c.matchNotes || []).filter(n => !n.coachComment && !n.coachReaction && String(n.date || n.createdAt || '').slice(0, 10) >= ago(13)).map(n => ({ c, n }))).sort((a, b) => String(b.n.date || '').localeCompare(String(a.n.date || '')));
+      const t = kType || 'alle';
+      if (t === 'alle') {
+        const tl = by('tl'), pt = by('pt'), bt = by('bt');
+        const tlOk = tl.filter(habitOk).length, ptN = pt.reduce((s, c) => s + sessions(c), 0), ptZero = pt.filter(c => !sessions(c)).length;
+        const tr = tours(bt)[0], nn = notes(bt).length;
+        return `<div class="td-card"><h2>Uka per gruppe</h2><div class="tt-sum">
+          <button type="button" data-ktype="tl"><b>🌿 Tro & Livsstil</b><span>${tlOk} av ${tl.length} har huket av vaner siste 7 dager</span></button>
+          <button type="button" data-ktype="pt"><b>💪 PT</b><span>${ptN} økter siste 7 dager${ptZero ? `<br>${ptZero} uten økt` : ''}</span></button>
+          <button type="button" data-ktype="bt"><b>🏓 Bordtennis</b><span>${tr ? escapeHtml(tr.t.tournament.name || tr.t.title || 'Turnering') + ' ' + escapeHtml(short(tr.t.startDate)) : 'Ingen turnering de neste ukene'}${nn ? `<br>${nn} kampnotat${nn > 1 ? 'er' : ''} uten svar` : ''}</span></button>
+        </div></div>`;
+      }
+      const cs = by(t);
+      if (!cs.length) return `<div class="td-card"><h2>${t === 'tl' ? 'Tro & Livsstil' : t === 'pt' ? 'PT' : 'Bordtennis'}</h2><div class="td-empty">Ingen kunder i denne gruppen ennå.</div></div>`;
+      if (t === 'tl') {
+        const ok = cs.filter(habitOk), not = cs.filter(c => !habitOk(c));
+        const meets = [];
+        cs.forEach(c => (c.coachTasks || []).filter(x => x.kind === 'meeting' && !x.removedAt && !String(x.id).endsWith('-coach')).forEach(x => { try { meetingDates(x).filter(d => d >= today && d <= ahead(7) && !(x.skipDates || []).includes(d)).forEach(d => meets.push({ c, x, d })); } catch (e) {} }));
+        meets.sort((a, b) => (a.d + (a.x.time || '')).localeCompare(b.d + (b.x.time || '')));
+        return `<div class="td-card"><h2>🌿 Tro & Livsstil denne uka</h2>
+          <div class="td-txt"><b>${ok.length} av ${cs.length}</b> har huket av vaner siste 7 dager</div><div class="tt-bar"><i style="width:${Math.round(100 * ok.length / cs.length)}%"></i></div>
+          <div class="tt-h">Samtaler neste 7 dager</div>${meets.slice(0, 6).map(m => `<div class="td-row"><div class="td-ic">📅</div><div class="td-txt">${open(m.c)}<small>${escapeHtml(short(m.d))}${m.x.time ? ' kl. ' + escapeHtml(m.x.time) : ''} · ${escapeHtml(m.x.title || 'Samtale')}</small></div></div>`).join('') || '<div class="td-empty">Ingen samtaler planlagt.</div>'}
+          <div class="tt-h">Ikke huket av på 7 dager</div>${not.slice(0, 8).map(c => `<div class="td-row"><div class="td-ic">🌱</div><div class="td-txt">${open(c)}<small>${c.lastHabitCheckDate ? 'Sist ' + escapeHtml(short(c.lastHabitCheckDate)) : 'Ingen avhuking ennå'}</small></div>${write(c)}</div>`).join('') || '<div class="td-empty">Alle er i gang. 🌿</div>'}
+        </div>`;
+      }
+      if (t === 'pt') {
+        const rows = cs.map(c => ({ c, n: sessions(c) })).sort((a, b) => b.n - a.n);
+        const prs = [];
+        cs.forEach(c => Object.entries(c.exercisePRs || {}).forEach(([ex, pr]) => { if (pr && pr.isPr && pr.date >= wk && Number(pr.kg) > 0) prs.push({ c, ex, pr }); }));
+        return `<div class="td-card"><h2>💪 PT denne uka</h2>
+          <div class="tt-h">Økter siste 7 dager</div>${rows.map(r => `<div class="td-row"><div class="tt-num">${r.n}</div><div class="td-txt">${open(r.c)}<small>${r.n ? (r.n === 1 ? '1 økt' : r.n + ' økter') : r.c.lastProgramDoneDate ? 'Sist trent ' + escapeHtml(short(r.c.lastProgramDoneDate)) : 'Ingen økt registrert'}</small></div>${r.n ? '' : write(r.c)}</div>`).join('')}
+          ${prs.length ? `<div class="tt-h">Nye rekorder 🏆</div>${prs.slice(0, 6).map(x => `<div class="td-row"><div class="td-ic">🏋️</div><div class="td-txt">${open(x.c)}<small>${escapeHtml(x.ex)} · ${escapeHtml(String(x.pr.kg).replace('.', ','))} kg</small></div><button type="button" class="td-btn" data-td="cheer" data-c="${escapeHtml(x.c.id)}">Heia</button></div>`).join('')}` : ''}
+        </div>`;
+      }
+      const tr = tours(cs), nn = notes(cs), quiet = cs.filter(c => !habitOk(c) && !sessions(c) && (tdLastActive(c) || '') < wk);
+      return `<div class="td-card"><h2>🏓 Bordtennis</h2>
+        <div class="tt-h">Turneringer de neste ukene</div>${tr.slice(0, 5).map(g => `<div class="td-row"><div class="td-ic">🏆</div><div class="td-txt"><b>${escapeHtml(g.t.tournament.name || g.t.title || 'Turnering')}</b><small>${escapeHtml(short(g.t.startDate))}${g.t.tournament.frist ? ' · frist ' + escapeHtml(short(g.t.tournament.frist)) : ''} · ${g.players.map(c => escapeHtml(tdFirst(c))).join(', ')}</small></div></div>`).join('') || '<div class="td-empty">Ingen turneringer lagt inn. Legg dem inn under 🏆 Turneringer.</div>'}
+        <div class="tt-h">Kampnotater uten svar</div>${nn.slice(0, 6).map(x => `<div class="td-row"><div class="td-ic">📝</div><div class="td-txt">${open(x.c)}<small>${escapeHtml(((x.n.result === 'seier' ? '🟢 Seier' : x.n.result ? '🔴 Tap' : 'Kampnotat') + (x.n.score ? ' ' + x.n.score : '') + (x.n.opponent ? ' mot ' + x.n.opponent : '')).slice(0, 110))}${x.n.date ? ' · ' + escapeHtml(short(String(x.n.date).slice(0, 10))) : ''}</small></div></div>`).join('') || '<div class="td-empty">Alle kampnotater er besvart.</div>'}
+        ${quiet.length ? `<div class="tt-h">Ikke aktiv på 7 dager</div>${quiet.slice(0, 6).map(c => `<div class="td-row"><div class="td-ic">🏓</div><div class="td-txt">${open(c)}<small>${tdLastActive(c) ? 'Sist inne ' + escapeHtml(short(tdLastActive(c))) : 'Ikke inne ennå'}</small></div>${write(c)}</div>`).join('')}` : ''}
+      </div>`;
+    }
+    // ===== Status nå på kundesiden (2026-12-08): det viktigste for kundetypen, rett under navnet =====
+    function renderCsStatus(){
+      const el = document.getElementById('csStatus'); if (!el) return;
+      const c = getSelectedCustomer();
+      if (!c || isCoachCustomer(c)) { el.innerHTML = ''; return; }
+      const today = dateValueFromDate(new Date());
+      const ago = n => dateValueFromDate(new Date(Date.now() - n * 864e5));
+      const short = d => { const x = new Date(d + 'T12:00:00'); return isNaN(x) ? '' : x.toLocaleDateString('nb-NO', { weekday: 'short', day: 'numeric', month: 'short' }); };
+      const box = (big, small, warn, btn) => `<div class="cs-st${warn ? ' warn' : ''}"><b>${big}</b>${small}${btn || ''}</div>`;
+      const t = kTypeOf(c), out = [];
+      const g = ((typeof msg !== 'undefined' && msg && msg.convs) || []).find(x => x.key === 'c:' + c.id);
+      const waiting = g ? g.events.filter(e => e.open).length : 0;
+      out.push(waiting ? box(waiting + ' venter', 'på svar fra deg', true, '<button type="button" data-cs="msg">Svar nå</button>') : box('✓', 'Ingen meldinger venter'));
+      if (t === 'tl') {
+        const days = new Set();
+        ((c.habitPlanState && c.habitPlanState.items) || []).forEach(it => Object.keys((it && it.checks) || {}).forEach(k => { const d = checkKeyDate(k); if (it.checks[k] && d && d >= ago(6) && d <= today) days.add(d); }));
+        out.push(box(days.size + ' av 7', 'dager med avhukede vaner', days.size < 2));
+      } else if (t === 'pt') {
+        let n = 0; (c.assignedPrograms || []).forEach(p => (Array.isArray(p?.completedDates) ? p.completedDates : []).forEach(x => { const d = checkKeyDate(x); if (d && d >= ago(6) && d <= today) n++; }));
+        out.push(box(n === 1 ? '1 økt' : n + ' økter', 'siste 7 dager', !n));
+        const pr = Object.entries(c.exercisePRs || {}).filter(([, v]) => v && v.isPr && Number(v.kg) > 0).sort((a, b) => String(b[1].date).localeCompare(String(a[1].date)))[0];
+        if (pr) out.push(box(escapeHtml(String(pr[1].kg).replace('.', ',')) + ' kg', 'rekord i ' + escapeHtml(pr[0].toLowerCase()) + (pr[1].date ? ' · ' + escapeHtml(short(pr[1].date)) : '')));
+      } else if (t === 'bt') {
+        const tr = (c.coachTasks || []).filter(x => x && x.tournament && x.tournament.coach && !x.removedAt && (x.tournament.endDate || x.startDate) >= today).sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)))[0];
+        out.push(tr ? box(escapeHtml(short(tr.startDate)), escapeHtml(tr.tournament.name || tr.title || 'Turnering')) : box('–', 'Ingen turnering påmeldt'));
+        const nn = (c.matchNotes || []).filter(n => !n.coachComment && !n.coachReaction).length;
+        out.push(box(String(nn), nn === 1 ? 'kampnotat uten svar' : 'kampnotater uten svar', nn > 0));
+      }
+      let nm = null;
+      (c.coachTasks || []).filter(x => x.kind === 'meeting' && !x.removedAt && !String(x.id).endsWith('-coach')).forEach(x => { try { meetingDates(x).filter(d => d >= today && !(x.skipDates || []).includes(d)).forEach(d => { if (!nm || d + (x.time || '') < nm.d + (nm.x.time || '')) nm = { d, x }; }); } catch (e) {} });
+      if (t !== 'bt') out.push(nm ? box(escapeHtml(short(nm.d)) + (nm.x.time ? ' ' + escapeHtml(nm.x.time) : ''), 'neste samtale') : box('–', 'Ingen samtale planlagt', false, '<button type="button" data-cs="plan">Planlegg</button>'));
+      el.innerHTML = out.join('');
+    }
+    document.addEventListener('click', e => {
+      const b = e.target.closest('#csStatus [data-cs]'); if (!b) return;
+      if (b.dataset.cs === 'msg') document.getElementById('msgCustomerBtn')?.click();
+      if (b.dataset.cs === 'plan') document.getElementById('planMeetingBtn')?.click();
+    });
+    document.addEventListener('click', e => { document.querySelectorAll('details.act-more[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('.act-menu .btn')) d.open = false; }); });
     async function renderToday(){
       const box = document.getElementById('todayView');
       if (!box) return;
@@ -16229,7 +16354,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
             <div class="td-card"><h2>Svar på bildene</h2>${photoRows || '<div class="td-empty">Ingen bilder venter. 🌿</div>'}</div>
             <div class="td-card"><h2>Verdt å feire 🎉</h2>${cheer.slice(0, 6).map(x => `<div class="td-row"><div class="td-ic">${escapeHtml(x.icon)}</div><div class="td-txt">${nameBtn(x.c, x.title)}<small>${escapeHtml(x.sub)}</small></div>${act('cheer', x.c.id, 'Send en heia')}</div>`).join('') || '<div class="td-empty">Nye rekorder og aktiviteter dukker opp her.</div>'}</div>
           </div><div>
-            <div class="td-card"><h2>I dag</h2>${meetings.map(x => `<div class="td-row"><div class="td-ic">📅</div><div class="td-txt">${nameBtn(x.c, (x.t.time ? x.t.time + ' ' : '') + (x.t.title || 'Samtale') + ' med ' + tdFirst(x.c))}<small>${escapeHtml(x.t.note || '')}</small></div>${act('prep', x.c.id, 'Forbered', true)}</div>`).join('') || '<div class="td-empty">Ingen samtaler i dag.</div>'}</div>
+            ${(() => { try { return tdTypeCard(list); } catch (e) { console.warn('Typekort:', e); return ''; } })()}<div class="td-card"><h2>I dag</h2>${meetings.map(x => `<div class="td-row"><div class="td-ic">📅</div><div class="td-txt">${nameBtn(x.c, (x.t.time ? x.t.time + ' ' : '') + (x.t.title || 'Samtale') + ' med ' + tdFirst(x.c))}<small>${escapeHtml(x.t.note || '')}</small></div>${act('prep', x.c.id, 'Forbered', true)}</div>`).join('') || '<div class="td-empty">Ingen samtaler i dag.</div>'}</div>
             <div class="td-card"><h2>Ta kontakt</h2>${care.map(x => `<div class="td-row"><div class="td-ic">${x.icon}</div><div class="td-txt">${nameBtn(x.c, x.title)}<small>${escapeHtml(x.sub)}</small></div>${act('write', x.c.id, 'Skriv')}</div>`).join('') + quiet.slice(0, 6).map(x => `<div class="td-row"><div class="td-ic">🌧️</div><div class="td-txt">${nameBtn(x.c, tdFirst(x.c) + ' · stille i ' + x.days + ' dager')}<small>Sist aktiv ${escapeHtml(tdLastActive(x.c).split('-').reverse().slice(0, 2).join('.'))}</small></div>${act('write', x.c.id, 'Skriv')}</div>`).join('') || '<div class="td-empty">Alle har vært innom nylig.</div>'}</div>
           </div></div>
           <div class="td-links"><span>Mer:</span>${[['fuBellBtn', 'Trenger oppfølging' + (document.getElementById('followUpCount')?.textContent > 0 ? ' (' + document.getElementById('followUpCount').textContent + ')' : '')], ['weekSummaryBtn', 'Uka samlet'], ['topSidenSistBtn', 'Siden sist'], ['topPopupsBtn', 'Popuper til alle']].map(([id, l]) => `<button type="button" class="td-btn" data-td="top" data-top="${id}">${l}</button>`).join('')}</div>`;
@@ -16431,6 +16556,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       const m = document.getElementById('mBadgeMsg');
       if (m) { m.textContent = String(n); m.hidden = !n; }
       try { renderKType(); } catch (e) {}
+      try { renderCsStatus(); } catch (e) {}
       document.title = (n ? '(' + n + ') ' : '') + document.title.replace(/^\(\d+\+?\)\s*/, '');
     }
     function msgNext(g){ return msg.convs.find(x => x.open && x !== g) || null; }
