@@ -14143,6 +14143,18 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
 
     // ===== Matbilder fra kundene (matbilder.sql) =====
     var MP_REACT = { bra: '👍 Bra', fint: '🙂 Fint', juster: '✏️ Juster litt' };
+    // Svar på matbilder legges også i kundens chat i T&L-appen (tl_log_coach_reply → tl_chat_list + varsel), 2026-12-09
+    function mpLogToChat(r, reaction, comment){
+      try {
+        if (!r || !r.member_id) return;
+        const text = [reaction ? ({ bra: '👍 Bra!', fint: '🙂 Fint', juster: '✏️ Juster litt' })[reaction] || '' : '', comment || ''].filter(Boolean).join(' ');
+        if (!text) return;
+        const kinds = { frokost: 'Frokost', lunsj: 'Lunsj', middag: 'Middag', kveldsmat: 'Kveldsmat', annet: 'Måltid' };
+        const kind = kinds[r.meal_kind] || 'Måltid';
+        const what = 'Matbildet ditt · ' + (r.meal_title && r.meal_title !== kind ? r.meal_title : kind) + (r.note ? ' – ' + String(r.note).replace(/\s+/g, ' ').slice(0, 60) : '');
+        sb.rpc('tl_log_coach_reply', { p_member_id: String(r.member_id), p_content: { id: 'coach-reply-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text, intro: 'Svar på: «' + what + '»', photoId: r.id } }).then(({ error }) => { if (error) console.warn('Matbilde-svar til chatten:', error.message); });
+      } catch (e) {}
+    }
     var MP_KIND = { frokost: '🍳 Frokost', lunsj: '🥗 Lunsj', middag: '🍽️ Middag', kveldsmat: '🌙 Kveldsmat' };
     var mpCache = new Map();   // member_id -> { at, rows }
     var mpFull = new Map();    // id -> stort bilde
@@ -14213,10 +14225,11 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       const { error } = await sb.from('tl_meal_photos').update({ coach_reaction: reaction, coach_comment: comment || null, coach_seen_at: r.coach_seen_at || now, coach_updated_at: now }).eq('id', id);
       if (error) { btn.disabled = false; btn.textContent = 'Send svar'; return ddToast('Kunne ikke sende: ' + error.message, true); }
       Object.assign(r, { coach_reaction: reaction, coach_comment: comment || null, coach_updated_at: now });
+      mpLogToChat(r, reaction, comment);
       if (dd.mpReact) delete dd.mpReact[id];
       if (dd.mpCmt) delete dd.mpCmt[id];
       dd.mpOpen = null;
-      ddToast('Svaret er sendt – kunden ser det ved måltidet');
+      ddToast('Svaret er sendt – kunden ser det ved måltidet og i chatten');
       ddRender();
       try { renderCoachWeekView(); } catch (e) {}
     }
@@ -16420,6 +16433,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         const { error } = await sb.from('tl_meal_photos').update({ coach_reaction: b.dataset.k, coach_seen_at: r.coach_seen_at || now, coach_updated_at: now }).eq('id', r.id);
         if (error) { b.disabled = false; alert('Kunne ikke sende: ' + error.message); return; }
         r.coach_reaction = b.dataset.k;
+        mpLogToChat(r, b.dataset.k, '');
         try { mpCache.delete(String(r.member_id)); } catch (err) {}
         const row = b.closest('.td-row');
         const before = row.innerHTML;
@@ -16881,6 +16895,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         const now = new Date().toISOString();
         const { error } = await sb.from('tl_meal_photos').update({ coach_reaction: react.dataset.react, coach_seen_at: ev.photo.coach_seen_at || now, coach_updated_at: now }).eq('id', ev.photo.id);
         if (error) { react.parentElement.querySelectorAll('button').forEach(b => { b.disabled = false; }); alert('Kunne ikke sende: ' + error.message); return; }
+        mpLogToChat(ev.photo, react.dataset.react, '');
         try { mpCache.delete(String(ev.photo.member_id)); } catch (err) {}
         try { tdPhotos = tdPhotos.filter(x => x.id !== ev.photo.id); } catch (err) {}
         await msgLoad(); msgRender({ keepInput: true });

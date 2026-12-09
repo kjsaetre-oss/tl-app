@@ -2697,6 +2697,7 @@ window.tlConvRefresh=paint;
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&window.tlLoadCoachPhotos)window.tlLoadCoachPhotos();});
 window.addEventListener("focus",function(){if(window.tlLoadCoachPhotos)window.tlLoadCoachPhotos();});
 setInterval(function(){if(!document.hidden&&window.tlLoadCoachPhotos&&(box||document.getElementById("dppCoachConv")))window.tlLoadCoachPhotos();},30000);
+setInterval(function(){var W=document.getElementById("dppCoachConv");if(document.hidden||!W||!W.querySelector(".dpp-conv-thread")||!window.tlRefreshCloud)return;var ae=document.activeElement;if(ae&&W.contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return;window.tlRefreshCloud();},30000);
 function pushState(){
 var n=navigator,can=window.isSecureContext&&"Notification"in window&&"serviceWorker"in n&&"PushManager"in window;
 var standalone=n.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
