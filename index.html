@@ -532,6 +532,12 @@ transform: translateX(100%); transition: transform .24s cubic-bezier(.2,.8,.2,1)
 #dppCoachConv.tl-full .dpp-inbox-quick { display: flex; gap: 6px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
 #dppCoachConv.tl-full .dpp-inbox-quick button { flex: none; border-radius: 999px; }
 #dppCoachConv.tl-full .dpp-conv-status { text-align: center; color: #8a948e; font-size: 12px; font-weight: 500; }
+.tl-ref { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; background: #eef4f0; color: #45584f; font-size: 13.5px; line-height: 1.4; text-align: left; }
+.tl-ref .ms { font-size: 18px; color: #2f6b4f; margin-top: 1px; flex: none; }
+.tl-ref b { display: block; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: #2f6b4f; margin-bottom: 1px; }
+.vk-photo-reply { gap: 9px !important; align-items: center !important; margin-top: 8px !important; padding: 9px 12px !important; border-radius: 14px !important; background: #eef4f0 !important; color: #23382e !important; font-size: 13.5px !important; box-shadow: inset 3px 0 0 #2f6b4f; }
+.vk-photo-reply b { color: #2f6b4f; }
+.vkp-reply { background: #eef4f0 !important; border-radius: 16px !important; box-shadow: inset 3px 0 0 #2f6b4f; }
 #dppCoachConv.tl-full.tl-dark, #dppCoachConv.tl-full.tl-dark .dpp-conv-card, #dppCoachConv.tl-full.tl-dark .dpp-conv-thread, #dppCoachConv.tl-full.tl-dark .dpp-conv-closebar { background: #0d1512 !important; }
 #dppCoachConv.tl-full.tl-dark .dpp-conv-body { color: #e6efe9; }
 #dppCoachConv.tl-full.tl-dark .dpp-conv-head { background: rgba(13,21,18,.92); border-bottom: 1px solid #1b2924; color: #e6efe9; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
@@ -586,6 +592,47 @@ transform: translateX(100%); transition: transform .24s cubic-bezier(.2,.8,.2,1)
 #dppCoachConv.tl-full.tl-dark .tl-hero .chips .ms { font-size: 15px; color: #7cf2b5; }
 #dppCoachConv.tl-full.tl-dark .dpp-conv-head .tl-close { display: inline-flex; align-items: center; gap: 4px; }
 #dppCoachConv.tl-full.tl-dark .dpp-conv-head .tl-close .ms { font-size: 16px; }
+#dppCoachConv.tl-full.tl-dark .tl-card { background: #141f1b; border: 1px solid #22332b; border-radius: 22px; overflow: hidden; align-self: stretch; margin: 4px 0; flex: none; }
+#dppCoachConv.tl-full.tl-dark .tl-card.wait { border-color: #2f6b50; box-shadow: 0 0 0 1px #2f6b50, 0 10px 30px -18px rgba(62,207,142,.6); }
+#dppCoachConv.tl-full.tl-dark .tl-card-hd { display: flex; align-items: center; gap: 8px; padding: 11px 13px 0; }
+#dppCoachConv.tl-full.tl-dark .tl-card-hd .k { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: #1d2e27; color: #7cf2b5; flex: none; }
+#dppCoachConv.tl-full.tl-dark .tl-card-hd .k .ms { font-size: 17px; }
+#dppCoachConv.tl-full.tl-dark .tl-card-hd b { font-size: 14px; color: #e6efe9; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dppCoachConv.tl-full.tl-dark .tl-card-hd small { color: #6f8a7d; font-size: 12px; flex: none; }
+#dppCoachConv.tl-full.tl-dark .tl-card-hd .st { margin-left: auto; flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; padding: 4px 9px; border-radius: 999px; background: #16302a; color: #7cf2b5; }
+#dppCoachConv.tl-full.tl-dark .tl-card.wait .tl-card-hd .st { background: #3a2d10; color: #ffcf6b; }
+#dppCoachConv.tl-full.tl-dark .tl-card:not(.wait):not(.done) .tl-card-hd .st { background: #1a2420; color: #6f8a7d; }
+#dppCoachConv.tl-full.tl-dark .dpp-conv-msg.tl-in-card { max-width: none !important; width: 100%; background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0; padding: 8px 13px 2px; }
+#dppCoachConv.tl-full.tl-dark .dpp-conv-msg.tl-in-card > em, #dppCoachConv.tl-full.tl-dark .dpp-conv-msg.tl-in-card > small { display: none; }
+#dppCoachConv.tl-full.tl-dark .dpp-conv-msg.tl-in-card img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 16px; margin-bottom: 6px; }
+#dppCoachConv.tl-full.tl-dark .dpp-conv-msg.tl-in-card.tl-big img { max-height: none; object-fit: contain; }
+#dppCoachConv.tl-full.tl-dark .dpp-conv-msg.tl-in-card .tl-exring { margin-bottom: 2px; }
+#dppCoachConv.tl-full.tl-dark .tl-card-act { padding: 10px 13px 13px; display: grid; gap: 9px; }
+#dppCoachConv.tl-full.tl-dark .tl-rx { display: flex; gap: 6px; }
+#dppCoachConv.tl-full.tl-dark .tl-rx .dpp-ph-react { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 0 6px !important; border-radius: 12px !important; background: #1a2823 !important; border: 0 !important; color: #c9e9d8 !important; font: 600 11px Inter, sans-serif !important; }
+#dppCoachConv.tl-full.tl-dark .tl-rx .dpp-ph-react .ms { font-size: 20px; color: #7cf2b5; }
+#dppCoachConv.tl-full.tl-dark .tl-rx .dpp-ph-react.tl-on { background: #3ecf8e !important; color: #05261a !important; }
+#dppCoachConv.tl-full.tl-dark .tl-rx .dpp-ph-react.tl-on .ms { color: #05261a; }
+#dppCoachConv.tl-full.tl-dark .tl-sugs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+#dppCoachConv.tl-full.tl-dark .tl-sugs::-webkit-scrollbar { display: none; }
+#dppCoachConv.tl-full.tl-dark .tl-sug { flex: none; font: 500 12.5px Inter, sans-serif; padding: 7px 12px; border-radius: 999px; border: 1px solid #2a3f36; background: transparent; color: #c9e9d8; white-space: nowrap; }
+#dppCoachConv.tl-full.tl-dark .tl-card-act .tl-phr-row { display: flex; gap: 8px; align-items: center; }
+#dppCoachConv.tl-full.tl-dark .tl-card-act input { flex: 1; min-width: 0; height: 42px; border-radius: 21px; background: #1a2823; border: 1px solid #2a3f36; color: #e6efe9; padding: 0 15px; font: 15px Inter, sans-serif; outline: 0; }
+#dppCoachConv.tl-full.tl-dark .tl-card-act input::placeholder { color: #6f8a7d; }
+#dppCoachConv.tl-full.tl-dark .tl-card-act .dpp-ph-send, #dppCoachConv.tl-full.tl-dark .tl-card-send { width: 42px !important; height: 42px; flex: none; border-radius: 50% !important; padding: 0 !important; display: grid; place-items: center; background: linear-gradient(135deg,#7cf2b5,#3ecf8e) !important; color: #05261a !important; border: 0 !important; }
+#dppCoachConv.tl-full.tl-dark .tl-card-act .ms { font-size: 20px; }
+#dppCoachConv.tl-full.tl-dark .tl-card-ans { margin: 8px 13px 13px; padding: 9px 12px; border-radius: 14px; background: linear-gradient(135deg,rgba(124,242,181,.14),rgba(62,207,142,.08)); border: 1px solid #2a5a45; font-size: 14px; line-height: 1.4; color: #e6efe9; }
+#dppCoachConv.tl-full.tl-dark .tl-card-ans small { display: block; color: #7cf2b5; font-size: 11px; font-weight: 700; margin-bottom: 3px; letter-spacing: .03em; }
+#dppCoachConv.tl-full.tl-dark .tl-phr-moved { display: none !important; }
+#dppCoachConv.tl-full.tl-dark .dpp-conv-msg.me[hidden] { display: none !important; }
+#dppCoachConv.tl-full.tl-dark .tl-tabs { margin-left: auto; display: flex; gap: 3px; background: #16231e; border-radius: 999px; padding: 3px; flex: none; }
+#dppCoachConv.tl-full.tl-dark .tl-tabs button { border: 0; background: transparent; color: #9fd9bb; font: 600 12px Inter, sans-serif; padding: 6px 10px; border-radius: 999px; }
+#dppCoachConv.tl-full.tl-dark .tl-tabs button.on { background: #3ecf8e; color: #05261a; }
+#dppCoachConv.tl-full.tl-dark .tl-tabs + .tl-close { margin-left: 6px; width: 36px; height: 36px; padding: 0 !important; justify-content: center; font-size: 0 !important; }
+#dppCoachConv.tl-full.tl-dark .tl-tabs + .tl-close .ms { font-size: 18px !important; }
+#dppCoachConv.tl-full.tl-dark .dpp-conv-head b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dppCoachConv.tl-full.tl-dark.tl-only-wait .dpp-conv-thread > *:not(.tl-card.wait) { display: none !important; }
+#dppCoachConv.tl-full.tl-dark.tl-only-wait .dpp-conv-thread > .tl-card.wait { display: block !important; }
 #dppCoachConv.tl-full.tl-dark .tlm-media audio { color-scheme: dark; max-width: 230px; height: 38px; margin-top: 4px; display: block; }
 #dppCoachConv.tl-full.tl-dark .dpp-conv-msg.me .tlm-media audio { color-scheme: light; }
 #dppCoachConv.tl-full.tl-dark .tlm-media img { border-radius: 14px; max-width: 100%; display: block; margin-top: 4px; }
@@ -26814,6 +26861,80 @@ let stick=true;
 const toBottom=()=>{if(stick)thread.scrollTop=thread.scrollHeight;};
 toBottom();
 requestAnimationFrame(toBottom);
+{
+const W2=document.getElementById("dppCoachConv");
+if(W2&&W2.classList.contains("tl-full")){
+const closedPh=coachPhotosClosed();
+const RX={bra:["thumb_up","Bra!"],fint:["sentiment_satisfied","Fint"],juster:["tune","Juster litt"]};
+const SUG_FOOD=["Godt valg!","Fin porsjon","Legg gjerne til litt protein","Mer grønt neste gang"];
+const SUG_TRAIN=["Sterkt!","Hold vekta neste gang","Prøv litt lettere neste gang","Si fra hvis det gjør vondt"];
+const els=[...thread.querySelectorAll(".dpp-conv-msg.them")];
+const evs=g.events.filter(ev=>ev.who!=="coach");
+const meBubbles=[...thread.querySelectorAll(".dpp-conv-msg.me")];
+const hideMe=txt=>{const t=String(txt||"").trim();if(!t)return;const b=meBubbles.find(x=>!x.hidden&&(x.querySelector("span")||x).textContent.trim()===t);if(b)b.hidden=true;};
+let waiting=0;
+els.forEach((el,i)=>{
+const ev=evs[i];if(!ev)return;
+const isPhoto=!!ev.photo,isNote=!isPhoto&&ev.kind==="note";
+if(!isPhoto&&!isNote)return;
+const ph=ev.photo;
+const answered=isPhoto?!!(ph.coach_reaction||ph.coach_comment):!!(ev.task&&(ev.task.reply||(Array.isArray(ev.task.replies)&&ev.task.replies.length)));
+const open=isPhoto?!answered&&!closedPh.has(ph.id):!!(ev.task&&!(Array.isArray(ev.task.doneDates)&&ev.task.doneDates.length));
+if(open)waiting++;
+const title=isPhoto?String(ph.meal_title||"Matbilde").replace(/^matbilde\s*·?\s*/i,"")||"Matbilde":String(ev.title||"").replace(/^notat (om|på)\s*/i,"").trim()||"Notat";
+const card=document.createElement("div");card.className="tl-card"+(open?" wait":"")+(answered?" done":"");
+card.innerHTML='<div class="tl-card-hd"><span class="k"><i class="ms">'+(isPhoto?"restaurant":"fitness_center")+'</i></span><b></b><small></small><span class="st">'+(open?"VENTER":answered?"BESVART":"AVSLUTTET")+'</span></div>';
+card.querySelector("b").textContent=title.charAt(0).toUpperCase()+title.slice(1);
+card.querySelector("small").textContent="· "+convWhen(ev.at);
+el.parentNode.insertBefore(card,el);card.appendChild(el);el.classList.add("tl-in-card");
+const phr=card.nextElementSibling&&card.nextElementSibling.matches(".tl-phr")?card.nextElementSibling:null;
+if(answered){
+const txt=isPhoto?[RX[ph.coach_reaction]?RX[ph.coach_reaction][1]:"",ph.coach_comment||""].filter(Boolean).join(" · "):String(ev.task.reply||(ev.task.replies[ev.task.replies.length-1]||{}).text||"");
+const ans=document.createElement("div");ans.className="tl-card-ans";
+ans.innerHTML='<small><span>Ditt svar</span></small><div></div>';ans.querySelector("div").textContent=txt;
+card.appendChild(ans);
+if(isPhoto){const nx=card.nextElementSibling;if(nx&&nx.matches(".dpp-conv-msg.me"))nx.hidden=true;}
+else(Array.isArray(ev.task.replies)&&ev.task.replies.length?ev.task.replies:[{text:ev.task.reply}]).forEach(r=>hideMe(r.text));
+}
+if(!open)return;
+const act=document.createElement("div");act.className="tl-card-act";
+const sug=(isPhoto?SUG_FOOD:SUG_TRAIN).map(t=>'<button type="button" class="tl-sug"></button>').join("");
+if(isPhoto&&phr){
+act.innerHTML='<div class="tl-rx"></div><div class="tl-sugs">'+sug+'</div>';
+const rxBox=act.querySelector(".tl-rx");
+phr.querySelectorAll(".dpp-ph-react").forEach(b=>{const r=RX[b.dataset.react];if(r)b.innerHTML='<i class="ms">'+r[0]+'</i><span>'+r[1]+'</span>';rxBox.appendChild(b);b.addEventListener("click",()=>{const was=b.classList.contains("tl-on");rxBox.querySelectorAll(".dpp-ph-react").forEach(x=>{x.classList.remove("tl-on");x.classList.remove("on");});if(!was)b.classList.add("tl-on","on");});});
+const row=phr.querySelector(".tl-phr-row");act.appendChild(row);
+const inp=row.querySelector(".dpp-ph-cmt");if(inp)inp.placeholder="Skriv et svar til bildet …";
+const sb=row.querySelector(".dpp-ph-send");if(sb)sb.innerHTML='<i class="ms">send</i>';
+act.querySelectorAll(".tl-sug").forEach((b,k)=>{b.textContent=SUG_FOOD[k];b.addEventListener("click",()=>{inp.value=SUG_FOOD[k];inp.focus();});});
+phr.classList.add("tl-phr-moved");phr.hidden=true;
+card.appendChild(act);
+}else if(isNote&&g.memberId){
+act.innerHTML='<div class="tl-sugs">'+sug+'</div><div class="tl-phr-row"><input class="tl-card-in" maxlength="400" placeholder="Skriv et svar …"><button type="button" class="tl-card-send" aria-label="Send"><i class="ms">send</i></button></div>';
+const inp=act.querySelector(".tl-card-in");
+act.querySelectorAll(".tl-sug").forEach((b,k)=>{b.textContent=SUG_TRAIN[k];b.addEventListener("click",e=>{e.stopPropagation();inp.value=SUG_TRAIN[k];inp.focus();});});
+const go=()=>{
+const v=inp.value.trim();if(!v){inp.focus();return;}
+const ta=body.querySelector(".dpp-conv-row textarea"),btn=body.querySelector(".dpp-conv-send");if(!ta||!btn||btn.disabled)return;
+if(!el.classList.contains("picked"))el.click();
+ta.value=v;btn.click();inp.value="";inp.disabled=true;
+};
+act.querySelector(".tl-card-send").addEventListener("click",e=>{e.stopPropagation();go();});
+inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go();}});
+inp.addEventListener("click",e=>e.stopPropagation());
+card.appendChild(act);
+}
+});
+const hd=body.querySelector(".dpp-conv-head");
+if(hd&&waiting){
+const tabs=document.createElement("div");tabs.className="tl-tabs";
+tabs.innerHTML='<button type="button" data-f="w">Venter '+waiting+'</button><button type="button" data-f="a" class="on">Alt</button>';
+const cl=hd.querySelector(".tl-close");hd.insertBefore(tabs,cl||null);
+tabs.addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));W2.classList.toggle("tl-only-wait",b.dataset.f==="w");thread.scrollTop=0;});
+}
+W2.classList.remove("tl-only-wait");
+}
+}
 {const W=document.getElementById("dppCoachConv");if(W&&W.classList.contains("tl-full"))W.classList.add("tl-dark");
 const nm=String(g.name||"?").trim();
 const ini=nm.split(/\s+/).filter(Boolean).map((w,i,a)=>i===0||i===a.length-1?w.charAt(0):"").join("").toUpperCase();
@@ -27270,7 +27391,7 @@ return`<article class="dpp-msg-arch-item t-${tone}">
             <div class="dpp-msg-arch-in">
               ${g.hello?`<h4>${escapeExHtml(String(g.hello))}</h4>`:""}
               ${text?`<div class="dpp-msg-bubble">${escapeExHtml(text)}</div>`:""}
-              ${g.intro&&msgLinesHtml(g.lines)?`<div class="dpp-msg-intro">${escapeExHtml(String(g.intro))}</div>`:(g.intro&&g.reply?`<div class="dpp-msg-intro" style="text-transform:none;letter-spacing:0;font-weight:700;">${escapeExHtml(String(g.intro))}</div>`:"")}
+              ${g.intro&&msgLinesHtml(g.lines)?`<div class="dpp-msg-intro">${escapeExHtml(String(g.intro))}</div>`:(g.intro&&g.reply?(/^Svar på: /.test(String(g.intro))?`<div class="tl-ref"><i class="ms">reply</i><div><b>Du skrev</b>${escapeExHtml(String(g.intro).replace(/^Svar på: /,""))}</div></div>`:`<div class="dpp-msg-intro" style="text-transform:none;letter-spacing:0;font-weight:700;">${escapeExHtml(String(g.intro))}</div>`):"")}
               ${msgLinesHtml(g.lines)}
             </div>
           </article>`;
@@ -27357,7 +27478,7 @@ wrap.innerHTML=`
               <div class="dpp-chat-stack">
                 <div class="dpp-chat-b dpp-chat-hello">${escapeExHtml(helloTxt)}</div>
                 ${greeting.text?`<div class="dpp-chat-b">${escapeExHtml(greeting.text)}</div>`:""}
-                ${items.length||greeting.intro?`<div class="dpp-chat-b dpp-chat-card">${greeting.intro?`<div class="dpp-chat-intro">${escapeExHtml(greeting.intro)}</div>`:""}${msgLinesHtml(items)}</div>`:""}
+                ${items.length||greeting.intro?`<div class="dpp-chat-b dpp-chat-card">${greeting.intro?(/^Svar på: /.test(greeting.intro)?`<div class="tl-ref"><i class="ms">reply</i><div><b>Du skrev</b>${escapeExHtml(greeting.intro.replace(/^Svar på: /,""))}</div></div>`:`<div class="dpp-chat-intro">${escapeExHtml(greeting.intro)}</div>`):""}${msgLinesHtml(items)}</div>`:""}
                 ${asks.map(q=>`<div class="dpp-chat-b">${escapeExHtml(q)}</div>`).join("")}
                 ${showReact?`<div class="dpp-chat-reacts" role="group" aria-label="Reager på meldingen">${MSG_REACTIONS.map(r=>`<button type="button" data-react="${r}" aria-label="Reager med ${r}">${r}</button>`).join("")}</div>`:""}
               </div>
