@@ -190,6 +190,11 @@ transform: translateY(100%); transition: transform .28s cubic-bezier(.2,.9,.3,1)
 .ptc-send { width: 40px; height: 40px; border-radius: 50%; border: 0; background: #386d58; color: #ffffff; display: grid; place-items: center; flex: none; padding: 0; transition: opacity .15s, transform .15s; }
 .ptc-send:disabled { opacity: .35; } .ptc-send:not(:disabled):active { transform: scale(.92); }
 .ptc-send svg { width: 19px; height: 19px; fill: currentColor; margin-left: 2px; }
+.ptc-thx { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 10px 40px; }
+.ptc-thx button { border: 1px solid rgba(0,0,0,.1); background: #fff; border-radius: 999px; padding: 6px 12px; font: 600 13.5px Inter, -apple-system, sans-serif; color: inherit; cursor: pointer; }
+.ptc-thx button:first-child { padding: 6px 14px; }
+.ptc-thx button:active { transform: scale(.94); }
+.ptc-thx-done { font-size: 12px; opacity: .6; }
 .ptc-q { display: block; margin: 0 0 8px; padding: 7px 10px 8px 11px; border-radius: 12px; background: rgba(0,0,0,.055); box-shadow: inset 3px 0 0 rgba(0,0,0,.22); font-size: .88em; line-height: 1.35; white-space: normal; opacity: 1; }
 .ptc-q b { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; opacity: .6; margin-bottom: 2px; }
 .ptc-row.me .ptc-q { background: rgba(255,255,255,.16); box-shadow: inset 3px 0 0 rgba(255,255,255,.55); }
@@ -388,6 +393,11 @@ body .ms-stat { border-radius: 8px; }
 body .tl-row .ms:first-child { border-radius: 8px; }
 body .tl-share { border-radius: 10px; } body .tl-share button, body .ms-reply { border-radius: 8px; }
 body .tl-btn { border-radius: 8px; }
+.ptc-thx { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 10px 40px; }
+.ptc-thx button { border: 1px solid rgba(0,0,0,.1); background: #fff; border-radius: 999px; padding: 6px 12px; font: 600 13.5px Inter, -apple-system, sans-serif; color: inherit; cursor: pointer; }
+.ptc-thx button:first-child { padding: 6px 14px; }
+.ptc-thx button:active { transform: scale(.94); }
+.ptc-thx-done { font-size: 12px; opacity: .6; }
 .ptc-q { display: block; margin: 0 0 8px; padding: 7px 10px 8px 11px; border-radius: 12px; background: rgba(0,0,0,.055); box-shadow: inset 3px 0 0 rgba(0,0,0,.22); font-size: .88em; line-height: 1.35; white-space: normal; opacity: 1; }
 .ptc-q b { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; opacity: .6; margin-bottom: 2px; }
 .ptc-row.me .ptc-q { background: rgba(255,255,255,.16); box-shadow: inset 3px 0 0 rgba(255,255,255,.55); }
@@ -621,6 +631,12 @@ transform: translateX(100%); transition: transform .24s cubic-bezier(.2,.8,.2,1)
 #dppCoachConv.tl-full.tl-dark .tl-sugs::-webkit-scrollbar { display: none; }
 #dppCoachConv.tl-full.tl-dark .tl-sug { flex: none; font: 500 12.5px Inter, sans-serif; padding: 7px 12px; border-radius: 999px; border: 1px solid #2a3f36; background: transparent; color: #c9e9d8; white-space: nowrap; }
 #dppCoachConv.tl-full.tl-dark .tl-card-act .tl-phr-row { display: flex; gap: 8px; align-items: center; }
+#dppCoachConv.tl-full.tl-dark .tl-sug.own { border-color: #3ecf8e; color: #e6efe9; display: inline-flex; align-items: center; gap: 4px; }
+#dppCoachConv.tl-full.tl-dark .tl-sug .ms { font-size: 15px !important; color: #7cf2b5; }
+#dppCoachConv.tl-full.tl-dark .tl-sug-save { display: inline-flex; align-items: center; gap: 4px; border-style: dashed; color: #9fd9bb; }
+#dppCoachConv.tl-full.tl-dark .dpp-conv-msg.tl-react { align-self: center; max-width: 92% !important; display: flex; align-items: center; gap: 6px; background: transparent !important; border: 0 !important; padding: 2px 8px !important; font-size: 12.5px; color: #8aa598; box-shadow: none !important; }
+#dppCoachConv.tl-full.tl-dark .dpp-conv-msg.tl-react .ms { font-size: 15px; color: #ff7a8a; }
+.dpp-conv-msg.tl-react { align-self: center; font-size: 12.5px; opacity: .8; }
 #dppCoachConv.tl-full.tl-dark .tl-card-act input { flex: 1; min-width: 0; height: 42px; border-radius: 21px; background: #1a2823; border: 1px solid #2a3f36; color: #e6efe9; padding: 0 15px; font: 15px Inter, sans-serif; outline: 0; }
 #dppCoachConv.tl-full.tl-dark .tl-card-act input::placeholder { color: #6f8a7d; }
 #dppCoachConv.tl-full.tl-dark .tl-card-act .dpp-ph-send, #dppCoachConv.tl-full.tl-dark .tl-card-send { width: 42px !important; height: 42px; flex: none; border-radius: 50% !important; padding: 0 !important; display: grid; place-items: center; background: linear-gradient(135deg,#7cf2b5,#3ecf8e) !important; color: #05261a !important; border: 0 !important; }
@@ -902,6 +918,21 @@ if(last.me)h+='<div class="ptc-st">'+(last.pending?"Sender …":"Sendt "+hm(new 
 if(list._h===h)return;list._h=h;
 var atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<80;
 list.innerHTML=h;setTimeout(tlLoadMedia,0);
+(function(){
+var lastMsg=msgs[msgs.length-1];if(!lastMsg||lastMsg.me||lastMsg.pending)return;
+var rows=list.querySelectorAll('.ptc-row:not(.me)'),lastRow=rows[rows.length-1];if(!lastRow)return;
+var key='tl_chat_thx:'+ID,done=get(key,{}),mid=String(lastMsg.id||lastMsg.at||'');
+var box=document.createElement('div');box.className='ptc-thx';
+var shown=function(t){box.innerHTML='<span class="ptc-thx-done">Du reagerte med '+esc(t)+'</span>';};
+if(done[mid])shown(done[mid]);
+else box.innerHTML='<button type="button" data-t="❤️">❤️ Takk!</button><button type="button" data-t="👍">👍</button><button type="button" data-t="💪">💪</button><button type="button" data-t="🙏">🙏</button>';
+lastRow.insertAdjacentElement('afterend',box);
+box.addEventListener('click',function(e){
+var b=e.target.closest('[data-t]');if(!b)return;var t=b.dataset.t;
+done[mid]=t;put(key,done);shown(t);
+rpc('send_to_coach',{p_member_id:ID,p_member_name:m.name||'',p_kind:'message',p_title:'reagerte på svaret ditt',p_text:t==='❤️'?'❤️ Takk!':t,p_ref:'chat-thx-'+mid.replace(/[^A-Za-z0-9_-]/g,'').slice(-60)}).catch(function(){});
+});
+})();
 if(atBottom||list.dataset.first!=="1"){list.scrollTop=list.scrollHeight;list.dataset.first="1";}
 }
 var sending=false;

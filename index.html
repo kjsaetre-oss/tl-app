@@ -190,6 +190,11 @@ transform: translateY(100%); transition: transform .28s cubic-bezier(.2,.9,.3,1)
 .ptc-send { width: 40px; height: 40px; border-radius: 50%; border: 0; background: #386d58; color: #ffffff; display: grid; place-items: center; flex: none; padding: 0; transition: opacity .15s, transform .15s; }
 .ptc-send:disabled { opacity: .35; } .ptc-send:not(:disabled):active { transform: scale(.92); }
 .ptc-send svg { width: 19px; height: 19px; fill: currentColor; margin-left: 2px; }
+.ptc-thx { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 10px 40px; }
+.ptc-thx button { border: 1px solid rgba(0,0,0,.1); background: #fff; border-radius: 999px; padding: 6px 12px; font: 600 13.5px Inter, -apple-system, sans-serif; color: inherit; cursor: pointer; }
+.ptc-thx button:first-child { padding: 6px 14px; }
+.ptc-thx button:active { transform: scale(.94); }
+.ptc-thx-done { font-size: 12px; opacity: .6; }
 .ptc-q { display: block; margin: 0 0 8px; padding: 7px 10px 8px 11px; border-radius: 12px; background: rgba(0,0,0,.055); box-shadow: inset 3px 0 0 rgba(0,0,0,.22); font-size: .88em; line-height: 1.35; white-space: normal; opacity: 1; }
 .ptc-q b { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; opacity: .6; margin-bottom: 2px; }
 .ptc-row.me .ptc-q { background: rgba(255,255,255,.16); box-shadow: inset 3px 0 0 rgba(255,255,255,.55); }
@@ -388,6 +393,11 @@ body .ms-stat { border-radius: 8px; }
 body .tl-row .ms:first-child { border-radius: 8px; }
 body .tl-share { border-radius: 10px; } body .tl-share button, body .ms-reply { border-radius: 8px; }
 body .tl-btn { border-radius: 8px; }
+.ptc-thx { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 10px 40px; }
+.ptc-thx button { border: 1px solid rgba(0,0,0,.1); background: #fff; border-radius: 999px; padding: 6px 12px; font: 600 13.5px Inter, -apple-system, sans-serif; color: inherit; cursor: pointer; }
+.ptc-thx button:first-child { padding: 6px 14px; }
+.ptc-thx button:active { transform: scale(.94); }
+.ptc-thx-done { font-size: 12px; opacity: .6; }
 .ptc-q { display: block; margin: 0 0 8px; padding: 7px 10px 8px 11px; border-radius: 12px; background: rgba(0,0,0,.055); box-shadow: inset 3px 0 0 rgba(0,0,0,.22); font-size: .88em; line-height: 1.35; white-space: normal; opacity: 1; }
 .ptc-q b { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; opacity: .6; margin-bottom: 2px; }
 .ptc-row.me .ptc-q { background: rgba(255,255,255,.16); box-shadow: inset 3px 0 0 rgba(255,255,255,.55); }
@@ -621,6 +631,12 @@ transform: translateX(100%); transition: transform .24s cubic-bezier(.2,.8,.2,1)
 #dppCoachConv.tl-full.tl-dark .tl-sugs::-webkit-scrollbar { display: none; }
 #dppCoachConv.tl-full.tl-dark .tl-sug { flex: none; font: 500 12.5px Inter, sans-serif; padding: 7px 12px; border-radius: 999px; border: 1px solid #2a3f36; background: transparent; color: #c9e9d8; white-space: nowrap; }
 #dppCoachConv.tl-full.tl-dark .tl-card-act .tl-phr-row { display: flex; gap: 8px; align-items: center; }
+#dppCoachConv.tl-full.tl-dark .tl-sug.own { border-color: #3ecf8e; color: #e6efe9; display: inline-flex; align-items: center; gap: 4px; }
+#dppCoachConv.tl-full.tl-dark .tl-sug .ms { font-size: 15px !important; color: #7cf2b5; }
+#dppCoachConv.tl-full.tl-dark .tl-sug-save { display: inline-flex; align-items: center; gap: 4px; border-style: dashed; color: #9fd9bb; }
+#dppCoachConv.tl-full.tl-dark .dpp-conv-msg.tl-react { align-self: center; max-width: 92% !important; display: flex; align-items: center; gap: 6px; background: transparent !important; border: 0 !important; padding: 2px 8px !important; font-size: 12.5px; color: #8aa598; box-shadow: none !important; }
+#dppCoachConv.tl-full.tl-dark .dpp-conv-msg.tl-react .ms { font-size: 15px; color: #ff7a8a; }
+.dpp-conv-msg.tl-react { align-self: center; font-size: 12.5px; opacity: .8; }
 #dppCoachConv.tl-full.tl-dark .tl-card-act input { flex: 1; min-width: 0; height: 42px; border-radius: 21px; background: #1a2823; border: 1px solid #2a3f36; color: #e6efe9; padding: 0 15px; font: 15px Inter, sans-serif; outline: 0; }
 #dppCoachConv.tl-full.tl-dark .tl-card-act input::placeholder { color: #6f8a7d; }
 #dppCoachConv.tl-full.tl-dark .tl-card-act .dpp-ph-send, #dppCoachConv.tl-full.tl-dark .tl-card-send { width: 42px !important; height: 42px; flex: none; border-radius: 50% !important; padding: 0 !important; display: grid; place-items: center; background: linear-gradient(135deg,#7cf2b5,#3ecf8e) !important; color: #05261a !important; border: 0 !important; }
@@ -26286,7 +26302,7 @@ function coachFirstName(){
 return coachProfile&&coachProfile.name?String(coachProfile.name).split(" ")[0]:"Kjetil";
 }
 function openInboxTasks(){
-return(data.assignedTasks||[]).filter(t=>t.inbox&&!t.removedAt&&!(Array.isArray(t.doneDates)&&t.doneDates.length));
+return(data.assignedTasks||[]).filter(t=>t.inbox&&!t.removedAt&&!(Array.isArray(t.doneDates)&&t.doneDates.length)&&!/ – reagerte på /.test(String(t.title||"")));
 }
 function renderCoachLine(){
 {const c=document.getElementById("ptChat");if(c){c.hidden=!(coachLink.is_coach||coachLink.can_write);if(coachLink.is_coach){window.tlOpenConversations=openCoachConversations;window.tlPlanFor=window.tlPlanFor||((c)=>(id)=>{const x=c.get(id);if(x&&Date.now()-x.t<120000)return x.p;const p=getSupabaseClient().then(cl=>cl.rpc("tl_plan_get",{p_member_id:id}));c.set(id,{t:Date.now(),p});p.catch(()=>c.delete(id));return p;})(new Map());window.tlCoachConversations=coachConversations;c.classList.add("tl-coach-fab");if(window.tlConvRefresh)window.tlConvRefresh();const n=openInboxTasks().length+coachPhotosWaiting().length,d=c.querySelector(".dot");c.classList.toggle("unread",n>0);if(d)d.textContent=n>0?String(n):"";window.TL_COACH_BADGE=true;try{if(n>0){if(navigator.setAppBadge)navigator.setAppBadge(n).catch(()=>{});}else if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{});if(window.caches)caches.open("tl-badge").then(x=>x.put("antall",new Response(String(n)))).catch(()=>{});}catch(e){}}}}
@@ -26741,7 +26757,7 @@ const title=String(t.title||"").replace(name+" – ","").replace("Melding fra "+
 g.events.push({who:"kunde",at,kind:t.inboxKind||"message",title,text:String(t.note||""),task:t});
 const replies=Array.isArray(t.replies)&&t.replies.length?t.replies:(t.reply?[{text:t.reply,at:t.repliedAt||at}]:[]);
 replies.forEach(r=>g.events.push({who:"coach",at:r.at||at,text:String(r.text||"")}));
-if(!(Array.isArray(t.doneDates)&&t.doneDates.length))g.open++;
+if(!(Array.isArray(t.doneDates)&&t.doneDates.length)&&!/^reagerte på /.test(title))g.open++;
 });
 (coachPhotoInbox||[]).forEach(p=>{
 const key=idOfName.get(nameKey(p.member_name))||nameKey(p.member_name);
@@ -26872,6 +26888,22 @@ const closedPh=coachPhotosClosed();
 const RX={bra:["thumb_up","Bra!"],fint:["sentiment_satisfied","Fint"],juster:["tune","Juster litt"]};
 const SUG_FOOD=["Godt valg!","Fin porsjon","Legg gjerne til litt protein","Mer grønt neste gang"];
 const SUG_TRAIN=["Sterkt!","Hold vekta neste gang","Prøv litt lettere neste gang","Si fra hvis det gjør vondt"];
+const QK="tl_coach_quick_v1";const qGet=()=>{try{return JSON.parse(localStorage.getItem(QK)||"{}")||{};}catch(e){return{};}};
+const tlSugs=(box,kind,inp,defs)=>{if(!box||!inp)return;
+const paint=()=>{const own=(qGet()[kind]||[]).slice(0,12);
+box.innerHTML=own.map((t,k)=>"<button type=\"button\" class=\"tl-sug own\" data-o=\""+k+"\"><i class=\"ms\">bookmark</i></button>").join("")+defs.map((t,k)=>"<button type=\"button\" class=\"tl-sug\" data-d=\""+k+"\"></button>").join("")+"<button type=\"button\" class=\"tl-sug tl-sug-save\"><i class=\"ms\">bookmark_add</i>Lagre</button>";
+box.querySelectorAll("[data-o]").forEach(b=>b.appendChild(document.createTextNode(own[+b.dataset.o])));
+box.querySelectorAll("[data-d]").forEach(b=>{b.textContent=defs[+b.dataset.d];});
+};
+paint();
+let hold=null;
+box.addEventListener("pointerdown",e=>{const b=e.target.closest("[data-o]");if(!b)return;hold=setTimeout(()=>{hold="done";const t=(qGet()[kind]||[])[+b.dataset.o]||"";if(confirm("Fjerne hurtigsvaret «"+t+"»?")){const q=qGet();q[kind]=(q[kind]||[]).filter(x=>x!==t);try{localStorage.setItem(QK,JSON.stringify(q));}catch(x){}paint();}},650);});
+["pointerup","pointerleave","pointercancel"].forEach(ev=>box.addEventListener(ev,()=>{if(hold&&hold!=="done")clearTimeout(hold);}));
+box.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest(".tl-sug");if(!b)return;
+if(hold==="done"){hold=null;return;}hold=null;
+if(b.classList.contains("tl-sug-save")){const v=inp.value.trim();if(!v){inp.focus();inp.placeholder="Skriv svaret du vil lagre …";return;}const q=qGet();q[kind]=[v].concat((q[kind]||[]).filter(x=>x!==v)).slice(0,12);try{localStorage.setItem(QK,JSON.stringify(q));}catch(x){}paint();return;}
+inp.value=b.textContent.replace(/^bookmark/,"").trim();inp.focus();});
+};
 const els=[...thread.querySelectorAll(".dpp-conv-msg.them")];
 const evs=g.events.filter(ev=>ev.who!=="coach");
 const meBubbles=[...thread.querySelectorAll(".dpp-conv-msg.me")];
@@ -26880,6 +26912,7 @@ let waiting=0;
 els.forEach((el,i)=>{
 const ev=evs[i];if(!ev)return;
 const isPhoto=!!ev.photo,isNote=!isPhoto&&ev.kind==="note";
+if(/^reagerte på /.test(String(ev.title||""))){el.classList.add("tl-react");el.classList.remove("can-reply");el.innerHTML="<i class=\"ms\">favorite</i><span></span>";el.querySelector("span").textContent=String(g.name||"").split(" ")[0]+" "+String(ev.text||"").trim()+" · "+String(ev.title).replace(/^reagerte /,"")+" · "+convWhen(ev.at);return;}
 if(!isPhoto&&!isNote)return;
 const ph=ev.photo;
 const answered=isPhoto?!!(ph.coach_reaction||ph.coach_comment):!!(ev.task&&(ev.task.reply||(Array.isArray(ev.task.replies)&&ev.task.replies.length)));
@@ -26912,7 +26945,7 @@ const inp=row.querySelector(".dpp-ph-cmt");if(inp)inp.placeholder="Skriv et svar
 const sb=row.querySelector(".dpp-ph-send");if(sb)sb.innerHTML='<i class="ms">send</i>';
 act.querySelectorAll(".tl-sug").forEach((b,k)=>{b.textContent=SUG_FOOD[k];b.addEventListener("click",()=>{inp.value=SUG_FOOD[k];inp.focus();});});
 phr.classList.add("tl-phr-moved");phr.hidden=true;
-card.appendChild(act);
+tlSugs(act.querySelector(".tl-sugs"),"food",act.querySelector("input"),SUG_FOOD);card.appendChild(act);
 }else if(isNote&&g.memberId){
 act.innerHTML='<div class="tl-sugs">'+sug+'</div><div class="tl-phr-row"><input class="tl-card-in" maxlength="400" placeholder="Skriv et svar …"><button type="button" class="tl-card-send" aria-label="Send"><i class="ms">send</i></button></div>';
 const inp=act.querySelector(".tl-card-in");
@@ -26926,7 +26959,7 @@ ta.value=v;btn.click();inp.value="";inp.disabled=true;
 act.querySelector(".tl-card-send").addEventListener("click",e=>{e.stopPropagation();go();});
 inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go();}});
 inp.addEventListener("click",e=>e.stopPropagation());
-card.appendChild(act);
+tlSugs(act.querySelector(".tl-sugs"),"train",act.querySelector("input"),SUG_TRAIN);card.appendChild(act);
 }
 });
 const hd=body.querySelector(".dpp-conv-head");
@@ -28273,6 +28306,21 @@ if(last.me)h+='<div class="ptc-st">'+(last.pending?"Sender …":"Sendt "+hm(new 
 if(list._h===h)return;list._h=h;
 var atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<80;
 list.innerHTML=h;setTimeout(tlLoadMedia,0);
+(function(){
+var lastMsg=msgs[msgs.length-1];if(!lastMsg||lastMsg.me||lastMsg.pending)return;
+var rows=list.querySelectorAll('.ptc-row:not(.me)'),lastRow=rows[rows.length-1];if(!lastRow)return;
+var key='tl_chat_thx:'+ID,done=get(key,{}),mid=String(lastMsg.id||lastMsg.at||'');
+var box=document.createElement('div');box.className='ptc-thx';
+var shown=function(t){box.innerHTML='<span class="ptc-thx-done">Du reagerte med '+esc(t)+'</span>';};
+if(done[mid])shown(done[mid]);
+else box.innerHTML='<button type="button" data-t="❤️">❤️ Takk!</button><button type="button" data-t="👍">👍</button><button type="button" data-t="💪">💪</button><button type="button" data-t="🙏">🙏</button>';
+lastRow.insertAdjacentElement('afterend',box);
+box.addEventListener('click',function(e){
+var b=e.target.closest('[data-t]');if(!b)return;var t=b.dataset.t;
+done[mid]=t;put(key,done);shown(t);
+rpc('send_to_coach',{p_member_id:ID,p_member_name:m.name||'',p_kind:'message',p_title:'reagerte på svaret ditt',p_text:t==='❤️'?'❤️ Takk!':t,p_ref:'chat-thx-'+mid.replace(/[^A-Za-z0-9_-]/g,'').slice(-60)}).catch(function(){});
+});
+})();
 if(atBottom||list.dataset.first!=="1"){list.scrollTop=list.scrollHeight;list.dataset.first="1";}
 }
 var sending=false;
