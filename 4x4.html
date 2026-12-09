@@ -1551,6 +1551,9 @@ return'<button type="button" class="tcl-row'+(g.open?" new":"")+'" data-key="'+e
 }
 function close(){if(!box)return;var b=box;box=null;b.classList.remove("show");document.documentElement.style.overflow="";setTimeout(function(){b.remove();},220);}
 window.tlConvRefresh=paint;
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&window.tlLoadCoachPhotos)window.tlLoadCoachPhotos();});
+window.addEventListener("focus",function(){if(window.tlLoadCoachPhotos)window.tlLoadCoachPhotos();});
+setInterval(function(){if(!document.hidden&&window.tlLoadCoachPhotos&&(box||document.getElementById("dppCoachConv")))window.tlLoadCoachPhotos();},30000);
 function pushState(){
 var n=navigator,can=window.isSecureContext&&"Notification"in window&&"serviceWorker"in n&&"PushManager"in window;
 var standalone=n.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
@@ -1597,6 +1600,7 @@ window.tlCoachPushOn(function(ok){var v=document.getElementById("msPushV");if(v&
 },true);
 window.tlShowConvList=function(){
 if(!window.tlCoachConversations)return;
+if(window.tlLoadCoachPhotos)window.tlLoadCoachPhotos();
 if(box){paint();return;}
 box=document.createElement("div");box.className="tcl";box.setAttribute("role","dialog");box.setAttribute("aria-label","Samtaler");
 box.innerHTML='<div class="tcl-head"><button type="button" class="tcl-x" aria-label="Lukk"><span class="ms">arrow_back</span></button><b>Samtaler</b></div>'
