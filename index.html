@@ -26338,7 +26338,7 @@ function openInboxTasks(){
 return(data.assignedTasks||[]).filter(t=>t.inbox&&!t.removedAt&&!(Array.isArray(t.doneDates)&&t.doneDates.length)&&!/ – reagerte på /.test(String(t.title||"")));
 }
 function renderCoachLine(){
-{const c=document.getElementById("ptChat");if(c){c.hidden=!(coachLink.is_coach||coachLink.can_write);if(coachLink.is_coach){window.tlOpenConversations=openCoachConversations;window.tlLoadCoachPhotos=window.tlLoadCoachPhotos||((last)=>()=>{if(Date.now()-last<8000)return;last=Date.now();loadCoachPhotoInbox().then(renderCoachLine).catch(()=>{});})(0);window.tlPlanFor=window.tlPlanFor||((c)=>(id)=>{const x=c.get(id);if(x&&Date.now()-x.t<120000)return x.p;const p=getSupabaseClient().then(cl=>cl.rpc("tl_plan_get",{p_member_id:id}));c.set(id,{t:Date.now(),p});p.catch(()=>c.delete(id));return p;})(new Map());window.tlCoachConversations=coachConversations;c.classList.add("tl-coach-fab");if(window.tlConvRefresh)window.tlConvRefresh();const n=openInboxTasks().length+coachPhotosWaiting().length,d=c.querySelector(".dot");c.classList.toggle("unread",n>0);if(d)d.textContent=n>0?String(n):"";window.TL_COACH_BADGE=true;try{if(n>0){if(navigator.setAppBadge)navigator.setAppBadge(n).catch(()=>{});}else if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{});if(window.caches)caches.open("tl-badge").then(x=>x.put("antall",new Response(String(n)))).catch(()=>{});}catch(e){}}}}
+{const c=document.getElementById("ptChat");if(c){c.hidden=!(coachLink.is_coach||coachLink.can_write);if(coachLink.is_coach){window.tlOpenConversations=openCoachConversations;window.tlLogPhotoReply=window.tlLogPhotoReply||((id,reaction,comment)=>{try{const p=(coachPhotoInbox||[]).find(x=>x.id===id);if(!p||!p.member_id)return;const kind=(VK_MEAL[p.meal_kind]||{}).label||"Matbilde";const what="Matbildet ditt · "+(p.meal_title&&p.meal_title!==kind?p.meal_title:kind)+(p.note?" – "+String(p.note).replace(/\s+/g," ").slice(0,60):"");const text=[MEAL_REACTIONS[reaction]||"",comment||""].filter(Boolean).join(" ");if(!text)return;getSupabaseClient().then(cl=>cl.rpc("tl_log_coach_reply",{p_member_id:p.member_id,p_content:{id:"coach-reply-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text,intro:"Svar på: «"+what+"»",photoId:id}})).catch(()=>{});}catch(e){}});window.tlLoadCoachPhotos=window.tlLoadCoachPhotos||((last)=>()=>{if(Date.now()-last<8000)return;last=Date.now();loadCoachPhotoInbox().then(renderCoachLine).catch(()=>{});})(0);window.tlPlanFor=window.tlPlanFor||((c)=>(id)=>{const x=c.get(id);if(x&&Date.now()-x.t<120000)return x.p;const p=getSupabaseClient().then(cl=>cl.rpc("tl_plan_get",{p_member_id:id}));c.set(id,{t:Date.now(),p});p.catch(()=>c.delete(id));return p;})(new Map());window.tlCoachConversations=coachConversations;c.classList.add("tl-coach-fab");if(window.tlConvRefresh)window.tlConvRefresh();const n=openInboxTasks().length+coachPhotosWaiting().length,d=c.querySelector(".dot");c.classList.toggle("unread",n>0);if(d)d.textContent=n>0?String(n):"";window.TL_COACH_BADGE=true;try{if(n>0){if(navigator.setAppBadge)navigator.setAppBadge(n).catch(()=>{});}else if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{});if(window.caches)caches.open("tl-badge").then(x=>x.put("antall",new Response(String(n)))).catch(()=>{});}catch(e){}}}}
 const el=document.getElementById("dppCoachLine");
 if(!el)return;
 el.innerHTML="";
@@ -26665,7 +26665,7 @@ let ok=false;
 try{
 const client=await getSupabaseClient();
 const{data:res,error}=await client.rpc("tl_meal_photo_coach_reply",{p_member_id:getMovementMember().id,p_id:id,p_reaction:reaction,p_comment:comment});
-ok=!error&&res!==false;
+ok=!error&&res!==false;if(ok&&window.tlLogPhotoReply)window.tlLogPhotoReply(id,reaction,comment);
 }catch(e){}
 if(!ok){send.disabled=false;send.textContent="Prøv igjen";return;}
 const row=coachPhotoInbox.find(x=>x.id===id);
@@ -26902,7 +26902,7 @@ let ok=false;
 try{
 const client=await getSupabaseClient();
 const{data:res,error}=await client.rpc("tl_meal_photo_coach_reply",{p_member_id:getMovementMember().id,p_id:id,p_reaction:reaction,p_comment:comment});
-ok=!error&&res!==false;
+ok=!error&&res!==false;if(ok&&window.tlLogPhotoReply)window.tlLogPhotoReply(id,reaction,comment);
 }catch(e){}
 if(!ok){sendPh.disabled=false;sendPh.textContent="Prøv igjen";return;}
 const row=coachPhotoInbox.find(x=>x.id===id);
