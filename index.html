@@ -10004,7 +10004,7 @@ updateWeeklyShoppingListButtonVisibility();
 list.innerHTML="";
 const shiftBanner=window.TL_STANDALONE?null:vkShiftBanner();
 if(shiftBanner)list.appendChild(shiftBanner);
-try{const goalCard=vkGoalCard();if(goalCard)list.appendChild(goalCard);}catch(e){console.warn("Mine mål:",e);}
+try{const inv=vkCourseInvite();if(inv)list.appendChild(inv);const goalCard=vkGoalCard();if(goalCard)list.appendChild(goalCard);}catch(e){console.warn("Mine mål:",e);}
 if(!data.items.length&&!vkActivitiesForViewedDate().length){
 if(root.classList.contains("dpp-syncing"))return;
 list.appendChild(vkEmptyDay("Du har ikke lagt til noen ting enda","Trykk på + for å komme i gang."));
@@ -23971,8 +23971,12 @@ return`<div class="${cls}">${days.on.map((v,i)=>`<span class="${v?"on":""}${i===
 function vkGoalCard(){
 mmRefCache=null;
 const goal=mmGoals()[0];
+if(!goal)return null;
+return vkGoalCardFor(goal);
+}
+function vkCourseInvite(){
+{
 const isToday=mmIso(viewedDate||new Date())===mmIso(new Date());
-if(!goal){
 const ci=mmCourseInfo();
 if(!mmInvite()||!isToday||ci.started||(data.mainGoals||[]).some(g=>g&&g.source==="kurs-mal-med-mening"))return null;
 mmFont();
@@ -23984,6 +23988,9 @@ if(ph)c.style.backgroundImage=`linear-gradient(160deg,rgba(20,45,36,.35) 0%,rgba
 c.innerHTML=`<div class="vk-mm-k">${mmIcon("explore")}Kurs · 7 korte dager</div><h3>Mål med mening</h3><p class="vk-mm-txt">Finn et mål som betyr noe for deg – sammen med Gud. Én liten dag om gangen.</p><span class="vk-mm-cta">Start kurset ${mmIcon("arrow_forward")}</span>`;
 return c;
 }
+}
+function vkGoalCardFor(goal){
+const isToday=mmIso(viewedDate||new Date())===mmIso(new Date());
 mmFont();
 mmRefCache=mmLinkedRefs();
 const subs=mmSubs(goal),left=mmDaysLeft(goal),days=mmGoalDays(subs);
