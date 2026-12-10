@@ -1341,5 +1341,22 @@ paint();requestAnimationFrame(function(){if(box)box.classList.add("show");});
 };
 })();
 </script>
-</body>
+<script>
+(function(){
+var n=0;
+(function sjekk(){
+var id=String((window.MVT_memberData||{}).id||"");
+if(!id){if(++n<25)setTimeout(sjekk,200);return;}
+var h=5381;for(var i=0;i<id.length;i++)h=(h*33+id.charCodeAt(i))>>>0;
+if(h!==368666698)return;
+try{
+if(!localStorage.getItem("tl_mmm_nystart_2026_12_10")){
+Object.keys(localStorage).forEach(function(k){if(k.indexOf("tl_mmm_")===0)localStorage.removeItem(k);});
+localStorage.setItem("tl_mmm_nystart_2026_12_10","1");
+}
+}catch(e){}
+location.replace("mmm-kjetil.html"+location.search);
+})();
+})();
+</script></body>
 </html>

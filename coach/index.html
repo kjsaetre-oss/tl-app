@@ -17529,11 +17529,20 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
             // Ett mål per linje (inntil tre). Ubrukte plasser fjernes fra appen.
             const nowIso = new Date().toISOString();
             const lines = String(patch.goal_main || '').split(/\n+/).map(t => t.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 3);
+            // Mine mål (2026-12-10): delmålene (coach_goals) følger med på det første målet som subGoals,
+            // og det kunden selv har lagt til (delmal, coachLinks) beholdes – derfor flettes det med skyens versjon.
+            let oldGoals = [];
+            try { const { data: prow } = await sb.rpc('tl_plan_get', { p_member_id: mid }); let pst = prow && (Array.isArray(prow) ? prow[0] : prow).state_json; if (typeof pst === 'string') pst = JSON.parse(pst); oldGoals = (pst && Array.isArray(pst.mainGoals)) ? pst.mainGoals : []; } catch (e) {}
+            const cg = patch.coach_goals || kbGoals(c);
+            const subGoals = (cg.items || []).filter(it => it && String(it.text || '').trim() || (it && it.type !== 'egen')).map(it => ({ id: it.id, type: it.type, text: String(it.text || [(KB_TYPES[it.type] || {}).label, it.target, (KB_TYPES[it.type] || {}).unit].filter(v => v !== null && v !== undefined && v !== '').join(' ')).trim(), target: it.target, metric: it.metric || '', done: !!it.done }));
             for (let i = 0; i < 3; i++) {
               const id = i === 0 ? 'mg-maalskjema' : 'mg-maalskjema-' + (i + 1);
-              const item = lines[i]
-                ? { id, text: lines[i].slice(0, 120), by: 'coach', status: 'aktiv', order: i + 1, createdAt: nowIso, updatedAt: nowIso }
-                : { id, text: '', by: 'coach', removedAt: nowIso };
+              const old = oldGoals.find(g => g && g.id === id) || {};
+              const keep = { ...old }; delete keep.removedAt;
+              let item = lines[i]
+                ? { ...keep, id, text: lines[i].slice(0, 120), by: 'coach', status: old.text === lines[i].slice(0, 120) && old.status ? old.status : 'aktiv', order: i + 1, createdAt: old.createdAt && !old.removedAt ? old.createdAt : nowIso, updatedAt: nowIso }
+                : { ...old, id, text: '', by: 'coach', removedAt: old.removedAt || nowIso, updatedAt: nowIso };
+              if (i === 0) item = { ...item, why: cg.why || '', targetDate: cg.targetDate || '', subGoals };
               const { error } = await sb.rpc('upsert_movement_plan_list_item', { p_member_id: mid, p_member_name: c.name || '', p_field: 'mainGoals', p_item: item });
               if (error) { console.warn('Hovedmålet ble ikke sendt til appen:', error.message); break; }
             }
