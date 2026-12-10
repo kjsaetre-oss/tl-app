@@ -1542,6 +1542,9 @@ var k=ev.kind||"message",t=String(ev.text||"").trim();
 if(k==="message"&&t)return t;
 return(IC[k]||"💬")+" "+[ev.title,t].filter(Boolean).join(": ");
 }
+var AVC=["#f4c7a1,#e08e6d","#9ad8f5,#4f9fd6","#b9a7f5,#7b63d6","#8fe3c0,#36b38a","#f6a5b8,#d9607e","#f7d88a,#e0a43a","#a8e0e6,#4fb0bd","#d3b8a0,#a07b5c"];
+function avBg(n){var h=0,t=String(n||"").trim().toLowerCase();for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return"linear-gradient(135deg,"+AVC[h%AVC.length]+")";}
+window.tlAvBg=avBg;
 var TYPES={tl:["T&L","Tro & Livsstil"],pt:["PT","PT"],bt:["BT","Bordtennis"]};
 function tbadge(t){var d=TYPES[t];return d?'<em class="tcl-type '+t+'" title="'+esc(d[1])+'">'+esc(d[0])+"</em>":"";}
 window.tlTypeBadge=tbadge;
@@ -1561,7 +1564,7 @@ var hits=all.filter(function(g){
 if(q&&String(g.name).toLowerCase().indexOf(q)<0)return false;
 return filter==="ulest"?g.open:filter==="chat"?isChat(g):filter==="upd"?isUpd(g):/^(tl|pt|bt)$/.test(filter)?g.type===filter:true;});
 box.querySelector(".tcl-list").innerHTML=hits.length?hits.map(function(g){
-return'<button type="button" class="tcl-row'+(g.open?" new":"")+'" data-key="'+esc(g.key)+'"><span class="av">'+esc(ini(g.name))+"</span>"
+return'<button type="button" class="tcl-row'+(g.open?" new":"")+'" data-key="'+esc(g.key)+'"><span class="av" style="background:'+avBg(g.name)+'">'+esc(ini(g.name))+"</span>"
 +'<span class="mid"><span class="top"><b>'+esc(g.name)+'</b>'+tbadge(g.type)+'<small>'+esc(ago(g.last))+"</small></span>"
 +'<span class="pv'+(g.events.length?"":" none")+'">'+esc(g.events.length?preview(g).replace(/\s+/g," "):"Ingen meldinger ennå – trykk for å skrive")+"</span></span></button>";}).join("")
 :'<p class="tcl-empty">'+(all.length?(q?"Ingen kunder passer søket.":"Ingen samtaler her."):"Ingen meldinger fra kunder ennå.")+"</p>";
