@@ -12984,11 +12984,22 @@ result=result.map(ex=>{
 const base=Number(ex.targetReps)||0;
 const cur=pt[ex.name];
 if(!cur||!Number(cur.target)||Number(cur.target)===base)return{...ex,baseTargetReps:base};
-const t=Number(cur.target);
+const t=vkCapRepsToLast(ex,Number(cur.target));
+if(t===base)return{...ex,baseTargetReps:base};
 return{...ex,baseTargetReps:base,targetReps:t,reps:ex.isHold?holdRepsText(t):`${t} reps`,progressedFrom:base};
 });
 }
 return result;
+}
+function vkCapRepsToLast(ex,target){
+if(!ex||ex.isHold||!(target>0))return target;
+let pr=null;
+try{pr=getExercisePR(ex.name);}catch(e){pr=null;}
+const h=pr&&Array.isArray(pr.history)?pr.history.filter(x=>x&&x.date!==toDateValue(new Date())):[];
+const last=h.length?h[h.length-1]:null;
+const reps=last&&Array.isArray(last.sets)?last.sets.map(x=>Number(x.reps)||0).filter(n=>n>0):[];
+if(!reps.length)return target;
+return Math.min(target,Math.min(...reps)+1);
 }
 function resolveProgramExercises(program){
 if(program.dynamicReps){
@@ -21792,9 +21803,17 @@ const allHit=validSets.length>=plannedSets&&minDone>=cur.target;
 const daysSinceRaise=cur.raisedAt?Math.floor((parseDateValue(today)-parseDateValue(cur.raisedAt))/864e5):999;
 let next=cur.target;
 if(minDone>cur.target&&(mode==="auto"||nextSuggestedKg==null))next=minDone;
+let weightUp=false;
+if(mode==="auto"&&!opts.isHold){
+const prevLast=prevHistory.length?prevHistory[prevHistory.length-1]:null;
+const prevKg=prevLast&&Array.isArray(prevLast.sets)?Math.max(0,...prevLast.sets.map(x=>Number(x.kg)||0)):0;
+weightUp=opts.tracksWeight&&bestThisTime.kg>0&&prevKg>0&&bestThisTime.kg>prevKg;
+if(weightUp)next=minDone;
+else if(!allHit&&minDone<cur.target-1)next=minDone+1;
+}
 if(mode==="auto"){
 if(opts.tracksWeight&&bestThisTime.kg>0)nextSuggestedKg=null;
-if(allHit&&daysSinceRaise>=6){
+if(allHit&&daysSinceRaise>=6&&!weightUp){
 if(opts.isHold){
 next=Math.max(next,Math.min(cur.target+5,Math.max(base*2,base+15)));
 }else if(opts.tracksWeight&&bestThisTime.kg>0){
