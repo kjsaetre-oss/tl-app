@@ -10849,11 +10849,25 @@ const work=ex.isHold?(Number(ex.targetReps)||parseInt(ex.reps,10)||30):45;
 const rest=ex.restSeconds!=null&&ex.restSeconds!==""?(Number(ex.restSeconds)||0):60;
 return sets*(work+rest);
 }
+function vkWorkoutCategory(w){
+if(!w)return"";
+const prog=w.id?findAssignedProgramById(w.id):null;
+const src=[w,prog].filter(Boolean);
+for(const x of src)if(x.category)return x.category;
+for(const x of src){
+const tid=x.fromFavorite||x.srcTemplate;
+const tpl=tid?TRAINING_TEMPLATES.find(t=>t.id===tid):null;
+if(tpl&&tpl.category)return tpl.category;
+}
+const exs=(prog&&prog.exercises)||w.exercises||[];
+const title=String((prog&&prog.title)||w.title||"");
+if(exs.length&&exs.every(e=>e&&e.isHold)&&(VK_CARDIO_RE.test(title)||exs.some(e=>VK_CARDIO_RE.test(e.name||""))))return"utholdenhet";
+return"";
+}
 function vkWorkoutPhotoKey(w){
 let t=w&&(w.category||w.programType);
-const prog=w&&w.id?findAssignedProgramById(w.id):null;
-const tpl=prog&&prog.fromFavorite?TRAINING_TEMPLATES.find(x=>x.id===prog.fromFavorite):null;
-if(tpl&&tpl.category)t=tpl.category;
+const cat=vkWorkoutCategory(w);
+if(cat)t=cat;
 if(t==="bevegelighet")t="toying";
 return VK_WORKOUT_PHOTOS[t]?t:"styrke";
 }
@@ -10866,6 +10880,7 @@ return tpl||null;
 function vkWorkoutPhotoId(w){
 if(w&&w.photo)return w.photo;
 const prog=w&&w.id?findAssignedProgramById(w.id):null;
+if(prog&&prog.photo)return prog.photo;
 const tpl=prog&&prog.fromFavorite?TRAINING_TEMPLATES.find(x=>x.id===prog.fromFavorite):null;
 if(tpl&&tpl.photo)return tpl.photo;
 return VK_WORKOUT_PHOTOS[vkWorkoutPhotoKey(w)];
@@ -21023,7 +21038,7 @@ const exercises=deepClone(getModalExercises(item)||[]);
 if(!exercises.length){showProgressToast("Fant ingen øvelser å kopiere");return;}
 const session=getSessionLabelForViewedDate(item);
 const title=vkStrip(getDisplayTitle(item,viewedDate)||item.title)+(session?" – "+session:"");
-openOwnWorkoutBuilder({title,programType:item.programType||"styrke",exercises},{adjust:true,copy:true});
+openOwnWorkoutBuilder({title,programType:item.programType||"styrke",srcId:item.id,exercises},{adjust:true,copy:true});
 });
 }
 if(programSheetRefs.daysBtn){
@@ -23031,6 +23046,8 @@ id,
 title:prefix+String(fav.title||"Treningsøkt"),
 programType:fav.programType||"styrke",
 fromFavorite:fav.id,
+...(fav.category?{category:fav.category}:{}),
+...(fav.photo?{photo:fav.photo}:{}),
 tracksWeight:fav.tracksWeight!==false,
 days:[],
 startDate:dayValue,
@@ -25384,6 +25401,20 @@ function ownRepsLabel(ex){
 const v=ownRepsValue(ex);
 return ex.isHold?formatHoldTime(v):v+" reps";
 }
+function vkOwnCopyMeta(existing){
+if(!existing)return{};
+const tid=existing.fromFavorite||existing.srcTemplate||existing.id;
+const tpl=tid?TRAINING_TEMPLATES.find(t=>t.id===tid):null;
+const prog=existing.srcId?findAssignedProgramById(existing.srcId):null;
+const meta={};
+const cat=existing.category||(tpl&&tpl.category)||vkWorkoutCategory(prog||existing);
+if(cat)meta.category=cat;
+const photo=existing.photo||(tpl&&tpl.photo)||(prog&&prog.photo)||(prog?vkWorkoutPhotoId(prog):"");
+if(photo&&cat)meta.photo=photo;
+const tw=existing.tracksWeight!=null?existing.tracksWeight:tpl?tpl.tracksWeight:prog?prog.tracksWeight:undefined;
+if(tw===false||cat==="utholdenhet")meta.tracksWeight=false;
+return meta;
+}
 function openOwnWorkoutBuilder(existing,opts={}){
 const adjust=!!opts.adjust;
 const draft=existing&&!adjust
@@ -25507,7 +25538,7 @@ const title=nameEl.value.trim()||(existing&&existing.title)||"Min økt";
 saveEl.disabled=true;
 const copyDateEl=wrap.querySelector("#dppOwnCopyDate");
 const day=(isCopy&&copyDateEl&&parseDateValue(copyDateEl.value))?copyDateEl.value:quickDayValue();
-const copy={id:"tilpasset-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title,own:true,programType:(existing&&existing.programType)||"styrke",exercises:deepClone(draft.exercises)};
+const copy={id:"tilpasset-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title,own:true,programType:(existing&&existing.programType)||"styrke",...vkOwnCopyMeta(existing),exercises:deepClone(draft.exercises)};
 const ok=await addFavoriteToDay(copy,day);
 if(!ok){saveEl.disabled=false;saveEl.textContent="Prøv igjen";return;}
 closeFavoriteWorkoutsModal();
@@ -25524,7 +25555,7 @@ if(picker){picker.hidden=!picker.hidden;return;}
 picker=vkRepeatPicker(quickDayValue(),async(dates)=>{
 if(!draft.exercises.length){msgEl.textContent="Økta må ha minst én øvelse.";return false;}
 const title=nameEl.value.trim()||(existing&&existing.title)||"Min økt";
-const copy={id:"tilpasset-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title,own:true,programType:(existing&&existing.programType)||"styrke",exercises:deepClone(draft.exercises)};
+const copy={id:"tilpasset-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title,own:true,programType:(existing&&existing.programType)||"styrke",...vkOwnCopyMeta(existing),exercises:deepClone(draft.exercises)};
 const ok=await addFavoriteToDay(copy,dates);
 if(!ok)return false;
 closeFavoriteWorkoutsModal();
