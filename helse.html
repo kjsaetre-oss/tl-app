@@ -2,7 +2,7 @@
 <html lang="no">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#386d58">
@@ -743,6 +743,23 @@ if(!window.TL_TP_OK){document.body.classList.add("tp-missing");location.replace(
 </script>
 <button class="tl-fab-top" type="button" id="tlMenuBtn" aria-label="Meny"><span class="ms">menu</span></button>
 <div class="tl-app">
+
+<style id="tl-zoom-av">
+*{touch-action:manipulation}
+@supports (-webkit-touch-callout:none){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important}}
+</style>
+<script>
+(function(){if(window.__tlZoomAv)return;window.__tlZoomAv=1;
+var V="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no";
+try{var ms=document.querySelectorAll('meta[name="viewport"]');
+if(!ms.length){var m=document.createElement("meta");m.name="viewport";(document.head||document.documentElement).appendChild(m);ms=[m];}
+for(var i=0;i<ms.length;i++){var c=ms[i].getAttribute("content")||"";ms[i].setAttribute("content",V+(/viewport-fit=cover/.test(c)?", viewport-fit=cover":""));}}catch(e){}
+function no(e){if(e.cancelable)e.preventDefault();}
+document.addEventListener("gesturestart",no,{passive:false});
+document.addEventListener("gesturechange",no,{passive:false});
+document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)no(e);},{passive:false});
+})();
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 

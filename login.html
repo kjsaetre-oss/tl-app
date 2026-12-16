@@ -2,7 +2,7 @@
 <html lang="no">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#386d58">
@@ -57,6 +57,23 @@ cursor: pointer; display: flex; align-items: center; justify-content: center; ga
 .lg-note { margin: 20px 0 0; padding-top: 18px; border-top: 1px solid #e7ece8; text-align: center; color: #7d877f; font-size: 13.5px; }
 [hidden] { display: none !important; }
 </style>
+<!-- tl-zoom-av: ingen zoom i appen (2026-12-16) -->
+<style id="tl-zoom-av">
+*{touch-action:manipulation}
+@supports (-webkit-touch-callout:none){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important}}
+</style>
+<script>
+(function(){if(window.__tlZoomAv)return;window.__tlZoomAv=1;
+var V="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no";
+try{var ms=document.querySelectorAll('meta[name="viewport"]');
+if(!ms.length){var m=document.createElement("meta");m.name="viewport";(document.head||document.documentElement).appendChild(m);ms=[m];}
+for(var i=0;i<ms.length;i++){var c=ms[i].getAttribute("content")||"";ms[i].setAttribute("content",V+(/viewport-fit=cover/.test(c)?", viewport-fit=cover":""));}}catch(e){}
+function no(e){if(e.cancelable)e.preventDefault();}
+document.addEventListener("gesturestart",no,{passive:false});
+document.addEventListener("gesturechange",no,{passive:false});
+document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)no(e);},{passive:false});
+})();
+</script>
 </head>
 <body style="background-image:linear-gradient(180deg,rgba(10,22,16,.30),rgba(10,22,16,.80)),url('bilder/m-c313f9cd4d0f.jpg')">
 <header class="lg-top"><div class="lg-mark">✝</div><h1>Tro &amp; Livsstil</h1><p>Et målrettet liv</p></header><main class="lg-box"><section id="lgMail" hidden><h2 id="lgMailH">Velkommen</h2><p id="lgMailP">Logg inn med e-posten din. Du får en kode – ingen passord å huske.</p><label for="lgEmail">E-post</label><input id="lgEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="navn@eksempel.no"><button class="lg-btn" id="lgSend" type="button">Fortsett</button></section><section id="lgCode" hidden><h2>Sjekk e-posten din</h2><p>Vi sendte en kode til <b id="lgTo"></b>. Finner du den ikke, se i søppelposten.</p><label for="lgCodeIn">Kode</label><input id="lgCodeIn" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······"><button class="lg-btn" id="lgGo" type="button">Logg inn</button><div class="lg-row"><button class="lg-link" id="lgBack" type="button">← Bytt e-post</button><button class="lg-link" id="lgAgain" type="button">Send ny kode</button></div></section><section id="lgName" hidden><h2>Hyggelig å se deg 🌿</h2><p>Fortell litt om deg selv, så er du i gang.</p><div class="lg-two"><div><label for="lgFirst">Fornavn</label><input id="lgFirst" autocomplete="given-name" autocapitalize="words" maxlength="60"></div><div><label for="lgLast">Etternavn</label><input id="lgLast" autocomplete="family-name" autocapitalize="words" maxlength="60"></div></div><label for="lgPhone" style="margin-top:14px">Telefonnummer</label><input id="lgPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="000 00 000"><button class="lg-btn" id="lgNameGo" type="button">Kom i gang</button></section><section id="lgOff" hidden><h2>Velkommen</h2><p>Appen åpnes med lenken du har fått fra Kjetil. Spør ham om å få lenken på nytt.</p></section><div class="lg-msg" id="lgMsg" role="status"></div></main>

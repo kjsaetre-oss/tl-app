@@ -8,7 +8,7 @@
   <link rel="icon" href="../ikon-192.png">
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <title>Tro & Livsstil – Veilederdashboard</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js">
 
@@ -894,6 +894,11 @@ background:url('https://figgjobtk.no/bilder/bordtennis-racketer-bla-bord.jpg') c
 .pb-result:hover{ background:#f9fdfb; }
 .pb-result small{ color:var(--muted); font-size:.7rem; font-weight:700; white-space:nowrap; }
 .pb-row{ border:1px solid var(--line); border-radius:14px; background:#fff; padding:10px; display:grid; gap:8px; }
+.pb-row.pb-ss-a, .pb-row.pb-ss-b{ border-left:4px solid #e0a43a; }
+.pb-row.pb-ss-a{ border-bottom-left-radius:4px; border-bottom-right-radius:4px; margin-bottom:-6px; }
+.pb-row.pb-ss-b{ border-top-left-radius:4px; border-top-right-radius:4px; }
+.pb-ss-toggle{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; font-weight:700; color:#8a5a12; cursor:pointer; }
+.pb-ss-toggle small{ font-weight:500; color:var(--muted, #7a7080); }
 .pb-row-top{ display:flex; align-items:center; gap:8px; }
 .pb-row-name{ flex:1; font-weight:800; font-size:.88rem; min-width:0; }
 .pb-row-name a{ font-size:.7rem; font-weight:700; color:#42876a; margin-left:6px; }
@@ -2598,6 +2603,23 @@ body.view-msg #msgView{ display:block; }
 @keyframes skel{ from{ background-position:200% 0 } to{ background-position:-200% 0 } }
 @media (max-width:760px){ #cmdkBtn kbd{ display:none; } }
 </style>
+
+<style id="tl-zoom-av">
+*{touch-action:manipulation}
+@supports (-webkit-touch-callout:none){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important}}
+</style>
+<script>
+(function(){if(window.__tlZoomAv)return;window.__tlZoomAv=1;
+var V="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no";
+try{var ms=document.querySelectorAll('meta[name="viewport"]');
+if(!ms.length){var m=document.createElement("meta");m.name="viewport";(document.head||document.documentElement).appendChild(m);ms=[m];}
+for(var i=0;i<ms.length;i++){var c=ms[i].getAttribute("content")||"";ms[i].setAttribute("content",V+(/viewport-fit=cover/.test(c)?", viewport-fit=cover":""));}}catch(e){}
+function no(e){if(e.cancelable)e.preventDefault();}
+document.addEventListener("gesturestart",no,{passive:false});
+document.addEventListener("gesturechange",no,{passive:false});
+document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)no(e);},{passive:false});
+})();
+</script>
 </head>
 <body>
   <div class="wrap">
@@ -10722,7 +10744,8 @@ body.view-msg #msgView{ display:block; }
         targetReps: isHold ? 30 : (prev && !prev.isHold ? prev.targetReps : 10),
         restSeconds: prev ? prev.restSeconds : 60,
         coachKg: null,
-        tip: ''
+        tip: '',
+        superset: false
       };
     }
 
@@ -10743,7 +10766,8 @@ body.view-msg #msgView{ display:block; }
         sets: Number(ex.sets) || 3,
         targetReps: Number(ex.targetReps) || parseInt(ex.reps, 10) || (ex.isHold ? 30 : 10),
         restSeconds: Number(ex.restSeconds) === 0 && ex.restSeconds != null && ex.restSeconds !== '' ? 0 : (Number(ex.restSeconds) || parseInt(ex.rest, 10) || 60),
-        tip: ex.tip || ''
+        tip: ex.tip || '',
+        superset: !!ex.superset
         };
       };
       const sessions = Array.isArray(program.exerciseSessions) && program.exerciseSessions.length > 1
@@ -10789,7 +10813,8 @@ body.view-msg #msgView{ display:block; }
       let secs = 0;
       list.forEach((ex, i) => {
         const work = ex.isHold ? ex.targetReps : ex.targetReps * 4;
-        secs += ex.sets * work + ex.sets * ex.restSeconds;
+        const ss = ex.superset && i < list.length - 1; // supersett: ingen pause før neste øvelse
+        secs += ex.sets * work + (ss ? 0 : ex.sets * ex.restSeconds);
         if (i === list.length - 1) secs -= ex.restSeconds; // ingen pause etter siste sett
       });
       return Math.max(0, Math.round(secs / 60));
@@ -10888,7 +10913,8 @@ body.view-msg #msgView{ display:block; }
       }
       list.forEach((ex, i) => {
         const row = document.createElement('div');
-        row.className = 'pb-row';
+        const ssIn = i > 0 && list[i - 1].superset;
+        row.className = 'pb-row' + (ex.superset && i < list.length - 1 ? ' pb-ss-a' : '') + (ssIn ? ' pb-ss-b' : '');
         row.innerHTML = `
           <div class="pb-row-top">
             <span>${escapeHtml(ex.emoji || '💪')}</span>
@@ -10902,10 +10928,13 @@ body.view-msg #msgView{ display:block; }
             ${ex.isHold
               ? `<label>Tid (min:sek)<input type="text" inputmode="numeric" placeholder="f.eks. 50:00" data-f="holdTime" value="${toMinSec(ex.targetReps)}"></label>`
               : `<label>Reps<input type="number" min="1" max="100" step="1" data-f="targetReps" value="${ex.targetReps}"></label>`}
-            <label>Pause (sek)<input type="number" min="0" max="600" step="15" data-f="restSeconds" value="${ex.restSeconds}"></label>
+            <label>${ex.superset && i < list.length - 1 ? 'Pause (sek) – ikke brukt i supersett' : 'Pause (sek)'}<input type="number" min="0" max="600" step="15" data-f="restSeconds" value="${ex.restSeconds}"></label>
             ${ex.isHold ? '' : `<label>Kg (forslag)<input type="number" min="0" max="500" step="0.5" data-f="coachKg" value="${ex.coachKg || ''}" placeholder="–"></label>`}
           </div>
-          <input type="text" class="pb-input pb-tip" maxlength="200" data-f="tip" placeholder="Tips til kunden (valgfritt), f.eks. «rolig ned, eksplosivt opp»" value="${escapeHtml(ex.tip || '')}">`;
+          <input type="text" class="pb-input pb-tip" maxlength="200" data-f="tip" placeholder="Tips til kunden (valgfritt), f.eks. «rolig ned, eksplosivt opp»" value="${escapeHtml(ex.tip || '')}">
+          ${i < list.length - 1 ? `<label class="pb-ss-toggle"><input type="checkbox" data-ss ${ex.superset ? 'checked' : ''}> ⇄ Supersett med neste øvelse <small>(${escapeHtml(list[i + 1].name)} – kunden veksler mellom dem, pause etter hver runde)</small></label>` : ''}`;
+        const ssBox = row.querySelector('[data-ss]');
+        if (ssBox) ssBox.addEventListener('change', () => { ex.superset = ssBox.checked; st.dirty = true; pbRender(); });
         row.querySelectorAll('[data-f]').forEach(input => {
           input.addEventListener('input', () => {
             const f = input.dataset.f;
@@ -11103,6 +11132,7 @@ body.view-msg #msgView{ display:block; }
         rest: `${ex.restSeconds} sek pause`,
         tip: String(ex.tip || '').trim(),
         coachKg: !ex.isHold && Number(ex.coachKg) > 0 ? Number(ex.coachKg) : undefined,
+        superset: ex.superset ? true : undefined,
         tracksWeight
       };
     }
