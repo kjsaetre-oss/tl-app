@@ -24010,7 +24010,7 @@ return refs;
 }
 var mmRefCache=null;
 function vkGoalTag(item){
-if(!item||!mmRefCache||!mmRefCache.has(String(item.id)))return null;
+if(MM_PAUSE_ON()||!item||!mmRefCache||!mmRefCache.has(String(item.id)))return null;
 const t=document.createElement("span");
 t.className="vk-mm-tag";
 t.innerHTML=mmIcon("flag")+"Mål";
@@ -24065,13 +24065,16 @@ return`<svg class="mm-ring" width="${size}" height="${size}" viewBox="0 0 40 40"
 function mmDots(days,cls){
 return`<div class="${cls}">${days.on.map((v,i)=>`<span class="${v?"on":""}${i===days.today?" i":""}"><b>${v?mmIcon("check"):""}</b>${MM_DAG[i]}</span>`).join("")}</div>`;
 }
+function MM_PAUSE_ON(){return true;}
 function vkGoalCard(){
 mmRefCache=null;
+if(MM_PAUSE_ON())return null;
 const goal=mmGoals()[0];
 if(!goal)return null;
 return vkGoalCardFor(goal);
 }
 function vkCourseInvite(){
+if(MM_PAUSE_ON())return null;
 {
 const isToday=mmIso(viewedDate||new Date())===mmIso(new Date());
 const ci=mmCourseInfo();
