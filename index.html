@@ -27062,7 +27062,7 @@ function openInboxTasks(){
 return(data.assignedTasks||[]).filter(t=>t.inbox&&!t.removedAt&&!(Array.isArray(t.doneDates)&&t.doneDates.length)&&!/ – reagerte på /.test(String(t.title||"")));
 }
 function renderCoachLine(){
-{const c=document.getElementById("ptChat");if(c){c.hidden=!(coachLink.is_coach||coachLink.can_write);if(coachLink.is_coach){window.tlOpenConversations=openCoachConversations;window.tlRefreshCloud=window.tlRefreshCloud||(()=>{try{if(typeof refreshFromCloud==="function")refreshFromCloud(true).then(()=>{try{renderCoachLine();}catch(e){}});}catch(e){}});window.tlLogPhotoReply=window.tlLogPhotoReply||((id,reaction,comment)=>{try{const p=(coachPhotoInbox||[]).find(x=>x.id===id);if(!p||!p.member_id)return;const kind=(VK_MEAL[p.meal_kind]||{}).label||"Matbilde";const what="Matbildet ditt · "+(p.meal_title&&p.meal_title!==kind?p.meal_title:kind)+(p.note?" – "+String(p.note).replace(/\s+/g," ").slice(0,60):"");const text=[MEAL_REACTIONS[reaction]||"",comment||""].filter(Boolean).join(" ");if(!text)return;getSupabaseClient().then(cl=>cl.rpc("tl_log_coach_reply",{p_member_id:p.member_id,p_content:{id:"coach-reply-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text,intro:"Svar på: «"+what+"»",photoId:id}})).catch(()=>{});}catch(e){}});window.tlLoadCoachPhotos=window.tlLoadCoachPhotos||((last)=>()=>{if(Date.now()-last<8000)return;last=Date.now();loadCoachPhotoInbox().then(renderCoachLine).catch(()=>{});})(0);window.tlPlanFor=window.tlPlanFor||((c)=>(id)=>{const x=c.get(id);if(x&&Date.now()-x.t<120000)return x.p;const p=getSupabaseClient().then(cl=>cl.rpc("tl_plan_get",{p_member_id:id}));c.set(id,{t:Date.now(),p});p.catch(()=>c.delete(id));return p;})(new Map());window.tlCoachConversations=coachConversations;c.classList.add("tl-coach-fab");if(window.tlConvRefresh)window.tlConvRefresh();if(window.tlConvThreadRefresh)window.tlConvThreadRefresh();const n=openInboxTasks().length+coachPhotosWaiting().length,d=c.querySelector(".dot");c.classList.toggle("unread",n>0);if(d)d.textContent=n>0?String(n):"";window.TL_COACH_BADGE=true;try{if(n>0){if(navigator.setAppBadge)navigator.setAppBadge(n).catch(()=>{});}else if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{});if(window.caches)caches.open("tl-badge").then(x=>x.put("antall",new Response(String(n)))).catch(()=>{});}catch(e){}}}}
+{const c=document.getElementById("ptChat");if(c){c.hidden=!(coachLink.is_coach||coachLink.can_write);if(coachLink.is_coach){window.tlOpenConversations=openCoachConversations;window.tlRefreshCloud=window.tlRefreshCloud||(()=>{try{if(typeof refreshFromCloud==="function")refreshFromCloud(true).then(()=>{try{renderCoachLine();}catch(e){}});}catch(e){}});window.tlLogPhotoReply=window.tlLogPhotoReply||((id,reaction,comment)=>{try{const p=(coachPhotoInbox||[]).find(x=>x.id===id);if(!p||!p.member_id)return;const kind=(VK_MEAL[p.meal_kind]||{}).label||"Matbilde";const what="Matbildet ditt · "+(p.meal_title&&p.meal_title!==kind?p.meal_title:kind)+(p.note?" – "+String(p.note).replace(/\s+/g," ").slice(0,60):"");const text=[MEAL_REACTIONS[reaction]||"",comment||""].filter(Boolean).join(" ");if(!text)return;getSupabaseClient().then(cl=>cl.rpc("tl_log_coach_reply",{p_member_id:p.member_id,p_content:{id:"coach-reply-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text,intro:"Svar på: «"+what+"»",photoId:id}})).catch(()=>{});}catch(e){}});window.tlLoadCoachPhotos=window.tlLoadCoachPhotos||((last)=>()=>{if(Date.now()-last<8000)return;last=Date.now();loadCoachPhotoInbox().then(renderCoachLine).catch(()=>{});})(0);window.tlPlanFor=window.tlPlanFor||((c)=>(id)=>{const x=c.get(id);if(x&&Date.now()-x.t<120000)return x.p;const p=getSupabaseClient().then(cl=>cl.rpc("tl_plan_get",{p_member_id:id}));c.set(id,{t:Date.now(),p});p.catch(()=>c.delete(id));return p;})(new Map());window.tlCoachConversations=coachConversations;c.classList.add("tl-coach-fab");if(window.tlConvRefresh)window.tlConvRefresh();if(window.tlConvThreadRefresh)window.tlConvThreadRefresh();const n=coachConversations().filter(g=>g.unread).length,d=c.querySelector(".dot");c.classList.toggle("unread",n>0);if(d)d.textContent=n>0?String(n):"";window.TL_COACH_BADGE=true;try{if(n>0){if(navigator.setAppBadge)navigator.setAppBadge(n).catch(()=>{});}else if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{});if(window.caches)caches.open("tl-badge").then(x=>x.put("antall",new Response(String(n)))).catch(()=>{});}catch(e){}}}}
 const el=document.getElementById("dppCoachLine");
 if(!el)return;
 el.innerHTML="";
@@ -27562,6 +27562,8 @@ by.forEach(g=>{
 g.events.sort((a,b)=>String(a.at).localeCompare(String(b.at))||(a.afterPhoto?1:0)-(b.afterPhoto?1:0));
 g.last=g.events.length?g.events[g.events.length-1].at:"";
 });
+{let seen={};try{seen=JSON.parse(localStorage.getItem("tl_conv_seen_v1")||"{}")||{};}catch(e){}
+by.forEach(g=>{const lk=g.events.filter(ev=>ev.who==="kunde").map(ev=>String(ev.at||"")).sort().pop()||"";g.lastKunde=lk;g.unread=!!(lk&&g.open&&!(seen[g.key]&&String(seen[g.key])>=lk));});}
 return[...by.values()].sort((a,b)=>String(b.last).localeCompare(String(a.last)));
 }
 function convWhen(iso){
@@ -27622,6 +27624,7 @@ showThread(key);
 window.tlConvThreadKey=key;
 const g=coachConversations().find(x=>x.key===key);
 if(!g)return showList();
+try{const sn=JSON.parse(localStorage.getItem("tl_conv_seen_v1")||"{}")||{};if(g.lastKunde&&sn[g.key]!==g.lastKunde){sn[g.key]=g.lastKunde;localStorage.setItem("tl_conv_seen_v1",JSON.stringify(sn));setTimeout(()=>{try{renderCoachLine();}catch(e){}if(window.tlConvRefresh)window.tlConvRefresh();},0);}}catch(e){}
 const first=String(g.name||"kunden").split(" ")[0];
 const ic=k=>'<i class="ms tl-ic">'+(k==="photo"?"photo_camera":k==="note"?"edit_note":k==="meetskip"?"event_busy":"chat_bubble_outline")+"</i>";
 body.innerHTML=`
@@ -29515,7 +29518,7 @@ function paint(){
 if(!box)return;
 var all=[];try{all=window.tlCoachConversations()||[];}catch(e){}
 all=all.slice().sort(function(a,b){return String(b.last).localeCompare(String(a.last));});
-var unread=all.filter(function(g){return g.open;}).length;
+var unread=all.filter(function(g){return g.unread;}).length;
 var types={};all.forEach(function(g){if(g.type)types[g.type]=(types[g.type]||0)+1;});
 var chips=[["alle","Alle"],["ulest","Ulest"]].concat([["tl","Tro & Livsstil"],["pt","PT"],["bt","Bordtennis"]].filter(function(c){return types[c[0]];})).concat([["chat","Chatter"],["upd","Oppdateringer"]]);
 box.querySelector(".tcl-chips").innerHTML=chips.map(function(c){
@@ -29523,9 +29526,9 @@ return'<button type="button" data-f="'+c[0]+'" class="'+(filter===c[0]?"on":"")+
 var q=query.trim().toLowerCase();
 var hits=all.filter(function(g){
 if(q&&String(g.name).toLowerCase().indexOf(q)<0)return false;
-return filter==="ulest"?g.open:filter==="chat"?isChat(g):filter==="upd"?isUpd(g):/^(tl|pt|bt)$/.test(filter)?g.type===filter:true;});
+return filter==="ulest"?g.unread:filter==="chat"?isChat(g):filter==="upd"?isUpd(g):/^(tl|pt|bt)$/.test(filter)?g.type===filter:true;});
 box.querySelector(".tcl-list").innerHTML=hits.length?hits.map(function(g){
-return'<button type="button" class="tcl-row'+(g.open?" new":"")+'" data-key="'+esc(g.key)+'"><span class="av" style="background:'+avBg(g.name)+'">'+esc(ini(g.name))+"</span>"
+return'<button type="button" class="tcl-row'+(g.unread?" new":"")+'" data-key="'+esc(g.key)+'"><span class="av" style="background:'+avBg(g.name)+'">'+esc(ini(g.name))+"</span>"
 +'<span class="mid"><span class="top"><b>'+esc(g.name)+'</b>'+tbadge(g.type)+'<small>'+esc(ago(g.last))+"</small></span>"
 +'<span class="pv'+(g.events.length?"":" none")+'">'+esc(g.events.length?preview(g).replace(/\s+/g," "):"Ingen meldinger ennå – trykk for å skrive")+"</span></span></button>";}).join("")
 :'<p class="tcl-empty">'+(all.length?(q?"Ingen kunder passer søket.":"Ingen samtaler her."):"Ingen meldinger fra kunder ennå.")+"</p>";
