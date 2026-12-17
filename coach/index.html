@@ -807,7 +807,7 @@ color:#fff8ef; border-color:rgba(41,89,69,.24);
 .mp-table input{ width:100%; min-height:36px; border-radius:10px; border:1px solid var(--line); padding:0 8px; font:inherit; font-size:.82rem; background:#fff; box-sizing:border-box; }
 body:not(.bt-mode) .bt-only{ display:none !important; }
 body.bt-mode .tabgroup[data-group="helse"], body.bt-mode .tab[data-tab="mat"], body.bt-mode .tab[data-tab="oppskrifter"], body.bt-mode .tab[data-tab="oppgaver"], body.bt-mode .tab[data-tab="vaner"], body.bt-mode .tab[data-tab="ukesrapport"],
-body.bt-mode #startTalkBtn, body.bt-mode #prepTalkBtn, body.bt-mode #sendGreetingBtn, body.bt-mode #planMeetingBtn,
+body.bt-mode .act-talk, body.bt-mode #startTalkBtn, body.bt-mode #prepTalkBtn, body.bt-mode #sendGreetingBtn, body.bt-mode #planMeetingBtn,
 body.bt-mode [data-m-act="popup"], body.bt-mode [data-m-act="samtale"]{ display:none !important; }
 body.bt-mode .current{ background:linear-gradient(90deg, rgba(255,255,255,.97) 0%, rgba(255,255,255,.93) 48%, rgba(255,255,255,.35) 78%, rgba(255,255,255,0) 100%), url('https://figgjobtk.no/bilder/bordtennis-racketer-bla-bord.jpg') right 35% / cover no-repeat !important; }
 body.pt-mode .current{ background:linear-gradient(90deg, rgba(255,255,255,.97) 0%, rgba(255,255,255,.93) 48%, rgba(255,255,255,.35) 78%, rgba(255,255,255,0) 100%), url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1200&q=70&fm=jpg&fit=crop') right 40% / cover no-repeat !important; }
@@ -2543,10 +2543,10 @@ body.view-msg #msgView{ display:block; }
 .td-quick-chips{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
 .td-quick-chips button{ border:1px solid #e3dccf; background:#fff; border-radius:999px; padding:6px 10px; font:inherit; font-size:.78rem; cursor:pointer; color:#16302a; }
 .td-quick-foot{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .td-quick-foot small{ color:#8b958f; font-size:.72rem; margin-left:auto; }
-.ktype{ display:grid; grid-template-columns:repeat(4,1fr); gap:3px; background:rgba(255,255,255,.08); border-radius:14px; padding:4px; margin-bottom:12px; }
-.ktype button{ border:0; border-radius:10px; padding:8px 2px; font:inherit; font-size:.74rem; font-weight:800; cursor:pointer; background:transparent; color:rgba(255,255,255,.82); white-space:nowrap; }
+.ktype{ display:grid; grid-template-columns:repeat(5,auto); justify-content:space-between; gap:3px; background:rgba(255,255,255,.08); border-radius:14px; padding:4px; margin-bottom:12px; }
+.ktype button{ border:0; border-radius:10px; padding:8px 5px; font:inherit; font-size:.7rem; font-weight:800; cursor:pointer; background:transparent; color:rgba(255,255,255,.82); white-space:nowrap; }
 .ktype button.on{ background:#fff; color:#14332a; }
-.ktype button b{ display:inline-block; min-width:17px; margin-left:4px; padding:0 4px; border-radius:9px; background:#e0475f; color:#fff; font-size:.66rem; line-height:17px; }
+.ktype button b{ display:inline-block; min-width:17px; margin-left:3px; padding:0 3px; border-radius:9px; background:#e0475f; color:#fff; font-size:.66rem; line-height:17px; }
 .kt-badge{ display:inline-block; font-style:normal; font-size:.64rem; font-weight:800; border-radius:6px; padding:1px 6px; margin-left:6px; vertical-align:1px; background:#eef4f0; color:#2f6f5a; }
 .kt-badge.pt{ background:#e8eefc; color:#2f4f9a; } .kt-badge.bt{ background:#fdeee0; color:#9a5a1a; }
 .more-tools{ margin-top:6px; } .more-tools > summary{ cursor:pointer; list-style:none; font-size:.8rem; font-weight:800; opacity:.75; padding:6px 2px; }
@@ -2561,6 +2561,8 @@ body.view-msg #msgView{ display:block; }
 .tt-num{ font-family:Georgia,serif; font-size:1.25rem; font-weight:700; min-width:34px; text-align:center; }
 .group-switch:not(.open) button:not(.active){ display:none; }
 .group-switch:not(.open) button.active::after{ content:' ▾'; font-size:.7em; opacity:.8; }
+.connection-chip.ok{ display:none !important; }
+.cs-talk{ background:#1f3b2f !important; color:#fff !important; border-color:transparent !important; }
 .act-more{ position:relative; } .act-more > summary{ list-style:none; cursor:pointer; } .act-more > summary::-webkit-details-marker{ display:none; }
 .act-menu{ position:absolute; z-index:60; top:calc(100% + 6px); left:0; min-width:230px; background:#fff; border:1px solid #e7e2d6; border-radius:16px; padding:6px; box-shadow:0 18px 40px -18px rgba(20,50,40,.45); display:flex; flex-direction:column; gap:2px; }
 .act-menu .btn{ width:100%; justify-content:flex-start; text-align:left; background:#fff !important; color:#16302a !important; border-color:transparent !important; box-shadow:none !important; }
@@ -2580,6 +2582,37 @@ body.view-msg #msgView{ display:block; }
 .td-write label{ font-weight:800; font-size:.9rem; white-space:nowrap; }
 .td-write select{ flex:1; min-width:0; border:1px solid #dcd6c8; border-radius:12px; padding:10px; font:inherit; background:#fdfbf6; color:#16302a; }
 #topSidenSistBtn,#topPopupsBtn,#fuBellBtn,#weekSummaryBtn{ display:none !important; }
+#cmdkBtn{ display:none !important; }
+.kunder-head{ display:flex; align-items:center; gap:8px; margin-top:6px; } .kunder-head h3{ margin:0; flex:1; }
+.kunder-add{ border:0; border-radius:999px; padding:5px 12px; font:inherit; font-size:.76rem; font-weight:800; cursor:pointer; background:rgba(255,255,255,.14); color:#fff; }
+.kunder-add:hover{ background:rgba(255,255,255,.24); }
+.left #customerSearch + .ktype{ margin:8px 0 10px; }
+.group-foot{ margin-top:10px; justify-content:center; }
+#fuCustomerCard{ display:none !important; }
+.cs-more{ margin-top:4px; font-weight:600; } .cs-more > summary{ cursor:pointer; color:#8a6a2a; font-size:.8rem; list-style:none; } .cs-more > summary::-webkit-details-marker{ display:none; }
+.cs-more > div{ margin-top:5px; font-size:.82rem; } .cs-more button{ padding:3px 9px !important; font-size:.72rem !important; margin-left:4px; }
+.cs-week{ grid-column:1/-1; font-size:.86rem; color:#3c4d46; background:rgba(255,255,255,.92); border:1px solid #e7e2d6; border-radius:14px; padding:9px 12px; line-height:1.45; }
+.cs-week b{ color:#16302a; }
+.fo-after{ padding:4px 0 10px; }
+.customer-item .wk-dots{ display:flex !important; gap:4px; margin:4px 0 3px; padding:0; background:none; border:0; }
+.customer-item .wk-dots i{ display:block !important; width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,.2); flex:none; }
+.customer-item .wk-dots i.on{ background:#7fd39b; } .customer-item .wk-dots i.seen{ background:rgba(127,211,155,.4); }
+.customer-item .wk-dots i:last-child{ outline:1.5px solid rgba(255,255,255,.6); outline-offset:1.5px; }
+.fo-card h2 small{ font-size:.8rem; color:#7b8a82; font-weight:700; margin-left:6px; font-family:inherit; }
+.fo-row{ border-top:1px solid #f0ece2; } .fo-row:first-of-type{ border-top:0; }
+.fo-row .td-row{ border-top:0; } .fo-row.one .fo-av{ background:#fff3dd; color:#8a5200; }
+.fo-av{ font-size:.82rem; font-weight:900; color:#2f6f5a; }
+.fo-head .td-txt small{ line-height:1.45; margin-top:2px; } .fo-head .td-txt small i{ color:#9aa69f; font-style:normal; }
+.fo-btns{ display:flex; gap:6px; margin-left:auto; }
+.fo-ph{ padding:4px 0 8px 52px; } .fo-ph .td-ph{ width:44px; height:44px; }
+.fo-ask{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-weight:800; color:#2f6f5a; font-size:.85rem; width:100%; }
+.fo-ask span{ margin-right:4px; }
+.td-more{ margin-top:4px; } .td-more > summary{ list-style:none; cursor:pointer; display:inline-block; color:#6d7d74; font-size:.82rem; font-weight:800; padding:6px 12px; border-radius:999px; background:#eef4f0; } .td-more > summary::-webkit-details-marker{ display:none; } .td-more[open] .td-links{ margin-top:8px; }
+.cs-next{ grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#fff3dd; border:1px solid #f2dcb0; border-radius:14px; padding:10px 12px; font-size:.86rem; font-weight:700; color:#5a3d00; }
+.cs-next > span{ flex:1 1 220px; } .cs-next small{ font-weight:600; color:#8a6a2a; }
+.cs-next.ok{ background:#eef4f0; border-color:#d6e6dc; color:#2f6f5a; }
+.cs-next button{ border:0; border-radius:999px; padding:6px 12px; font:inherit; font-size:.78rem; font-weight:800; cursor:pointer; background:#2f6f5a; color:#fff; }
+.cs-next button.ghost, .cs-next .fo-ask .td-btn:not(.main){ background:#fff; color:#2f6f5a; }
 .td-links{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; color:#6d7d74; font-size:.82rem; font-weight:800; margin-top:2px; }
 .left .customer-info span.cl-need{ display:block; width:auto; font-size:.72rem; font-weight:800; margin-top:3px; color:#a9c0b4 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:170px; }
 .left .customer-info span.cl-need.now{ color:#f2c766 !important; }
@@ -2700,11 +2733,12 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
           </div>
         </div>
         <nav class="m-nav" aria-label="Hurtigmeny">
+          <button type="button" id="mNavToday"><span>🌿</span>I dag</button>
           <button type="button" data-m-nav="kunder"><span>👥</span>Kunder<i class="m-badge" id="mBadgeKunder" hidden></i></button>
-          <button type="button" data-m-nav="sidensist"><span>📰</span>Siden sist<i class="m-badge" id="mBadgeSiden" hidden></i></button>
           <button type="button" class="m-plus" id="mPlus" aria-label="Hurtighandlinger"><b>+</b></button>
-          <button type="button" data-m-nav="oversikt"><span>📋</span>Oversikt</button>
-          <button type="button" data-m-nav="journal"><span>💬</span>Samtale</button>
+          <button type="button" id="mNavMsg"><span>💬</span>Meldinger<i class="m-badge" id="mBadgeMsg" hidden></i></button>
+          <button type="button" data-m-nav="journal"><span>📝</span>Kunde</button>
+          <i id="mBadgeSiden" hidden style="display:none !important"></i>
         </nav>
         <div class="m-sheet" id="mSheet" hidden>
           <div class="m-sheet-card">
@@ -2720,19 +2754,21 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
         <div class="layout">
           <aside class="left">
             <div class="panel-box">
-              <div class="ktype" id="kTypeSwitch" role="tablist" aria-label="Kundetype"></div>
               <button type="button" id="todayBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 10 11 5 20 5c0 9-5 15-12 14"/><path d="M5 19c2-5 6-8 10-9"/></svg> I dag</button>
               <button type="button" id="msgBtn">💬 Meldinger <b id="msgBadge" hidden></b></button>
               <button type="button" id="cmdkBtn"><span>Søk kunde eller handling</span><kbd>⌘K</kbd></button>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div class="kunder-head">
                 <h3>Kunder</h3>
+                <button class="kunder-add" id="openAddCustomerBtn" type="button" title="Legg til ny kunde">+ Ny</button>
                 <button type="button" class="btn m-drawer-close" id="mCloseCustomers" style="display:none;min-height:38px;">Lukk ✕</button>
               </div>
+              <input class="search" id="customerSearch" type="text" placeholder="Søk kunde …" />
+              <div class="ktype" id="kTypeSwitch" role="tablist" aria-label="Vis kunder"></div>
+              <div class="status" id="leftStatus"></div>
 
-              <input class="search" id="customerSearch" type="text" placeholder="Søk etter kunde..." />
-              <div class="group-filter" id="groupFilter"></div>
-              <details class="more-tools"><summary>⋯ Ny kunde, import og e-post</summary>
-              <button class="btn primary full" id="openAddCustomerBtn" type="button">+ Legg til ny kunde</button>
+              <div class="customer-list" id="customerList"></div>
+              <div class="group-filter group-foot" id="groupFilter"></div>
+              <details class="more-tools"><summary>⋯ Import og e-post</summary>
               <div style="display:flex;gap:6px;margin-top:6px;">
                 <button class="btn" id="importCustomersBtn" type="button" style="flex:1;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M8 10l4 4 4-4"/><path d="M4 17v3h16v-3"/></svg> Importer kunder</button>
                 <button class="btn" id="emailMenuBtn" type="button" style="flex:1;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg> E-post</button>
@@ -2740,9 +2776,6 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
               </div>
               <button class="btn" id="templateEmailBtn" type="button" style="width:100%;margin-top:6px;" hidden>📰 E-post med mal (personlig + felles)</button>
               </details>
-              <div class="status" id="leftStatus"></div>
-
-              <div class="customer-list" id="customerList"></div>
             </div>
           </aside>
 
@@ -2755,7 +2788,6 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
                   <div class="customer-head">
                     <div class="avatar grad-mint" id="customerAvatar">K</div>
                     <div>
-                      <small>Valgt kunde</small>
                       <div class="customer-title-row">
                         <strong id="customerName">Velg en kunde</strong>
                         <div class="connection-chip warn" id="customerConnectionChip">Ikke koblet</div>
@@ -2789,13 +2821,13 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
                   <div class="actions" style="margin-top:0;">
                     <button class="btn cs-main" id="msgCustomerBtn" type="button" title="Åpne samtalen med kunden">💬 Melding</button>
                     <button class="btn" id="sendGreetingBtn" type="button" style="background:linear-gradient(90deg,#c0335a,#e0607e);color:#fff;border-color:transparent;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="M10 13 21 3"/></svg> Send popup</button>
+                    <details class="act-more act-talk"><summary class="btn cs-talk">🎙️ Samtale</summary><div class="act-menu">
                     <button class="btn" id="startTalkBtn" type="button" style="background:#1f3b2f;color:#fff;border-color:transparent;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Start samtale</button>
                     <button class="btn" id="planMeetingBtn" type="button" style="background:linear-gradient(90deg,#1a73e8,#4285f4);color:#fff;border-color:transparent;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> <span id="planMeetingLabel">Planlegg samtale</span></button>
-                    <details class="act-more"><summary class="btn">⋯ Mer</summary><div class="act-menu">
-                    <button class="btn blue" id="openCustomerInfoBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg> Kundeinfo</button>
-                    <button class="btn" type="button" data-open-goals style="background:linear-gradient(90deg,#295945,#42876a);color:#fff;border-color:transparent;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg> Mål</button>
                     <button class="btn" id="prepTalkBtn" type="button" style="background:linear-gradient(90deg,#1f5c56,#2c7a72);color:#fff;border-color:transparent;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg> Forbered samtale</button>
-                    <button class="btn blue" id="obOpenBtn" type="button">📚 Øktbank <span data-ob-count></span></button>
+                    </div></details>
+                    <button class="btn blue" id="openCustomerInfoBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg> Kundeinfo</button>
+                    <details class="act-more" hidden><summary class="btn">⋯ Mer</summary><div class="act-menu">
                     <button class="btn blue" id="editCustomerBtn" type="button">Rediger</button>
                     <button class="btn blue simple-hide" id="copyCustomerIdBtn" type="button">Kopier kunde-ID</button>
                     <button class="btn blue simple-hide" id="copyMovementIdBtn" type="button">Kopier Movement-ID</button>
@@ -3869,6 +3901,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
         </div>
       </div>
       <div id="customerInfoPartner" style="margin-top:14px;"></div>
+      <div id="customerInfoWatch" style="margin-top:14px;"></div>
       <div id="customerInfoTraining" style="margin-top:14px;"></div>
     </div>
   </div>
@@ -6396,7 +6429,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 
     function setLoggedInUI(isLoggedIn){ if (!isLoggedIn) { document.body.classList.remove('view-today'); tdShownOnce = false; } document.body.classList.toggle('logged-out', !isLoggedIn); authView.classList.toggle('hidden', isLoggedIn); appView.classList.toggle('hidden', !isLoggedIn); sessionPill.textContent = isLoggedIn ? 'Innlogget' : 'Ikke innlogget'; }
     function populateCustomerInfoModal(customer){ if(!customer) return; customerInfoAvatar.textContent = getInitials(customer.name); customerInfoAvatar.className = `avatar grad-${customer.color || 'mint'}`; customerInfoName.textContent = customer.name || 'Kunde'; customerInfoTag.textContent = `Status: ${customer.tag || 'Kunde'}`; customerInfoPhone.textContent = customer.phone || 'Ikke lagt inn'; customerInfoAddress.textContent = customer.address || 'Ikke lagt inn'; customerInfoEmail.textContent = customer.email || 'Ikke lagt inn'; customerInfoCreated.textContent = formatDate(String(customer.created_at || '').slice(0,10)); customerInfoLastSeen.textContent = formatLastActive(customer); customerInfoCustomerId.textContent = customer.id || '–'; customerInfoMovementId.textContent = customer.movement_customer_id || '–'; }
-    function openCustomerInfoModal(){ const customer = getSelectedCustomer(); if(!customer) return alert('Velg en kunde først.'); populateCustomerInfoModal(customer); try { tpRenderInfo(customer); } catch (e) { console.warn('Treningsside:', e); } try { goRender(customer); } catch (e) { console.warn('Mål:', e); } try { fcRender(customer); } catch (e) { console.warn('Fokus:', e); } try { hrRender(customer); } catch (e) { console.warn('Timer:', e); } try { mnRender(customer); } catch (e) { console.warn('Kampnotater:', e); } try { ptRender(customer); } catch (e) { console.warn('Partner:', e); } customerInfoModal.style.display = 'flex'; }
+    function openCustomerInfoModal(){ const customer = getSelectedCustomer(); if(!customer) return alert('Velg en kunde først.'); populateCustomerInfoModal(customer); try { tpRenderInfo(customer); } catch (e) { console.warn('Treningsside:', e); } try { goRender(customer); } catch (e) { console.warn('Mål:', e); } try { fcRender(customer); } catch (e) { console.warn('Fokus:', e); } try { hrRender(customer); } catch (e) { console.warn('Timer:', e); } try { mnRender(customer); } catch (e) { console.warn('Kampnotater:', e); } try { ptRender(customer); } catch (e) { console.warn('Partner:', e); } try { wnRender(customer); } catch (e) { console.warn('Varsel:', e); } customerInfoModal.style.display = 'flex'; }
 
     // ===== 🔗 Treningsside uten app (figgjobtk.no/trening) =====
     // Kunden får en tilfeldig, hemmelig kunde-ID (samme format som app-kundene).
@@ -6808,6 +6841,76 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
         ptRender(c);
       });
     }
+    // «🔔 Varsle meg når kunden fullfører noe» (varsel-fullfort.sql, 2026-12-17):
+    // web push til coachen i T&L-appen når kunden huker av noe i kalenderen, til og med valgt dato.
+    let watchList = null, watchMissing = false, watchPromise = null;
+    function loadWatchList(force){
+      if (watchPromise && !force) return watchPromise;
+      watchPromise = (async () => {
+        try {
+          const { data, error } = await sb.rpc('tl_coach_watch_list');
+          if (error) { watchMissing = /tl_coach_watch_list|schema cache|does not exist|Could not find/i.test(error.message || ''); watchList = []; if (!watchMissing) console.warn('Varsel-liste:', error.message); }
+          else { watchMissing = false; watchList = Array.isArray(data) ? data : []; }
+        } catch (e) { watchList = []; console.warn('Varsel-liste:', e); }
+        return watchList;
+      })();
+      return watchPromise;
+    }
+    function wnDateStr(d){ const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+    function wnNice(iso){ const [y, m, d] = String(iso || '').split('-'); return d && m ? `${+d}.${+m}.${y}` : iso; }
+    async function wnRender(c){
+      const el = document.getElementById('customerInfoWatch');
+      if (!el || !c) return;
+      const ids = getAllMemberIds(c);
+      if (!ids.length) { el.innerHTML = ''; return; }
+      const box = 'border:1px dashed #b9d3c4;border-radius:14px;padding:12px;display:grid;gap:8px;background:#f4faf6;';
+      const title = '<strong>🔔 Varsle meg når kunden fullfører noe</strong>';
+      if (watchList === null) el.innerHTML = `<div style="${box}">${title}<small style="color:#6b5a4b;">Henter …</small></div>`;
+      await loadWatchList();
+      if (getSelectedCustomer()?.id !== c.id) return;
+      if (watchMissing) {
+        el.innerHTML = `<div style="${box}">${title}<small style="color:#6b5a4b;line-height:1.45;">Kjør <b>varsel-fullfort.sql</b> i Supabase først, så kan du slå det på her.</small></div>`;
+        return;
+      }
+      const today = wnDateStr(new Date());
+      const rows = watchList.filter(w => ids.includes(String(w.member_id)));
+      const until = rows.map(w => String(w.until_date || '')).sort().pop() || '';
+      const on = until && until >= today;
+      const first = escapeHtml(String(c.name || 'kunden').split(' ')[0]);
+      const in4w = wnDateStr(Date.now() + 28 * 864e5);
+      const dateVal = on ? until : in4w;
+      const maxVal = wnDateStr(Date.now() + 365 * 864e5);
+      el.innerHTML = `<div style="${box}">${title}
+        <small style="color:#6b5a4b;line-height:1.45;">${on
+          ? `<b style="color:#2f6b4a;">På</b> til og med ${wnNice(until)}. Du får varsel i Tro & Livsstil-appen når ${first} huker av vaner, oppgaver, økter, praksiser, tøying eller måltider.`
+          : `Av${until ? ` (var på til ${wnNice(until)})` : ''}. Slå på for en periode, så får du varsel i Tro & Livsstil-appen når ${first} huker av noe i kalenderen.`}</small>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <label style="display:flex;gap:6px;align-items:center;font-size:.9em;color:#6b5a4b;">til og med
+            <input type="date" id="wnUntil" value="${dateVal}" min="${today}" max="${maxVal}" style="padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;"></label>
+          <button type="button" class="btn blue" id="wnOnBtn">${on ? 'Endre dato' : '🔔 Slå på'}</button>
+          ${on ? '<button type="button" class="btn" id="wnOffBtn">Slå av</button>' : ''}
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${[['1 uke', 7], ['2 uker', 14], ['4 uker', 28]].map(([t, n]) => `<button type="button" class="btn" data-wn-days="${n}" style="padding:4px 10px;font-size:.85em;">${t}</button>`).join('')}
+        </div>
+        <div class="status" id="wnStatus" style="min-height:0;margin-top:0;"></div></div>`;
+      el.querySelectorAll('[data-wn-days]').forEach(b => b.addEventListener('click', () => { document.getElementById('wnUntil').value = wnDateStr(Date.now() + (+b.dataset.wnDays) * 864e5); }));
+      const st = document.getElementById('wnStatus');
+      const send = async (untilVal) => {
+        setStatus(st, untilVal ? 'Slår på …' : 'Slår av …', false, true);
+        const { error } = await sb.rpc('tl_coach_watch_set', { p_member_ids: ids, p_name: String(c.name || '').trim(), p_until: untilVal });
+        if (error) return setStatus(st, 'Kunne ikke lagre: ' + error.message, true);
+        await loadWatchList(true);
+        if (getSelectedCustomer()?.id === c.id) wnRender(c);
+      };
+      document.getElementById('wnOnBtn').addEventListener('click', () => {
+        const v = document.getElementById('wnUntil').value;
+        if (!v || v < today) return setStatus(st, 'Velg en dato fra i dag og framover.', true);
+        send(v);
+      });
+      const off = document.getElementById('wnOffBtn');
+      if (off) off.addEventListener('click', () => { if (confirm(`Slå av varsel for ${c.name}?`)) send(null); });
+    }
     // Måltidsplanleggeren: partneren krysses av automatisk under «Send også til andre kunder».
     async function mpPreselectPartner(customer){
       await loadMemberLinks();
@@ -7024,6 +7127,39 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
       renderFollowUp();
       renderFollowUpForSelected();
     }
+    // «Følg opp igjen om …» (2026-12-17): datoen ligger i followup_dismissed.__next (ingen ny kolonne/SQL)
+    function fuNext(c){ const v = c && c.followup_dismissed && c.followup_dismissed.__next; return typeof v === 'string' ? v : ''; }
+    async function fuSaveNext(c, date, reasonIds){
+      const now = new Date().toISOString(), next = {};
+      Object.entries(c.followup_dismissed || {}).forEach(([id, at]) => { if (id === '__next') return; if (fuDaysSince(at) !== null && fuDaysSince(at) < FU_DISMISS_KEEP_DAYS) next[id] = at; });
+      (reasonIds || []).forEach(id => { next[id] = now; });
+      if (date) next.__next = date;
+      const { error } = await sb.from('tl_customers').update({ followup_dismissed: next }).eq('id', c.id);
+      if (error) throw error;
+      c.followup_dismissed = next;
+    }
+    var foInfo = {};
+    const foShort = d => { const x = new Date(d + 'T12:00:00'); return isNaN(x) ? '' : x.toLocaleDateString('nb-NO', { weekday: 'short', day: 'numeric', month: 'short' }); };
+    function foAsk(cid){ return `<div class="fo-ask"><span>Følg opp igjen om</span>${[[3, '3 dager'], [7, '1 uke'], [14, '2 uker'], [0, 'Ingen dato']].map(([n, l]) => `<button type="button" class="td-btn${n === 7 ? ' main' : ''}" data-fo-next="${n}" data-c="${escapeHtml(cid)}">${l}</button>`).join('')}</div>`; }
+    document.addEventListener('click', async e => {
+      const done = e.target.closest('[data-fo-done]');
+      if (done) { e.stopPropagation(); const box = done.closest('.fo-head, .cs-next'); if (box) box.innerHTML = foAsk(done.dataset.c); return; }
+      const nb = e.target.closest('[data-fo-next]'); if (!nb) return;
+      e.stopPropagation();
+      const c = customers.find(x => String(x.id) === nb.dataset.c); if (!c) return;
+      const box = nb.closest('.fo-head, .cs-next'); const info = foInfo[c.id] || {};
+      box.querySelectorAll('button').forEach(x => { x.disabled = true; });
+      const n = Number(nb.dataset.foNext) || 0;
+      const date = n ? dateValueFromDate(new Date(Date.now() + n * 864e5)) : '';
+      try {
+        await fuSaveNext(c, date, info.reasonIds || []);
+        const g = info.g;
+        if (g && (info.openMsgs || []).length) { for (const ev of info.openMsgs) await msgDone(g, ev); info.openMsgs.forEach(x => { x.open = false; }); g.open = g.events.filter(x => x.open).length; try { msgBadge(); } catch (err) {} }
+        box.innerHTML = `<div class="td-sent">✓ ${escapeHtml(tdFirst(c))} er fulgt opp${date ? ' · dukker opp igjen ' + escapeHtml(foShort(date)) : ''}</div>`;
+        const row = box.closest('.fo-row'); if (row) setTimeout(() => { row.style.transition = 'opacity .4s'; row.style.opacity = '.45'; }, 900);
+        try { renderFollowUp(); renderFollowUpForSelected(); renderCsStatus(); } catch (err) {}
+      } catch (err) { box.querySelectorAll('button').forEach(x => { x.disabled = false; }); alert('Kunne ikke lagre: ' + (err.message || err)); }
+    }, true);
     async function migrateLocalFollowUps(){
       try { localStorage.removeItem(FU_SNOOZE_KEY); } catch {}
     }
@@ -7337,8 +7473,11 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
       if(!el) return;
       const counts = { alle: customers.filter(c => getCustomerGroup(c) !== 'inaktiv').length };
       CUSTOMER_GROUPS.forEach(g => { counts[g.id] = customers.filter(c => getCustomerGroup(c) === g.id).length; });
-      const chips = [{ id:'alle', label:'Alle aktive', icon:'' }, ...CUSTOMER_GROUPS];
-      el.innerHTML = chips.map(g => `<button type="button" class="group-chip ${customerGroupFilter === g.id ? 'active' : ''}" data-group-filter="${g.id}">${g.icon ? g.icon + ' ' : ''}${escapeHtml(g.label)} <small>${counts[g.id] || 0}</small></button>`).join('');
+      // Forenklet 2026-12-17: typevalget øverst (Alle · 1:1 · T&L · PT · BT) er eneste filter; her bare inaktive
+      if(!counts.inaktiv && customerGroupFilter !== 'inaktiv'){ el.innerHTML = ''; customerGroupFilter = 'alle'; return; }
+      el.innerHTML = customerGroupFilter === 'inaktiv'
+        ? `<button type="button" class="group-chip active" data-group-filter="alle">← Tilbake til aktive</button>`
+        : `<button type="button" class="group-chip" data-group-filter="inaktiv">💤 Vis inaktive <small>${counts.inaktiv}</small></button>`;
       el.querySelectorAll('[data-group-filter]').forEach(btn => btn.addEventListener('click', () => {
         customerGroupFilter = btn.dataset.groupFilter;
         renderCustomerList();
@@ -7397,6 +7536,50 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
       const text = photos ? `📷 ${photos} bilde${photos === 1 ? '' : 'r'} venter` : reasons.length ? String(reasons[0].text || '') : '';
       return { score, text: text.length > 34 ? text.slice(0, 33) + '…' : text, level: photos || high ? 'now' : reasons.length ? 'soon' : '' };
     }
+    // Ukeprikker (2026-12-17): sju dager, eldst til venstre. Grønn = gjorde noe, lys = var innom, grå = stille
+    function weekActivity(c){
+      const days = [], today = new Date();
+      for (let i = 6; i >= 0; i--) days.push(dateValueFromDate(new Date(today.getTime() - i * 864e5)));
+      const first = days[0], last = days[6], did = {}, count = {};
+      const add = (d, what) => { d = checkKeyDate(d) || String(d || '').slice(0, 10); if (!d || d < first || d > last) return; (did[d] = did[d] || new Set()).add(what); (count[what] = count[what] || new Set()).add(d + (what === 'trening' || what === 'matbilde' ? '|' + Math.random() : '')); };
+      ((c.habitPlanState && c.habitPlanState.items) || []).forEach(it => Object.keys((it && it.checks) || {}).forEach(k => { if (it.checks[k]) add(k, 'vaner'); }));
+      (c.assignedPrograms || []).forEach(p => (Array.isArray(p && p.completedDates) ? p.completedDates : []).forEach(d => add(d, 'trening')));
+      (c.mealPlans || []).forEach(p => (Array.isArray(p && p.eatenDates) ? p.eatenDates : []).forEach(d => add(d, 'mat')));
+      (c.activityLogs || []).forEach(a => { if (a && !a.planned) add(a.date, 'aktivitet'); });
+      (c.sleepLogs || []).forEach(x => x && add(x.date, 'søvn'));
+      (c.coachTasks || []).forEach(t => (Array.isArray(t && t.doneDates) ? t.doneDates : []).forEach(d => add(d, 'oppgaver')));
+      try { const mid = getMemberId(c); (typeof tdAllPhotos !== 'undefined' ? tdAllPhotos : []).forEach(r => { if (String(r.member_id) === mid) add(r.created_at, 'matbilde'); }); } catch (e) {}
+      const seen = c.last_seen_at ? dateValueFromDate(new Date(c.last_seen_at)) : '';
+      return { days, did, seen, n: w => (count[w] ? count[w].size : 0) };
+    }
+    // «Siste 7 dager: …» øverst på kundesiden
+    function weekSentence(c){
+      const a = weekActivity(c), f = escapeHtml(String(c.name || '').trim().split(/\s+/)[0] || 'Kunden');
+      const active = a.days.filter(d => a.did[d]).length;
+      if (!active) {
+        const la = customerLastActive(c).date;
+        return `<b>Siste 7 dager:</b> ${f} har vært stille${la ? ' – sist aktiv ' + escapeHtml(formatLastActive(c).toLowerCase()) : ''}.`;
+      }
+      const parts = [];
+      if (a.n('vaner')) parts.push(`huket av vaner ${a.n('vaner')} ${a.n('vaner') === 1 ? 'dag' : 'dager'}`);
+      if (a.n('trening')) parts.push(`${a.n('trening')} ${a.n('trening') === 1 ? 'økt' : 'økter'}`);
+      if (a.n('mat')) parts.push(`huket av mat ${a.n('mat')} ${a.n('mat') === 1 ? 'dag' : 'dager'}`);
+      if (a.n('matbilde')) parts.push(`${a.n('matbilde')} ${a.n('matbilde') === 1 ? 'matbilde' : 'matbilder'}`);
+      if (a.n('aktivitet')) parts.push(`aktivitet ${a.n('aktivitet')} ${a.n('aktivitet') === 1 ? 'dag' : 'dager'}`);
+      if (a.n('oppgaver')) parts.push(`gjort oppgaver ${a.n('oppgaver')} ${a.n('oppgaver') === 1 ? 'dag' : 'dager'}`);
+      if (a.n('søvn')) parts.push(`logget søvn ${a.n('søvn')} ${a.n('søvn') === 1 ? 'natt' : 'netter'}`);
+      const list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' og ' + parts[parts.length - 1] : parts[0];
+      return `<b>Siste 7 dager:</b> ${f} har ${escapeHtml(list)} – aktiv ${active} av 7 dager.`;
+    }
+    function weekDots(c){
+      const { days, did, seen } = weekActivity(c);
+      const n = days.filter(d => did[d]).length;
+      return `<span class="wk-dots" title="${n} av 7 dager med aktivitet siste uke">${days.map(d => {
+        const x = new Date(d + 'T12:00:00'), lbl = x.toLocaleDateString('nb-NO', { weekday: 'short', day: 'numeric', month: 'numeric' });
+        const cls = did[d] ? 'on' : d === seen ? 'seen' : '';
+        return `<i class="${cls}" title="${escapeHtml(lbl)}: ${did[d] ? escapeHtml([...did[d]].join(', ')) : d === seen ? 'var innom' : 'stille'}"></i>`;
+      }).join('')}</span>`;
+    }
     function renderCustomerList(){
       renderFollowUp();
       renderGroupFilter();
@@ -7422,11 +7605,10 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
       const NO_DATE = '0000-00-00';
       // Samme «sist inne» som i kundehodet (customerLastActive)
       const withDate = c => customerLastActive(c).date;
-      // 1:1-kunder alltid øverst (Kjetil 2026-12-04), så deg selv, så resten etter gruppe.
-      // Innenfor hver gruppe: den som trenger deg mest først, deretter sist inne.
+      // Sist aktiv øverst (Kjetil 2026-12-17). Du selv nederst, inaktive (når de vises) etter sist aktiv.
       const need = new Map(filtered.map(c => [c.id, customerNeed(c)]));
-      const sortRank = c => getCustomerGroup(c) === '1:1' && !isCoachCustomer(c) ? 0 : isCoachCustomer(c) ? 1 : 2 + (GROUP_RANK[getCustomerGroup(c)] ?? 9);
-      filtered.sort((a,b) => (sortRank(a) - sortRank(b)) || (need.get(b.id).score - need.get(a.id).score) || (withDate(b) || NO_DATE).localeCompare(withDate(a) || NO_DATE) || String(a.name || '').localeCompare(String(b.name || ''), 'nb'));
+      const activeKey = c => { const la = customerLastActive(c); if (!la.date) return ''; const seen = c.last_seen_at && dateValueFromDate(new Date(c.last_seen_at)) === la.date ? new Date(c.last_seen_at).toISOString() : ''; return la.date + 'T' + (seen ? seen.slice(11) : '00:00'); };
+      filtered.sort((a,b) => (isCoachCustomer(a) - isCoachCustomer(b)) || activeKey(b).localeCompare(activeKey(a)) || String(a.name || '').localeCompare(String(b.name || ''), 'nb'));
       const monthNames = ['jan','feb','mar','apr','mai','jun','jul','aug','sep','okt','nov','des'];
       customerList.innerHTML = filtered.map(customer => {
         const bestDate = withDate(customer);
@@ -7438,14 +7620,15 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
           const cls = days <= 0 ? 'recent' : days <= 7 ? 'week' : 'old';
           const label = days <= 0 ? 'i dag' : days === 1 ? 'i går'
             : `${d.getDate()}. ${monthNames[d.getMonth()]}`;
-          activityHtml = `<span class="activity-label ${cls}"><span class="act-dot"></span><span class="act-date">${label}</span></span>`;
+          activityHtml = `<span class="activity-label ${cls}"><span class="act-date">${label}</span></span>`;
         }
         return `
         <div class="customer-item ${customer.id === selectedCustomerId ? 'active' : ''} ${getCustomerGroup(customer) === 'inaktiv' && !isCoachCustomer(customer) ? 'is-inaktiv' : ''} ${isCoachCustomer(customer) ? 'is-coach' : ''}" data-customer-id="${customer.id}">
           <div class="customer-avatar grad-${escapeHtml(customer.color || 'mint')}"${photoStyle(customer)}>${escapeHtml(getInitials(customer.name))}</div>
           <div class="customer-info">
             <strong>${escapeHtml(customer.name)}${customer.appInstall ? ` <span class="cl-app" title="${escapeHtml(appInstallText(customer))}">📱</span>` : ''}</strong>
-            ${isCoachCustomer(customer) ? '<span class="group-badge g-coach">🧑‍🏫 Coach (deg)</span>' : `<span class="group-badge ${groupDef(getCustomerGroup(customer)).cls}">${groupDef(getCustomerGroup(customer)).icon} ${escapeHtml(groupDef(getCustomerGroup(customer)).label)}</span>`}
+            ${isCoachCustomer(customer) || getCustomerGroup(customer) === 'inaktiv' ? '' : weekDots(customer)}
+            ${isCoachCustomer(customer) ? '<span class="group-badge g-coach">🧑‍🏫 Coach (deg)</span>' : ''}
             ${need.get(customer.id).text ? `<span class="cl-need ${need.get(customer.id).level}">${escapeHtml(need.get(customer.id).text)}</span>` : ``}
           </div>
           ${activityHtml}
@@ -16299,7 +16482,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       const by = t => list.filter(c => kTypeOf(c) === t);
       const tours = cs => { const m = new Map(); cs.forEach(c => (c.coachTasks || []).filter(t => t && t.tournament && t.tournament.coach && !t.removedAt).forEach(t => { const end = t.tournament.endDate || t.startDate; if (!t.startDate || end < today || t.startDate > ahead(45)) return; const k = t.tournament.id || t.id; if (!m.has(k)) m.set(k, { t, players: [] }); m.get(k).players.push(c); })); return [...m.values()].sort((a, b) => String(a.t.startDate).localeCompare(String(b.t.startDate))); };
       const notes = cs => cs.flatMap(c => (c.matchNotes || []).filter(n => !n.coachComment && !n.coachReaction && String(n.date || n.createdAt || '').slice(0, 10) >= ago(13)).map(n => ({ c, n }))).sort((a, b) => String(b.n.date || '').localeCompare(String(a.n.date || '')));
-      const t = kType || 'alle';
+      const t = (kType === '11') ? 'alle' : (kType || 'alle');
       if (t === 'alle') {
         const tl = by('tl'), pt = by('pt'), bt = by('bt');
         const tlOk = tl.filter(habitOk).length, ptN = pt.reduce((s, c) => s + sessions(c), 0), ptZero = pt.filter(c => !sessions(c)).length;
@@ -16370,10 +16553,21 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       let nm = null;
       (c.coachTasks || []).filter(x => x.kind === 'meeting' && !x.removedAt && !String(x.id).endsWith('-coach')).forEach(x => { try { meetingDates(x).filter(d => d >= today && !(x.skipDates || []).includes(d)).forEach(d => { if (!nm || d + (x.time || '') < nm.d + (nm.x.time || '')) nm = { d, x }; }); } catch (e) {} });
       if (t !== 'bt') out.push(nm ? box(escapeHtml(short(nm.d)) + (nm.x.time ? ' ' + escapeHtml(nm.x.time) : ''), 'neste samtale') : box('–', 'Ingen samtale planlagt', false, '<button type="button" data-cs="plan">Planlegg</button>'));
-      el.innerHTML = out.join('');
+      let top = '';
+      try {
+        const rs = getFollowUpReasons(c), nx = fuNext(c);
+        if (rs.length) {
+          foInfo[c.id] = Object.assign({}, foInfo[c.id] || {}, { reasonIds: rs.map(r => r.id) });
+          top = `<div class="cs-next"><span>${escapeHtml(rs[0].text)}${rs.length > 1 ? `<details class="cs-more"><summary>+ ${rs.length - 1} til</summary>${rs.slice(1).map((r, i) => `<div>${escapeHtml(r.text)}${r.action ? ` <button type="button" data-cs="fu" data-i="${i + 1}">${escapeHtml(r.action)} →</button>` : ''}</div>`).join('')}</details>` : ''}</span>${rs[0].action ? `<button type="button" data-cs="fu">${escapeHtml(rs[0].action)} →</button>` : ''}<button type="button" class="ghost" data-fo-done data-c="${escapeHtml(c.id)}">✓ Ferdig</button></div>`;
+        } else if (nx && nx > today) top = `<div class="cs-next ok"><span>🔁 Følg opp igjen ${escapeHtml(short(nx))}</span></div>`;
+      } catch (err) {}
+      let week = '';
+      try { week = weekSentence(c); } catch (err) {}
+      el.innerHTML = top + (week ? `<div class="cs-week">${week}</div>` : '') + out.join('');
     }
     document.addEventListener('click', e => {
       const b = e.target.closest('#csStatus [data-cs]'); if (!b) return;
+      if (b.dataset.cs === 'fu') { const c = getSelectedCustomer(); const r = c && getFollowUpReasons(c)[Number(b.dataset.i) || 0]; if (r) { if (r.builder) { goToTab('trening'); openProgramBuilder(); } else if (r.meeting) document.getElementById('planMeetingBtn')?.click(); else goToTab(r.tab || 'kalender'); } return; }
       if (b.dataset.cs === 'msg') document.getElementById('msgCustomerBtn')?.click();
       if (b.dataset.cs === 'plan') document.getElementById('planMeetingBtn')?.click();
     });
@@ -16383,7 +16577,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       if (!box) return;
       const seq = ++tdSeq;
       const now = new Date(), today = dateValueFromDate(now);
-      const name = String((coachMe && coachMe.name && coachMe.name.value) || '').trim().split(' ')[0];
+      const name = String((coachMe && coachMe.name && coachMe.name.value) || '').trim().split(' ')[0] || 'Kjetil';
       const hello = now.getHours() < 11 ? 'God morgen' : now.getHours() < 17 ? 'God dag' : 'God kveld';
       const verse = TD_VERSES[Math.floor(now.getTime() / 864e5) % TD_VERSES.length];
       const head = sub => `<div class="td-top"><div><h1>${hello}${name ? ', ' + escapeHtml(name) : ''}</h1><p>${escapeHtml(now.toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long' }))}${sub}</p></div><div class="td-verse">«${verse[0]}»<small>${verse[1]}</small></div></div>`;
@@ -16436,17 +16630,57 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       }).join('');
       const waiting = tdPhotos.length + inbox.length + meetings.length;
       box.innerHTML = head(waiting ? ` · ${waiting} ting venter på deg` : ' · alt er besvart')
-        + `<div class="td-write"><label for="tdWriteTo">✉️ Skriv til</label><select id="tdWriteTo"><option value="">Velg kunde …</option>${list.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'nb')).map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('')}</select></div>`
-        + `<div class="td-kpis">${kpi(tdPhotos.length, 'matbilder venter<br>på svar', true)}${kpi(inbox.length, 'meldinger<br>venter på svar', true)}${kpi(meetings.length, 'samtaler<br>i dag')}${kpi(quiet.length, 'har vært stille<br>i 5 dager eller mer')}</div>`
-        + `<div class="td-cols"><div>
-            <div class="td-card now"><h2>Gjør nå · meldinger</h2>${msgRows || '<div class="td-empty">Ingen meldinger venter. 🌿</div>'}</div>
-            <div class="td-card"><h2>Svar på bildene</h2>${photoRows || '<div class="td-empty">Ingen bilder venter. 🌿</div>'}</div>
-            <div class="td-card"><h2>Verdt å feire 🎉</h2>${cheer.slice(0, 6).map(x => `<div class="td-row"><div class="td-ic">${escapeHtml(x.icon)}</div><div class="td-txt">${nameBtn(x.c, x.title)}<small>${escapeHtml(x.sub)}</small></div>${act('cheer', x.c.id, 'Send en heia')}</div>`).join('') || '<div class="td-empty">Nye rekorder og aktiviteter dukker opp her.</div>'}</div>
-          </div><div>
-            ${(() => { try { return tdTypeCard(list); } catch (e) { console.warn('Typekort:', e); return ''; } })()}<div class="td-card"><h2>I dag</h2>${meetings.map(x => `<div class="td-row"><div class="td-ic">📅</div><div class="td-txt">${nameBtn(x.c, (x.t.time ? x.t.time + ' ' : '') + (x.t.title || 'Samtale') + ' med ' + tdFirst(x.c))}<small>${escapeHtml(x.t.note || '')}</small></div>${act('prep', x.c.id, 'Forbered', true)}</div>`).join('') || '<div class="td-empty">Ingen samtaler i dag.</div>'}</div>
-            <div class="td-card"><h2>Ta kontakt</h2>${care.map(x => `<div class="td-row"><div class="td-ic">${x.icon}</div><div class="td-txt">${nameBtn(x.c, x.title)}<small>${escapeHtml(x.sub)}</small></div>${act('write', x.c.id, 'Skriv')}</div>`).join('') + quiet.slice(0, 6).map(x => `<div class="td-row"><div class="td-ic">🌧️</div><div class="td-txt">${nameBtn(x.c, tdFirst(x.c) + ' · stille i ' + x.days + ' dager')}<small>Sist aktiv ${escapeHtml(tdLastActive(x.c).split('-').reverse().slice(0, 2).join('.'))}</small></div>${act('write', x.c.id, 'Skriv')}</div>`).join('') || '<div class="td-empty">Alle har vært innom nylig.</div>'}</div>
-          </div></div>
-          <div class="td-links"><span>Mer:</span>${[['fuBellBtn', 'Trenger oppfølging' + (document.getElementById('followUpCount')?.textContent > 0 ? ' (' + document.getElementById('followUpCount').textContent + ')' : '')], ['weekSummaryBtn', 'Uka samlet'], ['topSidenSistBtn', 'Siden sist'], ['topPopupsBtn', 'Popuper til alle']].map(([id, l]) => `<button type="button" class="td-btn" data-td="top" data-top="${id}">${l}</button>`).join('')}</div>`;
+        + (() => {
+            // Forenklet 2026-12-17: ingen tellere eller «Skriv til», og bare kort som har noe i seg
+            const card = (h, rows, cls) => rows ? `<div class="td-card${cls ? ' ' + cls : ''}"><h2>${h}</h2>${rows}</div>` : '';
+            const cheerRows = cheer.slice(0, 6).map(x => `<div class="td-row"><div class="td-ic">${escapeHtml(x.icon)}</div><div class="td-txt">${nameBtn(x.c, x.title)}<small>${escapeHtml(x.sub)}</small></div>${act('cheer', x.c.id, 'Send en heia')}</div>`).join('');
+            const meetRows = meetings.map(x => `<div class="td-row"><div class="td-ic">📅</div><div class="td-txt">${nameBtn(x.c, (x.t.time ? x.t.time + ' ' : '') + (x.t.title || 'Samtale') + ' med ' + tdFirst(x.c))}<small>${escapeHtml(x.t.note || '')}</small></div>${act('prep', x.c.id, 'Forbered', true)}</div>`).join('');
+            const careRows = care.map(x => `<div class="td-row"><div class="td-ic">${x.icon}</div><div class="td-txt">${nameBtn(x.c, x.title)}<small>${escapeHtml(x.sub)}</small></div>${act('write', x.c.id, 'Skriv')}</div>`).join('') + quiet.slice(0, 6).map(x => `<div class="td-row"><div class="td-ic">🌧️</div><div class="td-txt">${nameBtn(x.c, tdFirst(x.c) + ' · stille i ' + x.days + ' dager')}<small>Sist aktiv ${escapeHtml(tdLastActive(x.c).split('-').reverse().slice(0, 2).join('.'))}</small></div>${act('write', x.c.id, 'Skriv')}</div>`).join('');
+            // Én «Følg opp»-liste (2026-12-17): én rad per kunde, viktigst øverst
+            const foRows = [];
+            foInfo = {};
+            list.forEach(c => {
+              const why = []; let score = 0;
+              const g = (msg.convs || []).find(x => x.key === 'c:' + c.id);
+              const openMsgs = g ? g.events.filter(x => x.open && !x.photo) : [];
+              const ph = tdPhotos.filter(r => String(r.member_id) === getMemberId(c));
+              const nx = fuNext(c), snoozed = !!nx && nx > today;
+              let reasons = [];
+              if (openMsgs.length) { const last = openMsgs[openMsgs.length - 1]; why.push(`💬 ${openMsgs.length > 1 ? openMsgs.length + ' meldinger' : 'Melding'}: «${String(last.text || '').replace(/\s+/g, ' ').slice(0, 70)}»`); score += 100; }
+              if (ph.length) { why.push(`📷 ${ph.length} bilde${ph.length > 1 ? 'r' : ''} venter på svar`); score += 80; }
+              if (!snoozed) {
+                try { reasons = getFollowUpReasons(c) || []; } catch (err) {}
+                if (nx && nx <= today) { why.push('🔁 Tid for å følge opp'); score += 15; }
+                reasons.forEach(r => { why.push(r.text); score += r.high ? 12 : 4; });
+                const q = quiet.find(x => x.c === c); if (q && !reasons.some(r => r.id.startsWith('seen:'))) { why.push(`🌧️ Stille i ${q.days} dager`); score += Math.min(q.days, 20); }
+                const cr = care.find(x => x.c === c); if (cr) { why.push(`${cr.icon} Sover lite · ${cr.sub}`); score += 6; }
+              }
+              if (!why.length) return;
+              if (getCustomerGroup(c) === '1:1') score += 30;
+              foInfo[c.id] = { g, openMsgs, reasonIds: reasons.map(r => r.id) };
+              foRows.push({ c, why, score, g, openMsgs, ph });
+            });
+            foRows.sort((x, y) => y.score - x.score);
+            const ini = c => escapeHtml(String(c.name || '?').split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase());
+            const foHtml = foRows.map(({ c, why, g, openMsgs, ph }) => {
+              const main = openMsgs.length && g ? `<button type="button" class="td-btn main" data-td="mreply" data-k="${escapeHtml(g.key)}">Svar</button>` : act('write', c.id, 'Skriv', !ph.length);
+              const phRows = ph.slice(0, 3).map(r => `<div class="td-row fo-ph" data-photo="${escapeHtml(r.id)}"><img class="td-ph" src="${escapeHtml(r.thumb || '')}" alt=""><div class="td-txt"><b>${escapeHtml(String(MP_KIND[r.meal_kind] || 'Måltid').replace(/^\S+\s/, ''))}</b><small>${escapeHtml([r.meal_title, r.note ? '«' + r.note + '»' : '', tdTime(r.created_at)].filter(Boolean).join(' · '))}</small></div><div style="display:flex;gap:5px;">${Object.entries(MP_REACT).map(([k, l]) => `<button type="button" class="td-react" data-td="react" data-k="${k}" data-id="${escapeHtml(r.id)}" title="Send «${escapeHtml(l)}»">${escapeHtml(l.split(' ')[0])}</button>`).join('')}<button type="button" class="td-react" data-td="photo" data-id="${escapeHtml(r.id)}" data-c="${escapeHtml(c.id)}" title="Åpne og skriv en kommentar">💬</button></div></div>`).join('');
+              return `<div class="fo-row${getCustomerGroup(c) === '1:1' ? ' one' : ''}"><div class="td-row fo-head"><div class="td-ic fo-av">${ini(c)}</div><div class="td-txt">${nameBtn(c, c.name)}${kBadge(c)}<small>${why.slice(0, 3).map(w => escapeHtml(w)).join('<br>')}${why.length > 3 ? `<br><i>+ ${why.length - 3} til</i>` : ''}</small></div><div class="fo-btns">${main}<button type="button" class="td-btn" data-fo-done data-c="${escapeHtml(c.id)}" title="Fulgt opp – velg når kunden skal dukke opp igjen">✓ Ferdig</button></div></div>${phRows}</div>`;
+            }).join('');
+            // Meldinger fra noen som ikke er en kunde i lista (sjelden) vises som før
+            const loose = convOpen.filter(g => !g.c || !list.includes(g.c));
+            const looseRows = loose.length ? msgRows.split('<div class="td-row">').filter(x => loose.some(g => x.includes('data-k="' + escapeHtml(g.key) + '"'))).map(x => '<div class="td-row">' + x).join('') : '';
+            const left = foHtml || looseRows
+              ? `<div class="td-card now fo-card"><h2>Følg opp <small>${foRows.length} ${foRows.length === 1 ? 'kunde' : 'kunder'}</small></h2>${foHtml}${looseRows}</div>`
+              : '<div class="td-card td-calm"><h2>Alle er fulgt opp i dag 🌿</h2><div class="td-empty">Ingen trenger deg akkurat nå. Nye meldinger og bilder dukker opp her.</div></div>';
+            const typeCard = (() => { try { return tdTypeCard(list); } catch (e) { console.warn('Typekort:', e); return ''; } })();
+            const right = card('Samtaler i dag', meetRows) + card('Verdt å feire 🎉', cheerRows);
+            return `<div class="td-cols"><div>${left}</div><div>${right}${typeCard}`;
+          })()
+        + `</div></div>
+          <details class="td-more"><summary>⋯ Mer</summary><div class="td-links">${[['weekSummaryBtn', 'Uka samlet'], ['topSidenSistBtn', 'Siden sist'], ['topPopupsBtn', 'Popuper til alle']].map(([id, l]) => `<button type="button" class="td-btn" data-td="top" data-top="${id}">${l}</button>`).join('')}</div></details>`;
+      // Toppen viser samme tall som Følg opp-lista
+      try { const p = box.querySelector('.td-top p'); const n = box.querySelectorAll('.fo-row').length; if (p) p.textContent = now.toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long' }) + (n ? ` · ${n} ${n === 1 ? 'kunde trenger' : 'kunder trenger'} deg` : ' · alle er fulgt opp'); } catch (e) {}
     }
     document.addEventListener('click', async e => {
       if (e.target.closest('#todayBtn')) { showToday(); return; }
@@ -16528,16 +16762,16 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
     function msgChatOnly(c){ return !!c && tpIsLinkCustomer(c); }
     // ===== Tre kundetyper (2026-12-08): Alle · T&L · PT · Bordtennis – gjelder I dag, Meldinger og kundelista =====
     var kType = (function () { try { return localStorage.getItem('dash_ktype') || 'alle'; } catch (e) { return 'alle'; } })();
-    const KTYPES = [{ id: 'alle', label: 'Alle' }, { id: 'tl', label: '🌿 T&L' }, { id: 'pt', label: '💪 PT' }, { id: 'bt', label: '🏓 BT' }];
+    const KTYPES = [{ id: 'alle', label: 'Alle' }, { id: '11', label: '⭐ 1:1' }, { id: 'tl', label: '🌿 T&L' }, { id: 'pt', label: '💪 PT' }, { id: 'bt', label: '🏓 BT' }];
     function kTypeOf(c){ if (!c) return ''; if (getCustomerGroup(c) === 'bordtennis') return 'bt'; return Array.isArray(c.dashboard_tags) && c.dashboard_tags.includes('treningsside') ? 'pt' : 'tl'; }
-    function kTypeOk(c){ const t = kType || 'alle'; return t === 'alle' || (!!c && kTypeOf(c) === t); }
+    function kTypeOk(c){ const t = kType || 'alle'; if (t === '11') return !!c && getCustomerGroup(c) === '1:1'; return t === 'alle' || (!!c && kTypeOf(c) === t); }
     function kBadge(c){ const t = kTypeOf(c); return t ? `<i class="kt-badge ${t}">${t === 'tl' ? 'T&amp;L' : t.toUpperCase()}</i>` : ''; }
     function renderKType(){
       const el = document.getElementById('kTypeSwitch'); if (!el) return;
-      const wait = { alle: 0, tl: 0, pt: 0, bt: 0 };
-      ((typeof msg !== 'undefined' && msg && msg.convs) || []).filter(g => g.open).forEach(g => { wait.alle++; const t = kTypeOf(g.c); if (t) wait[t]++; });
-      const names = { alle: 'alle kunder', tl: 'Tro & Livsstil-kunder', pt: 'PT-kunder', bt: 'bordtenniskunder' };
-      el.innerHTML = KTYPES.map(k => `<button type="button" role="tab" data-ktype="${k.id}" class="${(kType || 'alle') === k.id ? 'on' : ''}" aria-selected="${(kType || 'alle') === k.id}" title="Vis ${names[k.id]}${wait[k.id] ? ' – ' + wait[k.id] + ' venter på svar' : ''}">${k.label}${wait[k.id] ? `<b>${wait[k.id]}</b>` : ''}</button>`).join('');
+      const wait = { alle: 0, '11': 0, tl: 0, pt: 0, bt: 0 };
+      ((typeof msg !== 'undefined' && msg && msg.convs) || []).filter(g => g.open).forEach(g => { wait.alle++; const t = kTypeOf(g.c); if (t) wait[t]++; if (g.c && getCustomerGroup(g.c) === '1:1') wait['11']++; });
+      const names = { alle: 'alle kunder', '11': '1:1-kunder', tl: 'Tro & Livsstil-kunder', pt: 'PT-kunder', bt: 'bordtenniskunder' };
+      el.innerHTML = KTYPES.map(k => `<button type="button" role="tab" data-ktype="${k.id}" class="${(kType || 'alle') === k.id ? 'on' : ''}" aria-selected="${(kType || 'alle') === k.id}" title="Vis ${names[k.id]}${wait[k.id] ? ' – ' + wait[k.id] + ' venter på svar' : ''}">${k.label}</button>`).join('');
     }
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-ktype]'); if (!b) return;
@@ -16690,6 +16924,8 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       clearInterval(msg.timer);
       msg.timer = setInterval(() => { if (!document.body.classList.contains('view-msg')) return clearInterval(msg.timer); if (!document.hidden) msgLoad().then(() => msgRender({ keepInput: true })); }, 30000);
     }
+    document.getElementById('mNavToday')?.addEventListener('click', () => { document.body.classList.remove('m-drawer'); try { hideMessages(); } catch (e) {} showToday(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    document.getElementById('mNavMsg')?.addEventListener('click', () => { document.body.classList.remove('m-drawer'); showMessages(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     function hideMessages(){ document.body.classList.remove('view-msg'); clearInterval(msg.timer); }
     // Åpner samtalen med en kunde (også når dere ikke har skrevet sammen før)
     function msgOpenCustomer(c){
@@ -17017,7 +17253,8 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         const { error } = await sb.rpc('upsert_movement_plan_list_item', { p_member_id: getMemberId(c), p_member_name: c.name || '', p_field: 'assignedTasks', p_item: item });
         if (error) { btn.disabled = false; btn.textContent = 'Prøv igjen'; return; }
       }
-      box.innerHTML = `<div class="td-sent">✓ Sendt til ${escapeHtml(f)}. ${chatOnly ? 'Kommer i chatten om noen sekunder.' : 'Vises neste gang ' + escapeHtml(f) + ' åpner appen.'} <button type="button" class="td-btn" data-q-undo>Angre</button></div>`;
+      box.innerHTML = `<div class="td-sent">✓ Sendt til ${escapeHtml(f)}. ${chatOnly ? 'Kommer i chatten om noen sekunder.' : 'Vises neste gang ' + escapeHtml(f) + ' åpner appen.'} <button type="button" class="td-btn" data-q-undo>Angre</button></div>`
+        + (box.closest('.fo-row') && what !== 'cheer' ? `<div class="fo-head fo-after">${foAsk(c.id)}</div>` : '');
       let undone = false;
       const log = setTimeout(() => { if (!undone) { logPopup(c, chatOnly ? 'reply' : 'popup', item); box.querySelector('[data-q-undo]')?.remove(); } }, 8000);
       box.querySelector('[data-q-undo]').addEventListener('click', async () => {
@@ -17794,7 +18031,11 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         ['oektlogg', 'trening', () => renderSessionLog()],
         ['maler', 'ovelser', () => renderTemplateLibrary()],
         ['vaner', 'oppgaver', () => loadHabitPlanForSelectedCustomer()],
-        ['verdier', 'maal', () => loadLatestValuesFromFormForSelectedCustomer({ silent: true })]
+        ['verdier', 'maal', () => loadLatestValuesFromFormForSelectedCustomer({ silent: true })],
+        // Forenklet 2026-12-17: Oversikt under Dag for dag, Øktbank under Program, popup-historikk under Journal
+        ['oversikt', 'kalender', () => renderOverview()],
+        ['oktbank', 'trening', () => {}],
+        ['popuper', 'journal', () => loadPopupHistory()]
       ];
       merges.forEach(([from, to, load]) => {
         const f = panelEl(from), t = panelEl(to);
