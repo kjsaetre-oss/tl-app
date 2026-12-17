@@ -7593,8 +7593,9 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
       const query = customerSearch.value.trim().toLowerCase();
       const filtered = customers
         .filter(c => !query || `${c.name || ''} ${c.tag || ''} ${c.phone || ''}`.toLowerCase().includes(query))
+        .filter(c => query || !isCoachCustomer(c)) // Deg selv: aldri i lista (Kjetil 2026-12-17), bare ved søk
         // Søker du, vises treff i alle grupper; ellers gjelder valgt gruppe.
-        .filter(c => query || isCoachCustomer(c) || ((customerGroupFilter === 'alle' ? getCustomerGroup(c) !== 'inaktiv' : getCustomerGroup(c) === customerGroupFilter) && kTypeOk(c)));
+        .filter(c => query || ((customerGroupFilter === 'alle' ? getCustomerGroup(c) !== 'inaktiv' : getCustomerGroup(c) === customerGroupFilter) && kTypeOk(c)));
       const appCount = customers.filter(c => c.appInstall).length;
       topCustomerCount.textContent = `${customers.length} ${customers.length === 1 ? 'kunde' : 'kunder'}` + (appCount ? ` · 📱 ${appCount} har appen` : '');
       if(!filtered.length){
@@ -16640,6 +16641,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
             const foRows = [];
             foInfo = {};
             list.forEach(c => {
+              if (isCoachCustomer(c)) return;   // aldri følg opp deg selv
               const why = []; let score = 0;
               const g = (msg.convs || []).find(x => x.key === 'c:' + c.id);
               const openMsgs = g ? g.events.filter(x => x.open && !x.photo) : [];
