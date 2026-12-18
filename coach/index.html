@@ -6545,7 +6545,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
       if (!list.length && !sides.length) return;
       el.innerHTML = `<div style="border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px;"><strong>⏱️ Timer og utstyr</strong>
         <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;"><span>Denne uka: <b>${h(sum(dateValueFromDate(mon)))}</b></span><span>Sesongen: <b>${h(sum(s0))}</b></span><span>🏓 Bordtennis i sesongen: <b>${h(sum(s0, x => x.tt))}</b></span><span>💪 Fysisk trening i sesongen: <b>${h(sum(s0, x => x.fys))}</b></span></div>
-        ${sides.map(([l, g]) => { const played = list.filter(x => x.tt && x.date >= g.date).reduce((a, x) => a + x.min, 0); return `<small style="color:#6b5a4b;">🏓 ${l}: <b>${escapeHtml(g.name)}</b> – tatt i bruk ${escapeHtml(String(g.date).split('-').reverse().join('.'))}, ${h(played)} spilt${l !== 'Blad' && played >= 3600 ? ' · <b style="color:#b0413e;">bør byttes</b>' : ''}</small>`; }).join('')}
+        ${sides.map(([l, g]) => { const played = list.filter(x => x.tt && x.date >= g.date).reduce((a, x) => a + x.min, 0); return `<small style="color:#6b5a4b;">🏓 ${l}: <b>${escapeHtml(g.name)}</b> – tatt i bruk ${escapeHtml(String(g.date).split('-').reverse().join('.'))}, ${h(played)} spilt${l !== 'Blad' && played >= 6000 ? ' · <b style="color:#b0413e;">bør byttes</b>' : ''}</small>`; }).join('')}
         ${btWeeksHtml(list)}${btDrillsHtml(st)}
       </div>`;
     }

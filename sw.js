@@ -11,13 +11,25 @@ self.addEventListener("fetch", e => {
   }
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
   if (u.searchParams.has("r")) { e.respondWith(fetch(e.request).then(r => { const k = new Request(u.origin + u.pathname); caches.open(C).then(c => c.put(k, r.clone())); return r; })); return; }
+  // Lys stil valgt (2026-12-18): send rett til lys/-utgaven uten å laste (og laste ned på nytt) den mørke siden først.
+  // Valget legger sidene i Cache Storage «pt-stil» (STIL_JS i lag-pt-app.py). #ID følger med videre.
+  if (e.request.mode === "navigate" && !/\\/lys\\//.test(u.pathname) && /(\\.html|\\/)$/.test(u.pathname)) {
+    e.respondWith(caches.open("pt-stil").then(c => c.match("/pt-stil")).then(r => r ? r.text() : "").catch(() => "").then(v => {
+      if (v === "lys") return Response.redirect(u.origin + u.pathname.replace(/[^\\/]*$/, "") + "lys/" + (u.pathname.split("/").pop() || "index.html") + u.search, 302);
+      return fraLager(e, u);
+    }));
+    return;
+  }
+  e.respondWith(fraLager(e, u));
+});
+function fraLager(e, u) {
   const key = new Request(u.origin + u.pathname + (u.search.includes("vis=") ? "" : ""));
-  e.respondWith(caches.open(C).then(c => c.match(key).then(hit => {
+  return caches.open(C).then(c => c.match(key).then(hit => {
     const net = fetch(e.request).then(r => { if (r.ok) c.put(key, r.clone()); return r; })
       .catch(() => hit || (e.request.mode === "navigate" ? new Response(UTEN_NETT, { headers: { "Content-Type": "text/html; charset=utf-8" } }) : Response.error()));
     return hit || net;
-  })));
-});
+  }));
+}
 
 // ── Varsel fra Kjetil (pt_push.py / push-kunder.sql) ──
 self.addEventListener("push", e => {
