@@ -10993,10 +10993,31 @@ function vkExIconHtml(ex,cls){
 return`<span class="${cls} vk-ex-thumb" style="background-image:url('${vkExPhotoUrl(ex,160)}')" aria-hidden="true"></span>`;
 }
 const VK_CARDIO_RE=/løp|jogg|tredemølle|gå\b|gåtur|gange|sone 2|intervall|4x4|4×4|sprint|bakke/i;
+function vkRestFloor(ex){
+if(!ex)return 0;
+const nm=String(ex.name||"");
+if(VK_CARDIO_RE.test(nm))return 0;
+try{if(typeof SWAP_LIBRARY!=="undefined"&&["Mobilitet","Kondisjon"].some(k=>(SWAP_LIBRARY[k]||[]).some(x=>x.name===nm)))return 0;}catch(e){}
+if(/tøy|stretch|mobilitet|katt-ku|rotasjon|90\/90|figur-4|due-tøy|pust/i.test(nm))return 0;
+if(ex.isHold){const t=Number(ex.targetReps)||parseInt(ex.reps,10)||30;return t>120?0:45;}
+const reps=Number(ex.targetReps)||parseInt(ex.reps,10)||10;
+if(ex.tracksWeight)return reps<=6?150:reps<=12?90:60;
+return 60;
+}
+function vkRest(ex,fallback){
+const given=ex&&ex.restSeconds!=null&&ex.restSeconds!==""?(Number(ex.restSeconds)||0):(fallback!=null?fallback:60);
+return Math.max(given,vkRestFloor(ex));
+}
+function vkRestText(ex){
+if(!ex)return"";
+const r=vkRest(ex,null),given=Number(ex.restSeconds)||0;
+if(!r||r<=given)return ex.rest||"";
+return(r<120?r+" sek":Math.floor(r/60)+(r%60?":"+String(r%60).padStart(2,"0"):"")+" min")+" pause";
+}
 function vkExSeconds(ex){
 const sets=Number(ex.sets)||1;
 const work=ex.isHold?(Number(ex.targetReps)||parseInt(ex.reps,10)||30):45;
-const rest=ex.restSeconds!=null&&ex.restSeconds!==""?(Number(ex.restSeconds)||0):60;
+const rest=vkRest(ex,60);
 return sets*(work+rest);
 }
 function vkWorkoutCategory(w){
@@ -22492,7 +22513,7 @@ info.innerHTML=
 `<p class="dpp-ex-name">${i+1}. ${escapeExHtml(ex.name)}</p>`+
 ((ex.superset&&exercises[i+1])||(i>0&&exercises[i-1]&&exercises[i-1].superset)
 ?`<span class="dpp-ss">⇄ Supersett med ${escapeExHtml(vkSsPartners(exercises,i).join(" og "))}</span>`:"")+
-`<div class="dpp-ex-meta">${setsLabel}<span${ex.progressedFrom?` title="Ditt mål nå – startet på ${ex.isHold?formatHoldTime(ex.progressedFrom):ex.progressedFrom+" reps"}"`:""}>${escapeExHtml(displayRepsText(ex))}${ex.progressedFrom&&ex.targetReps>ex.progressedFrom?" \u2191":""}</span>${(()=>{const prK=getExercisePR(ex.name);const k=prK?(prK.nextSuggestedKg||null):(Number(ex.coachKg)>0?ex.coachKg:null);return k?`<span>${escapeExHtml(String(k).replace(".",","))} kg</span>`:"";})()}<span>${escapeExHtml(ex.rest)}</span></div>`;
+`<div class="dpp-ex-meta">${setsLabel}<span${ex.progressedFrom?` title="Ditt mål nå – startet på ${ex.isHold?formatHoldTime(ex.progressedFrom):ex.progressedFrom+" reps"}"`:""}>${escapeExHtml(displayRepsText(ex))}${ex.progressedFrom&&ex.targetReps>ex.progressedFrom?" \u2191":""}</span>${(()=>{const prK=getExercisePR(ex.name);const k=prK?(prK.nextSuggestedKg||null):(Number(ex.coachKg)>0?ex.coachKg:null);return k?`<span>${escapeExHtml(String(k).replace(".",","))} kg</span>`:"";})()}<span>${escapeExHtml(vkRestText(ex))}</span></div>`;
 const checkBtn=document.createElement("button");
 checkBtn.type="button";
 checkBtn.className="dpp-ex-check"+(isDone?" checked":"");
@@ -22557,15 +22578,15 @@ openSwapExerciseSheet(item.id,ex.name);
 swapWrap.appendChild(swapBtn);
 body.appendChild(swapWrap);
 }
-if(ex.restSeconds){
+if(vkRest(ex,0)){
 const timerRow=document.createElement("div");
 timerRow.className="dpp-ex-timer-row";
 const timerBtn=document.createElement("button");
 timerBtn.type="button";
 timerBtn.className="dpp-ex-timer-btn";
-timerBtn.textContent=`\u23f1 Start pause (${formatTimerSeconds(ex.restSeconds)})`;
+timerBtn.textContent=`\u23f1 Start pause (${formatTimerSeconds(vkRest(ex,0))})`;
 timerBtn.addEventListener("click",()=>{
-startRestTimer(item.id+"__"+i,ex.restSeconds,timerBtn);
+startRestTimer(item.id+"__"+i,vkRest(ex,0),timerBtn);
 });
 timerRow.appendChild(timerBtn);
 body.appendChild(timerRow);
@@ -22717,7 +22738,7 @@ if(!si.isDone()&&si.checkBtn)si.checkBtn.click();
 }
 const next=setInputs.findIndex(x=>!x.isDone());
 if(next!==-1){
-runPhase("pause",Math.max(5,Number(ex.restSeconds)||10),next);
+runPhase("pause",Math.max(5,vkRest(ex,10)),next);
 }else{
 stopCountdown();
 if(saveLogBtn&&!saveLogBtn.disabled&&saveLogBtn.isConnected)saveLogBtn.click();
@@ -26372,7 +26393,7 @@ if(!ss.rest){vkfStopRest();vkfGoEx(ss.idx);return;}
 const nx=vkf.exercises[ss.idx],nd=vkfSetsDone(ss.idx),nn=vkf.vals[ss.idx].length;
 let ns=0;while(ns<nn&&nd.has(ns))ns++;
 const nv=vkf.vals[ss.idx][ns];
-vkfStartRest(Number(ex.restSeconds)||60,`<div class="vkf-rn"><span class="vkf-rn-img" style="background-image:url('${vkfExThumb(nx,item)}')"></span><span><small>Neste · supersett</small><b>Sett ${ns+1} av ${nn} · ${escapeHtmlText(nx.name||"")}</b>${nv?`<em>${escapeHtmlText(vkfSetText(nx,nv))}</em>`:""}</span></div>`);
+vkfStartRest(vkRest(ex,60)||60,`<div class="vkf-rn"><span class="vkf-rn-img" style="background-image:url('${vkfExThumb(nx,item)}')"></span><span><small>Neste · supersett</small><b>Sett ${ns+1} av ${nn} · ${escapeHtmlText(nx.name||"")}</b>${nv?`<em>${escapeHtmlText(vkfSetText(nx,nv))}</em>`:""}</span></div>`);
 vkfGoEx(ss.idx);
 return;
 }
@@ -26385,7 +26406,7 @@ if(nb&&nb.scrollIntoView){try{nb.scrollIntoView({behavior:"smooth",block:"neares
 }else{
 let nextSet=-1;for(let k=0;k<n;k++)if(!done.has(k)){nextSet=k;break;}
 const nv=vkf.vals[cur][nextSet];
-vkfStartRest(Number(ex.restSeconds)||(ex.isHold?30:60),`<div class="vkf-rn"><span class="vkf-rn-img" style="background-image:url('${vkfExThumb(ex,item)}')"></span><span><small>Neste</small><b>Sett ${nextSet+1} av ${n} · ${escapeHtmlText(ex.name||"")}</b>${nv?`<em>${escapeHtmlText(vkfSetText(ex,nv))}</em>`:""}</span></div>`);
+vkfStartRest(vkRest(ex,ex.isHold?30:60)||(ex.isHold?30:60),`<div class="vkf-rn"><span class="vkf-rn-img" style="background-image:url('${vkfExThumb(ex,item)}')"></span><span><small>Neste</small><b>Sett ${nextSet+1} av ${n} · ${escapeHtmlText(ex.name||"")}</b>${nv?`<em>${escapeHtmlText(vkfSetText(ex,nv))}</em>`:""}</span></div>`);
 }
 }
 function vkfCardioHtml(ex,i){
