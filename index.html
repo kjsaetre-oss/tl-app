@@ -10969,7 +10969,7 @@ mobility:"1599447332412-6bc6830c815a"
 function vkExCatKey(ex){
 const name=String((ex&&ex.name)||"");
 const inLib=eq=>(typeof SWAP_LIBRARY!=="undefined"&&SWAP_LIBRARY[eq]||[]).some(x=>x.name===name);
-if(inLib("Kondisjon")||/løp|jogg|tredemølle|gåtur|gange|sykkel|romaskin|ellipse|sone 2|intervall|4x4|4×4/i.test(name))return"cardio";
+if(inLib("Kondisjon")||/løp|jogg|tredemølle|gåtur|gange|sykkel|sykl|svøm|langrenn|crosstrainer|romaskin|ellipse|sone 2|intervall|4x4|4×4/i.test(name))return"cardio";
 if(inLib("Mobilitet")||/tøy|mobilitet|stretch|yoga/i.test(name))return"mobility";
 let cat=ex&&ex.category;
 if(!cat&&typeof SWAP_LIBRARY!=="undefined"){const hit=Object.values(SWAP_LIBRARY).flat().find(x=>x.name===name);cat=hit&&hit.category;}
@@ -10992,7 +10992,7 @@ return vkPhoto(k?VK_EX_CAT_PHOTOS[k]:VK_WORKOUT_PHOTOS.styrke,w||160);
 function vkExIconHtml(ex,cls){
 return`<span class="${cls} vk-ex-thumb" style="background-image:url('${vkExPhotoUrl(ex,160)}')" aria-hidden="true"></span>`;
 }
-const VK_CARDIO_RE=/løp|jogg|tredemølle|gå\b|gåtur|gange|sone 2|intervall|4x4|4×4|sprint|bakke/i;
+const VK_CARDIO_RE=/løp|jogg|tredemølle|gå\b|gåtur|gange|sone 2|intervall|4x4|4×4|sprint|bakke|svøm|sykl|sykkel|romaskin|langrenn|crosstrainer|ellipse|elliptisk|terskel|pyramide/i;
 function vkRestFloor(ex){
 if(!ex)return 0;
 const nm=String(ex.name||"");
@@ -23091,6 +23091,145 @@ isVideo:true,photo:`https://img.youtube.com/vi/${yt}/mq2.jpg`,
 exercises:[{name:title,sets:1,reps:secs+" sek",targetReps:secs,isHold:true,restSeconds:0,
 videoUrl:"https://www.youtube.com/watch?v="+yt,tip:desc+" Trykk på videoen og følg den fra start til slutt."}]
 }));
+const VK_PEX=id=>"https://images.pexels.com/photos/"+id+"/pexels-photo-"+id+".jpeg?auto=compress&cs=tinysrgb&fit=crop&w=600";
+const VK_CARDIO_ACTS=[
+{key:"lop",label:"Løping",sub:"Ute eller på mølle",noun:"Løping",easy:"rolig løping",photo:VK_PEX(11354698),long:40,longName:"Rolig løpetur",
+hard:"Løp ute på flatt eller i slak motbakke, eller på mølle."},
+{key:"ga",label:"Gå / fottur",sub:"Rask gange, motbakke, tur i terreng",noun:"Gange i motbakke",easy:"rolig gange",photo:VK_PEX(15822006),long:60,longName:"Fottur / rask gåtur",
+hard:"For å få pulsen høyt nok: finn en motbakke eller sett mølla på 8–12 % stigning, og gå så raskt du klarer (gjerne med staver)."},
+{key:"sykkel",label:"Sykling",sub:"Ute, spinning eller ergometer",noun:"Sykling",easy:"rolig sykling",photo:VK_PEX(5807633),long:60,longName:"Rolig sykkeltur",
+hard:"Øk motstanden eller tråkk i motbakke. Hold høy tråkkfrekvens (80–100 per min) også når det er tungt."},
+{key:"svom",label:"Svømming",sub:"Valgfri stil i basseng",noun:"Svømming",easy:"rolig svømming",photo:"1519315901367-f34ff9154487",long:30,longName:"Rolig svømming",
+hard:"Pulsen blir ca. 10 slag lavere i vannet enn på land, så bruk pusten og følelsen. Ta pausene som rolig svømming eller stående ved kanten."},
+{key:"ro",label:"Roing",sub:"Romaskin",noun:"Romaskin",easy:"rolig romaskin",photo:"1519505907962-0a6cb0167c73",long:30,longName:"Rolig roing på romaskin",
+hard:"Kraften kommer fra beina: skyv fra, len deg litt bakover og trekk til slutt med armene. Hardt = flere tak (26–32 per min) og kraftigere skyv."},
+{key:"ski",label:"Ski",sub:"Langrenn eller rulleski",noun:"Langrenn",easy:"rolig langrenn",photo:VK_PEX(29290472),long:60,longName:"Rolig langrennstur",
+hard:"Legg gjerne de harde dragene i en jevn motbakke, med diagonal eller staking."},
+{key:"molle",label:"Mølle / crosstrainer",sub:"Inne på senteret, skånsomt",noun:"Tredemølle/crosstrainer",easy:"rolig på tredemølle eller crosstrainer",photo:"1637714409323-d5e6e9731252",long:40,longName:"Rolig på tredemølle eller crosstrainer",
+hard:"Crosstraineren er skånsom for knær og hofter. Øk motstanden (og farten) til det er hardt. På mølla kan du gå raskt i stigning i stedet for å løpe."}
+];
+const VK_ZONE={
+rolig:"Rolig, 60–72 % av makspuls: du kan prate i hele setninger (Borg 11–13). Starter du raskere, går det fort for hardt.",
+hard:"Hardt, 85–95 % av makspuls: du puster tungt og klarer bare noen få ord (Borg 17–18).",
+terskel:"Kontrollert hardt, 82–87 % av makspuls: du klarer bare korte setninger (Borg 15–16). Du skal kunne holde farten hele draget."
+};
+const VK_CARDIO_TYPES=[
+{key:"sone2",title:"Rolig langtur – sone 2",short:"Jevnt og rolig – bygger grunnformen",
+intro:"Rolig trening i lang tid er grunnmuren i kondisjonen. Det styrker hjertet og gjør at du tåler de harde øktene bedre. De fleste øktene i uka bør være rolige."},
+{key:"4x4",title:"4×4-intervaller",short:"4 × 4 min hardt, 3 min pause",
+intro:"Klassikeren fra NTNU: fire drag på fire minutter, med tre minutter rolig bevegelse imellom. En av de mest effektive øktene for å øke kondisjonen (maksimalt oksygenopptak)."},
+{key:"10x1",title:"10 × 1 min",short:"10 × 1 min hardt, 1 min pause",
+intro:"Korte, harde drag med like lang pause. Høy kvalitet uten at hvert drag føles uoverkommelig – fin variasjon fra 4×4."},
+{key:"3030",title:"30/30",short:"15 × 30 sek hardt, 30 sek rolig",
+intro:"Hurtige vekslinger: 30 sekunder hardt og 30 sekunder rolig. Pulsen holder seg høy gjennom hele serien, men hvert drag er kort. Bra for deg som synes lange drag er tunge."},
+{key:"pyramide",title:"Pyramide",short:"1-2-3-4-3-2-1 min hardt",
+intro:"Dragene blir lengre og så kortere igjen: 1, 2, 3, 4, 3, 2 og 1 minutt. Pausen er halvparten av draget før (minst 1 min). Varierte drag gjør at tida går fort."},
+{key:"tempo",title:"Tempo – terskel",short:"3 × 8 min kontrollert hardt",
+intro:"Terskeltrening: lange drag i et tempo du så vidt klarer å holde. Gjør at du kan holde høyere fart lenger før du stivner. Skal føles kontrollert – ikke maks."}
+];
+function vkCardioEx(name,secs,sets,rest,tip,showRest){
+const ex={name,sets,reps:secs+" sek",targetReps:secs,isHold:true,restSeconds:rest,tip};
+if(showRest&&rest)ex.rest=rest<120?rest+" sek":rest/60+" min";
+return ex;
+}
+VK_CARDIO_ACTS.forEach(a=>VK_CARDIO_TYPES.forEach(t=>{
+const warm=vkCardioEx("Oppvarming: "+a.easy,600,1,60,"Start helt rolig og øk gradvis, så pulsen og musklene er klare for de harde dragene.");
+const cool=vkCardioEx("Nedtrapping: "+a.easy,300,1,0,"Rolig til pusten er normal igjen.");
+let exs;
+if(t.key==="sone2")exs=[vkCardioEx(a.longName+" i sone 2",a.long*60,1,0,VK_ZONE.rolig+" Kan du ikke prate, sakk farten – også i motbakker.")];
+else if(t.key==="4x4")exs=[warm,vkCardioEx(a.noun+": 4 min hardt (4×4)",240,4,180,VK_ZONE.hard+" Hold jevn fart – siste drag skal gå like fort som det første. Pausen er 3 min rolig bevegelse. "+a.hard,1),cool];
+else if(t.key==="10x1")exs=[warm,vkCardioEx(a.noun+": 1 min hardt (10×1)",60,10,60,"Hardt, 90–95 % av makspuls – men ikke spurt. Du skal klare alle ti. Pausen er 1 min rolig bevegelse. "+a.hard,1),cool];
+else if(t.key==="3030")exs=[warm,vkCardioEx(a.noun+": 30 sek hardt (30/30)",30,15,30,"Raskt, rundt 90 % – kontrollert hardt, ikke full spurt. 30 sek rolig imellom. Pulsen stiger gjennom serien, det er meningen. "+a.hard,1),cool];
+else if(t.key==="pyramide")exs=[warm].concat([[1,60],[2,60],[3,90],[4,120],[3,90],[2,60],[1,0]].map(([m,r],i)=>
+vkCardioEx(a.noun+": pyramide "+m+" min hardt",m*60,1,r,(i===0?"85–92 % av makspuls. Kortere drag kan gå litt fortere, de lange litt roligere. "+a.hard+" ":"")+(r?"Pause "+(r<120?r+" sek":r/60+" min")+" rolig bevegelse etterpå.":"Siste drag – så rolig nedtrapping."),i<6)),[cool]);
+else exs=[warm,vkCardioEx(a.noun+": 8 min tempo (terskel)",480,3,120,VK_ZONE.terskel+" 2 min rolig imellom. "+a.hard,1),cool];
+const secs=exs.reduce((s,e)=>s+e.sets*e.targetReps+e.sets*e.restSeconds,0)-(exs[exs.length-1].restSeconds||0);
+TRAINING_TEMPLATES.push({id:"tpl-k-"+a.key+"-"+t.key,title:a.label+": "+t.title,minutes:Math.round(secs/60),category:"utholdenhet",icon:"❤️",
+programType:"styrke",tracksWeight:false,photo:a.photo,cardioAct:a.key,cardioType:t.key,cardioShort:t.short,intro:t.intro,exercises:exs});
+}));
+(TRAINING_TEMPLATES.find(t=>t.id==="tpl-u-gaa-jogg")||{}).cardioAct="lop";
+function vkCardioCss(){
+if(document.getElementById("vkCardioCss"))return;
+const st=document.createElement("style");
+st.id="vkCardioCss";
+st.textContent=".vk-cact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}"+
+".vk-cact button{position:relative;min-height:112px;border:none;border-radius:18px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;color:#fff;font:inherit;cursor:pointer;background-size:cover;background-position:center;box-shadow:0 8px 18px -12px rgba(0,0,0,.45);touch-action:manipulation}"+
+".vk-cact button b{font-size:1rem;font-weight:800;line-height:1.15;text-shadow:0 1px 6px rgba(0,0,0,.35)}"+
+".vk-cact button small{font-size:.74rem;font-weight:600;opacity:.92;line-height:1.3;margin-top:2px}"+
+".vk-cact button:active{transform:scale(.98)}"+
+".vk-czone{font-size:.8rem;line-height:1.45;color:#5a5f5c;background:rgba(0,0,0,.035);border-radius:14px;padding:10px 12px;margin:0 0 12px}"+
+".vk-cintro{font-size:.86rem;line-height:1.5;color:#3d4440;margin:0 0 12px}";
+document.head.appendChild(st);
+}
+function vkCardioBack(){
+if(window.TL_STANDALONE&&window.TL_STANDALONE.brand==="figgjo"&&typeof openQuickAdd==="function")openQuickAdd();
+else openQuickTraining();
+}
+function openCardioPicker(){
+vkCardioCss();
+const sheet=favSheet("Kondisjon "+quickDayText());
+const hint=document.createElement("p");
+hint.className="dpp-macro-modal-goal";
+hint.textContent="Hva vil du gjøre? Velg aktivitet først, så type økt.";
+sheet.appendChild(hint);
+const grid=document.createElement("div");
+grid.className="vk-cact";
+VK_CARDIO_ACTS.forEach(a=>{
+const b=document.createElement("button");
+b.type="button";
+b.dataset.cact=a.key;
+b.style.backgroundImage=`linear-gradient(180deg,rgba(0,0,0,.05) 25%,rgba(0,0,0,.72)),url('${vkPhoto(a.photo,500)}')`;
+b.innerHTML=`<b>${escapeExHtml(a.label)}</b><small>${escapeExHtml(a.sub)}</small>`;
+b.addEventListener("click",()=>openCardioTypes(a.key));
+grid.appendChild(b);
+});
+sheet.appendChild(grid);
+const back=document.createElement("button");
+back.type="button";
+back.className="dpp-meal-save-only";
+back.textContent="‹ Tilbake";
+back.addEventListener("click",vkCardioBack);
+sheet.appendChild(back);
+}
+function openCardioTypes(actKey){
+vkCardioCss();
+const a=VK_CARDIO_ACTS.find(x=>x.key===actKey)||VK_CARDIO_ACTS[0];
+const sheet=favSheet(a.label+" "+quickDayText());
+const hint=document.createElement("p");
+hint.className="dpp-macro-modal-goal";
+hint.textContent="Velg type økt. Trykk for å se oppbygningen og legge den inn.";
+sheet.appendChild(hint);
+const zone=document.createElement("div");
+zone.className="vk-czone";
+zone.textContent="Rolig = du kan prate i hele setninger. Hardt = bare noen få ord. Kjenner du ikke makspulsen din, kan du bruke pusten og følelsen.";
+const tpls=libraryWorkouts().filter(w=>w.source==="tpl"&&w.cardioAct===a.key);
+const groups=[["Rolig",tpls.filter(w=>w.cardioType==="sone2")],["Intervaller",tpls.filter(w=>w.cardioType&&w.cardioType!=="sone2")],["For nybegynnere",tpls.filter(w=>!w.cardioType)]];
+groups.forEach(([label,items])=>{
+if(!items.length)return;
+const h=document.createElement("div");
+h.className="dpp-lib-section";
+h.textContent=label;
+sheet.appendChild(h);
+const list=document.createElement("div");
+list.className="dpp-fav-list";
+items.forEach(w=>{
+const b=libraryItemButton(w,()=>openFavoriteWorkoutDetail(w.id));
+const t=b.querySelector(".dpp-lib-title");
+if(t&&w.cardioType)t.textContent=(VK_CARDIO_TYPES.find(x=>x.key===w.cardioType)||{}).title||w.title;
+const s=b.querySelector(".dpp-lib-sub");
+if(s&&w.cardioShort)s.textContent="ca. "+w.minutes+" min · "+w.cardioShort;
+list.appendChild(b);
+});
+sheet.appendChild(list);
+});
+sheet.appendChild(zone);
+const back=document.createElement("button");
+back.type="button";
+back.className="dpp-meal-save-only";
+back.textContent="‹ Velg en annen aktivitet";
+back.addEventListener("click",openCardioPicker);
+sheet.appendChild(back);
+}
 function libraryWorkouts(){
 const byNewest=(a,b)=>String(b.savedAt||"").localeCompare(String(a.savedAt||""));
 const favs=activeFavorites().slice().sort(byNewest).map(f=>({...f,source:f.own?"own":"fav"}));
@@ -23376,6 +23515,13 @@ tag.style.marginTop="-4px";
 tag.textContent=srcLabel;
 sheet.appendChild(tag);
 }
+if(fav.intro){
+vkCardioCss();
+const p=document.createElement("p");
+p.className="vk-cintro";
+p.textContent=fav.intro;
+sheet.appendChild(p);
+}
 fav.exercises.forEach((ex,i)=>{
 const row=document.createElement("div");
 row.className="dpp-fav-ex";
@@ -23482,8 +23628,8 @@ actions.appendChild(repBtn);
 actions.appendChild(repBox);
 const back=document.createElement("button");
 back.type="button";
-back.textContent="‹ Mine økter";
-back.addEventListener("click",openFavoriteWorkoutsModal);
+back.textContent=fav.cardioAct?"‹ Andre økter":"‹ Mine økter";
+back.addEventListener("click",()=>(fav.cardioAct?openCardioTypes(fav.cardioAct):openFavoriteWorkoutsModal()));
 actions.appendChild(back);
 if(fav.source==="own"){
 const edit=document.createElement("button");
@@ -25081,6 +25227,7 @@ sheet.appendChild(list);
 quickBack(sheet);
 }
 function openQuickTrainingCategory(key){
+if(key==="utholdenhet"){openCardioPicker();return;}
 const c=TRAINING_CATEGORIES[key];
 const sheet=favSheet(c.icon+" "+c.label+" "+quickDayText());
 const hint=document.createElement("p");
@@ -26296,7 +26443,7 @@ root.innerHTML=`<div class="vkf-screen">
       <div class="vkf-bars">${bars}</div>
       <div class="vk-viewswitch" role="group" aria-label="Velg visning" style="margin:0;"><button type="button" class="on" aria-pressed="true">▶ Én og én øvelse</button><button type="button" data-act="list">☰ Alle øvelser</button></div>
       <div class="vkf-ex">
-        ${yt?`<div class="vkf-video" data-act="video" data-yt="${yt}" style="background-image:url('https://img.youtube.com/vi/${yt}/hq2.jpg')"><div class="vkf-play"><svg width="22" height="22" viewBox="0 0 24 24" fill="#386d58"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg></div></div>`:`<div class="vkf-ex-photo" aria-hidden="true" style="background-image:url('${vkPhoto(VK_WORKOUT_PHOTOS[/tredemølle|mølle|gåing|gange|løp|jogg|ellipse|sykkel|spinning|ergometer|romaskin|kondisjon|intervall/i.test(ex.name||"")&&vkWorkoutPhotoKey(item)!=="utholdenhet"?"utholdenhet":""]||vkWorkoutPhotoId(item),800)}')"></div>`}
+        ${yt?`<div class="vkf-video" data-act="video" data-yt="${yt}" style="background-image:url('https://img.youtube.com/vi/${yt}/hq2.jpg')"><div class="vkf-play"><svg width="22" height="22" viewBox="0 0 24 24" fill="#386d58"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg></div></div>`:`<div class="vkf-ex-photo" aria-hidden="true" style="background-image:url('${vkPhoto(VK_WORKOUT_PHOTOS[/tredemølle|mølle|gåing|gange|løp|jogg|ellipse|crosstrainer|sykkel|sykl|svøm|langrenn|spinning|ergometer|romaskin|kondisjon|intervall/i.test(ex.name||"")&&vkWorkoutPhotoKey(item)!=="utholdenhet"?"utholdenhet":""]||vkWorkoutPhotoId(item),800)}')"></div>`}
         <div class="vkf-body">
           <div class="vkf-titlebox"><button type="button" class="vkf-swap" data-act="swap" aria-label="Bytt øvelse" title="Bytt øvelse"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 4 4"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8a4 4 0 0 1-4-4"/></svg></button><div class="vkf-k"><i></i>Øvelse ${cur+1} av ${exercises.length}</div>${vkSsPartners(exercises,cur).length?`<div class="vkf-ss">⇄ Supersett med ${escapeHtmlText(vkSsPartners(exercises,cur).join(" og "))}</div>`:""}<h2>${escapeHtmlText(ex.name||"")}<button type="button" class="vkf-info" data-act="info" aria-label="Om øvelsen: muskler og teknikk">i</button>${exPerSide(ex.name)?`<span class="vkf-side">per ${exPerSide(ex.name)}</span>`:""}</h2></div>
           ${coachTipHtml(ex)}
