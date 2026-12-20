@@ -6517,7 +6517,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
       const mins = (a, b) => { const x = String(a || '').split(':').map(Number), y = String(b || '').split(':').map(Number); const d = (y[0] * 60 + (y[1] || 0)) - (x[0] * 60 + (x[1] || 0)); return d > 0 ? d : 0; };
       const list = (st.playerLog || []).filter(l => l && !l.removedAt).map(l => ({ date: l.date, min: Number(l.min) || 0, tt: ['bordtennis', 'kamp'].includes(l.type), fys: ['fysisk', 'styrke', 'kondisjon'].includes(l.type) }));
       (st.assignedTasks || []).filter(t => t && !t.removedAt && t.kind === 'habit' && Array.isArray(t.doneDates)).forEach(t => {
-        const m = t.teamMatch ? 150 : t.tournament ? 300 : mins(t.time, t.endTime); if (!m) return; // lagkamp 2,5 t, turnering 5 t
+        const m = t.teamMatch ? 150 : t.tournament ? 240 : mins(t.time, t.endTime); if (!m) return; // lagkamp 2,5 t, turnering 4 t
         const tt = !!t.tournament || t.sportType === 'bordtennis' || (!t.sportType && t.photo === 'bordtennis');
         const fys = t.sportType ? t.sportType === 'fysisk' : ['styrke', 'utholdenhet', 'toying'].includes(t.photo);
         t.doneDates.forEach(d => list.push({ date: d, min: m, tt, fys }));
