@@ -16349,7 +16349,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
           ${g.targetDate && !nadd ? `<div class="gl-sp">${glIcon('event')}<span><small>Dere ser på det sammen</small>${glFmt(g.targetDate)}${g.targetDate <= kbLocal(new Date()) ? ' – nå er det tid' : ''}</span></div>` : ''}
           ${steps}${feel}
           ${g.accepted && !nadd ? `<div class="gl-sv"><input class="input" maxlength="240" data-gl-txt value="${escapeHtml(glTyped[g.id] ?? ((g.coachReply && g.coachReply.text) || ''))}" placeholder="Skriv noen ord til ${first}" aria-label="Skriv til ${first}"><button type="button" data-gl-send>${g.coachReply && g.coachReply.text ? 'Oppdater' : 'Send'}</button></div>` : ''}
-          <div class="gl-bunn">${nadd ? '' : '<button type="button" data-gl-edit>Endre</button>'}<button type="button" data-gl-del>Fjern</button></div></div></article>`;
+          <div class="gl-bunn">${nadd ? '' : `<button type="button" class="gl-endre" data-gl-edit>${glIcon('edit')}Endre målet</button>`}<button type="button" data-gl-del>Fjern</button></div></div></article>`;
       }).join('');
       return `<div class="gl-sek" id="glSek"><div class="gl-hode"><div><h3>${list.length ? `Målene til ${first}` : `Gi ${first} et mål`}</h3><p>${list.length ? `Du ser det samme som ${first}.` : `${first} får målet på forsiden i appen, og svarer ja når det kjennes riktig.`}</p></div><button type="button" class="gl-gi" data-gl-new>${glIcon('flag')}Gi mål</button></div>
         ${c.appInstall ? '' : `<p class="gl-obs">${first} har ikke åpnet den nye appen ennå. Målet vises der når ${first} tar den i bruk.</p>`}
@@ -16397,6 +16397,9 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         const d = glDraft, t = e.target; if(!d) return;
         if(t.id === 'glText') d.text = t.value;
         if(t.id === 'glHils') d.greeting = t.value;
+        if(t.id === 'glWhy') d.why = t.value;
+        if(t.id === 'glHin') d.hin = t.value;
+        if(t.id === 'glPlan') d.plan = t.value;
         if(t.dataset.glS) d.steps[t.dataset.glS].name = t.value;
         glCheck();
       });
@@ -16404,7 +16407,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       return m;
     }
     function glOpen(c, g){
-      glDraft = g ? { c, id: g.id, by: g.by, area: g.area || 'kropp', text: g.text, greeting: g.greeting || '', steps: (g.steps || []).map(s => ({ ...s })), weeks: 0, targetDate: g.targetDate || '', pick: -1 }
+      glDraft = g ? { c, id: g.id, by: g.by, area: g.area || 'kropp', text: g.text, greeting: g.greeting || '', steps: (g.steps || []).map(s => ({ ...s })), weeks: 0, targetDate: g.targetDate || '', pick: -1, svart: !!g.accepted, why: g.why || '', hin: g.hin || '', plan: g.plan || '' }
         : { c, id: '', by: 'coach', area: 'kropp', text: '', greeting: '', steps: [], weeks: 4, targetDate: '', pick: -1 };
       const m = glModal(); m.style.display = 'flex'; m.setAttribute('aria-hidden', 'false'); glPaint();
     }
@@ -16419,6 +16422,8 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         <span class="gl-lab">Dette gjør ${first} hver uke</span>${d.steps.map((s, i) => `<div class="gl-steg"><input class="input" maxlength="50" data-gl-s="${i}" value="${escapeHtml(s.name)}" aria-label="Steg ${i + 1}" placeholder="F.eks. Gåtur 20 min"><div class="gl-ant"><button type="button" data-gl-d="${i}" data-n="-1" aria-label="Færre dager">−</button><span>${glDays(s.days)}</span><button type="button" data-gl-d="${i}" data-n="1" aria-label="Flere dager">+</button></div><button type="button" class="gl-bort" data-gl-rm="${i}" aria-label="Fjern steget">${glIcon('close')}</button></div>`).join('')}
         ${d.steps.length < 3 ? `<button type="button" class="gl-legg" data-gl-add>${glIcon('add_circle')}Legg til</button>` : ''}
         <span class="gl-lab">Når skal dere se på det sammen?${d.id && d.targetDate && !d.weeks ? ` <small>Nå: ${glFmt(d.targetDate)}</small>` : ''}</span><div class="gl-omr">${[2,4,8,12].map(n => `<button type="button" data-gl-w="${n}" class="${d.weeks === n ? 'on' : ''}">${n} uker</button>`).join('')}</div>
+        ${d.svart ? `<label class="gl-lab" for="glWhy">Hvorfor ${first} vil dette</label><input class="input" id="glWhy" maxlength="160" value="${escapeHtml(d.why)}">
+        <label class="gl-lab" for="glHin">Plan for tunge dager</label><input class="input" id="glHin" maxlength="80" value="${escapeHtml(d.hin)}" placeholder="Når dette skjer, f.eks. Jeg er sliten"><input class="input" id="glPlan" maxlength="140" style="margin-top:8px;" value="${escapeHtml(d.plan)}" aria-label="Da gjør kunden dette" placeholder="gjør jeg dette, f.eks. gjør jeg den lille versjonen">` : ''}
         <button type="button" class="gl-send" id="glSend">${d.id ? 'Lagre endringen' : `Gi målet til ${first}`}</button><div class="status" id="glFormStatus"></div>`;
       glCheck();
     }
@@ -16447,6 +16452,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       try{
         await glMutate(d.c, d.id || 'mg2-' + rnd(), it => {
           Object.assign(it, { v: 2, area: d.area, text: d.text.trim(), steps, targetDate: target });
+          if(d.svart) Object.assign(it, { why: d.why.trim(), hin: d.hin.trim(), plan: d.plan.trim() });
           if(d.by === 'coach') it.greeting = d.greeting.trim();
           if(!d.id) Object.assign(it, { by: 'coach', status: 'aktiv', accepted: '', why: '', hin: '', plan: '', log: {}, createdAt: now });
         });
@@ -16474,7 +16480,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
 .gl-st{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;font-weight:600;margin-top:13px}.gl-st span:last-child{color:#5b6d65;font-weight:500;white-space:nowrap}.gl-pr{display:flex;gap:5px;margin-top:8px}.gl-pr i{flex:1;height:8px;border-radius:8px;background:#e3e9e3}.gl-pr i.on{background:var(--gl)}.gl-pr i.r{background:#e2bb62}
 .gl-msg{background:#f6f4ee;border-radius:14px;padding:11px 13px;margin-top:14px;font-size:14.5px}.gl-msg.obs{background:#fdf3e1}
 .gl-sv{display:flex;gap:8px;margin-top:14px}.gl-sv .input{flex:1;min-width:0}.gl-sv button{border:0;background:var(--gl);color:#fff;border-radius:13px;padding:0 16px;font:inherit;font-weight:600;min-height:44px;cursor:pointer}.gl-sv button:disabled{opacity:.4}
-.gl-bunn{display:flex;gap:4px;margin:6px -8px 0}.gl-bunn button{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#5b6d65;padding:0 8px;min-height:40px;cursor:pointer}
+.gl-bunn{display:flex;gap:4px;margin:6px -8px 0}.gl-bunn button{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#5b6d65;padding:0 8px;min-height:40px;cursor:pointer}.gl-bunn .gl-endre{display:flex;align-items:center;gap:7px;color:var(--gl)}.gl-endre .gl-i{font-size:18px}
 .gl-card{width:min(600px,100%);padding:26px}.gl-card h3{font-size:28px;color:#17302a}.gl-valg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gl-valg .gl-f{height:98px;border-radius:17px;padding:13px 14px;font-size:19px;cursor:pointer}.gl-valg .on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--gl)}
 .gl-lab{display:block;font-size:14px;font-weight:600;margin:19px 0 8px;color:#17302a}.gl-lab small{font-weight:500;color:#5b6d65}
 .gl-omr{display:flex;gap:8px;flex-wrap:wrap}.gl-omr button{flex:1;min-width:72px;border:1.5px solid #e2e5dd;background:#fff;border-radius:13px;min-height:44px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;color:#17302a}.gl-omr .on{background:var(--gl2);border-color:var(--gl);color:var(--gl)}
