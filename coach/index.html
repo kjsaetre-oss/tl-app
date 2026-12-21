@@ -16441,7 +16441,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         <label class="gl-lab" for="glText">Målet</label><input class="input" id="glText" maxlength="80" value="${escapeHtml(d.text)}" placeholder="F.eks. Orke å gå tur med barna">
         <span class="gl-lab">Område</span><div class="gl-omr">${(glPt(d.c) ? glK().omrPt : glK().omr).map(a => `<button type="button" data-gl-area="${a[0]}" class="${d.area === a[0] ? 'on' : ''}" style="${glK().area[a[0]].c}">${a[1]}</button>`).join('')}</div>
         ${d.by === 'coach' ? `<label class="gl-lab" for="glHils">Hilsen til ${first} (valgfritt)</label><input class="input" id="glHils" maxlength="160" value="${escapeHtml(d.greeting)}" placeholder="F.eks. Dette får du til. Vi tar det rolig.">` : ''}
-        <span class="gl-lab">Dette gjør ${first} hver uke</span>${d.steps.map((s, i) => `<div class="gl-steg"><input class="input" maxlength="50" data-gl-s="${i}" value="${escapeHtml(s.name)}" aria-label="Steg ${i + 1}" placeholder="F.eks. Gåtur 20 min"><div class="gl-ant"><button type="button" data-gl-d="${i}" data-n="-1" aria-label="Færre dager">−</button><span>${glDays(s.days)}</span><button type="button" data-gl-d="${i}" data-n="1" aria-label="Flere dager">+</button></div><button type="button" class="gl-bort" data-gl-rm="${i}" aria-label="Fjern steget">${glIcon('close')}</button></div>`).join('')}
+        <span class="gl-lab">Dette gjør ${first} hver uke (valgfritt)</span>${d.steps.map((s, i) => `<div class="gl-steg"><input class="input" maxlength="50" data-gl-s="${i}" value="${escapeHtml(s.name)}" aria-label="Steg ${i + 1}" placeholder="F.eks. Gåtur 20 min"><div class="gl-ant"><button type="button" data-gl-d="${i}" data-n="-1" aria-label="Færre dager">−</button><span>${glDays(s.days)}</span><button type="button" data-gl-d="${i}" data-n="1" aria-label="Flere dager">+</button></div><button type="button" class="gl-bort" data-gl-rm="${i}" aria-label="Fjern steget">${glIcon('close')}</button></div>`).join('')}
         ${d.steps.length < 3 ? `<button type="button" class="gl-legg" data-gl-add>${glIcon('add_circle')}Legg til</button>` : ''}
         <span class="gl-lab">Når skal dere se på det sammen?${d.id && d.targetDate && !d.weeks ? ` <small>Nå: ${glFmt(d.targetDate)}</small>` : ''}</span><div class="gl-omr">${[2,4,8,12].map(n => `<button type="button" data-gl-w="${n}" class="${d.weeks === n ? 'on' : ''}">${n} uker</button>`).join('')}</div>
         ${d.svart ? `<label class="gl-lab" for="glWhy">Hvorfor ${first} vil dette</label><input class="input" id="glWhy" maxlength="160" value="${escapeHtml(d.why)}">
@@ -16449,7 +16449,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         <button type="button" class="gl-send" id="glSend">${d.id ? 'Lagre endringen' : `Gi målet til ${first}`}</button><div class="status" id="glFormStatus"></div>`;
       glCheck();
     }
-    function glCheck(){ const b = document.getElementById('glSend'), d = glDraft; if(b && d) b.disabled = glSaving || !d.text.trim() || !d.steps.some(s => s.name.trim()); }
+    function glCheck(){ const b = document.getElementById('glSend'), d = glDraft; if(b && d) b.disabled = glSaving || !d.text.trim(); /* steg er valgfritt */ }
     async function glClick(e){
       if(e.target.closest('[data-gl-x]')) return glClose();
       const b = e.target.closest('button'), d = glDraft; if(!b || !d || b.disabled) return;
