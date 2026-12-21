@@ -1030,6 +1030,9 @@ background:linear-gradient(180deg, rgba(255,214,133,.22) 0%, rgba(255,214,133,.0
 border-color:rgba(255,214,133,.24);
 box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 -1px 0 rgba(255,255,255,.02), 0 6px 16px rgba(0,0,0,.20), 0 0 16px rgba(255,214,133,.10);
 }
+#tlCustomerValuesOnlySlim button.tl-goal{ appearance:none; -webkit-appearance:none; margin:0; font-family:inherit; cursor:pointer; position:relative; overflow:visible; }
+#tlCustomerValuesOnlySlim button.tl-goal::after{ content:""; position:absolute; inset:-8px 0; }
+#tlCustomerValuesOnlySlim .tl-goal svg{ flex:none; color:#ffd685; } #tlCustomerValuesOnlySlim .tl-goal > span{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
 #tlCustomerValuesOnlySlim .tl-goals{ display:none; position:relative; z-index:2; padding:2px 10px 6px; }
 #tlCustomerValuesOnlySlim .tl-goals.show{ display:block; }
 #tlCustomerValuesOnlySlim .tl-goals-row{ display:flex; align-items:center; justify-content:center; gap:4px; flex-wrap:wrap; }
@@ -1127,6 +1130,8 @@ localStorage.setItem(CACHE_KEY,JSON.stringify(c));
 }
 var hasValues=false;
 function syncRoot(){root.classList.toggle('has-values',hasValues||goalsBox.classList.contains('show'));}
+window.tlVisVerdier=function(v){renderValues(v);};
+strip.addEventListener('click',function(){if(window.tlVerdierApne)window.tlVerdierApne();});
 function renderValues(values,fromCache){
 var clean=Array.isArray(values)?values.filter(Boolean).slice(0,5):[];
 if(!fromCache)writeCache({values:clean});
@@ -1153,12 +1158,12 @@ var goalPanel=document.getElementById('tlGoalPanel');
 var goals=[],goalsReady=false,panelOpen=false,sbClient=null;
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function memberId(){var m=window.MVT_memberData||{};var id=String(m.id||m.member_id||'').trim();return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)?id:'';}
-function activeGoals(){return goals.filter(function(g){return g&&!g.removedAt&&g.v!==2;});}
+function activeGoals(){return goals.filter(function(g){return g&&!g.removedAt&&String(g.text||'').trim()&&(g.v!==2||g.accepted);});}
 function renderGoals(){
 var mid=memberId()||cachedMid;
 if(!goalsReady||!mid){goalsBox.classList.remove('show');syncRoot();return;}
 var act=activeGoals(),open=act.filter(function(g){return g.status!=='nådd';});
-var chips=open.slice(0,3).map(function(g){return'<span class="tl-goal" title="'+esc(g.text)+'">🎯 '+esc(g.text)+'</span>';}).join('');
+var chips=open.slice(0,3).map(function(g){var ny=g.v===2;return'<'+(ny?'button type="button" data-mal="'+esc(g.id)+'"':'span')+' class="tl-goal" title="'+esc(g.text)+'"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z"/></svg><span>'+esc(g.text)+'</span></'+(ny?'button>':'span>');}).join('');
 if(!open.length){goalsBox.classList.remove('show');goalsRow.innerHTML='';goalPanel.innerHTML='';syncRoot();return;}
 goalsRow.innerHTML=chips;
 panelOpen=false;
@@ -1174,6 +1179,8 @@ return'<div class="tl-gp-item'+(g.status==='nådd'?' reached':'')+'" data-gid="'
 goalsBox.classList.add('show');
 syncRoot();
 }
+window.tlVisMaal=function(l){goals=l||[];goalsReady=true;renderGoals();writeCache({goals:goals});};
+goalsRow.addEventListener('click',function(e){var b=e.target.closest('[data-mal]');if(b&&window.tlMalApne)window.tlMalApne(b.dataset.mal);});
 function putGoal(item){
 var m=window.MVT_memberData||{};
 if(!sbClient)return Promise.resolve(false);
@@ -10156,6 +10163,7 @@ updateWeeklyShoppingListButtonVisibility();
 list.innerHTML="";
 const shiftBanner=window.TL_STANDALONE?null:vkShiftBanner();
 if(shiftBanner)list.appendChild(shiftBanner);
+try{const vdd=vdDay();if(vdd)list.appendChild(vdd);vdDeepLink();}catch(e){console.warn("Verdier:",e);}
 try{const gmd=gmDay();if(gmd)list.appendChild(gmd);gmDeepLink();}catch(e){console.warn("Mål:",e);}
 try{const inv=vkCourseInvite();if(inv)list.appendChild(inv);const goalCard=vkGoalCard();if(goalCard)list.appendChild(goalCard);}catch(e){console.warn("Mine mål:",e);}
 if(!data.items.length&&!vkActivitiesForViewedDate().length){
@@ -24208,6 +24216,10 @@ if(l.length)localStorage.setItem(gmVentNokkel(),JSON.stringify(l));else localSto
 function gmVentHent(){
 const S=gmS();if(S.hentet||!getMovementMember().id)return;S.hentet=true;
 let l=[];try{l=JSON.parse(localStorage.getItem(gmVentNokkel())||"[]");}catch(e){}
+(Array.isArray(l)?l:[]).filter(g=>g&&g.tool&&g.id&&g.ans).forEach(g=>gmMutate(g.id,it=>{
+if(it.ans&&it.ans.at>=g.ans.at)return;
+Object.assign(it,{tool:g.tool,v:g.v,text:"",removedAt:it.removedAt||g.removedAt,ans:g.ans});
+}));
 (Array.isArray(l)?l:[]).filter(g=>g&&g.id&&g.v===2).forEach(g=>gmMutate(g.id,it=>{
 const c=it.coachReply,borte=it.removedAt,av=it.removedBy;
 if(it.updatedAt&&it.updatedAt>g.updatedAt){
@@ -24233,6 +24245,7 @@ return st&&Array.isArray(st.mainGoals)?st.mainGoals:[];
 }
 function gmKjent(){
 try{const o=JSON.parse(lastKnownGoodStateString);o.mainGoals=data.mainGoals||[];lastKnownGoodStateString=JSON.stringify(o);}catch(e){}
+try{if(window.tlVisMaal)window.tlVisMaal(data.mainGoals||[]);}catch(e){}
 }
 async function gmHent(){
 const m=getMovementMember();if(!m.id)return false;
@@ -24319,6 +24332,7 @@ return`<div class="gm-in"><div class="gm-lh"><h2>Målene mine</h2><button type="
 +(goals.length<3?`<button type="button" class="gm-ny2" data-gm="ny">${mmIcon("add")}Sett et mål til</button>`:"")+`</div>`;
 }
 function gmDeepLink(){
+window.tlMalApne=id=>{if(gmGet(id))gmOpen(id);};
 const S=gmS();if(S.link)return;
 const v=new URLSearchParams(location.search).get("mal");if(!v){S.link=true;return;}
 if(v!=="ny"&&!gmGet(v))return;
@@ -24497,7 +24511,7 @@ if(w){
 if(k==="q")return gmStep(Number(b.dataset.n));
 if(k==="q-1")return gmStep(-1);
 if(k==="omigjen"){S.q=w.svar?2:1;return gmPaint();}
-if(k==="omr"){if(w.area!==v)Object.assign(w,{area:v,text:"",why:"",steps:[],hin:"",plan:"",eget:false});return gmStep(1);}
+if(k==="omr"){if(w.area!==v)Object.assign(w,{area:v,text:"",why:w.fra||"",steps:[],hin:"",plan:"",eget:false});return gmStep(1);}
 if(k==="valg"){w[b.dataset.f]=v;return gmPaint(true);}
 if(k==="steg"){const i=w.steps.findIndex(s=>s.name===v);if(i>=0)w.steps.splice(i,1);else if(w.steps.length<3){const f=gmSteps(gmGet(w.id)||{}).filter(s=>s.name===v)[0];w.steps.push(f?Object.assign({},f):{name:v,days:3});}return gmPaint(true);}
 if(k==="dag"){const s=w.steps[Number(b.dataset.i)];if(s)s.days=Math.min(7,Math.max(1,s.days+Number(b.dataset.n)));return gmPaint(true);}
@@ -24603,6 +24617,180 @@ st.textContent=`
 #gmRoot button.gm-val{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:1px solid var(--line);border-radius:20px;padding:13px 14px;margin-bottom:9px}#gmRoot .gm-val .material-icons-round{width:44px;height:44px;border-radius:50%;background:var(--g2);color:var(--g);display:grid;place-items:center;font-size:23px}.gm-val b{display:block;font-size:16px;font-weight:600}.gm-val small{color:var(--mut);font-size:13.5px}
 #gmRoot .gm-nadd{min-height:calc(100vh - 66px);padding:26px;text-align:center;align-items:center;justify-content:center}#gmRoot .gm-nadd:before{background:linear-gradient(180deg,rgba(var(--o),.4),rgba(var(--o),.92))}#gmRoot .gm-nadd .material-icons-round{font-size:60px;color:#e9cd92;margin-bottom:14px}#gmRoot .gm-nadd h2{font-size:34px;line-height:1.15;color:#fff}#gmRoot .gm-nadd p{font-size:17px;line-height:1.5;margin:12px 0 22px;color:#fff}#gmRoot .gm-nadd .gm-send{background:#fff;color:var(--gd)}
 @media(prefers-reduced-motion:no-preference){#gmRoot.show .gm-sheet{animation:gmopp .28s ease-out}@keyframes gmopp{from{transform:translateY(24px)}}}
+`;
+document.head.appendChild(st);
+}
+const VD_ID="tl-verdier";
+function vdD(){
+return vdD.c||(vdD.c={
+"Tro":"Å leve med Gud i sentrum","Familie":"Å være der for de nærmeste","Helse":"Å ta vare på kropp og sinn","Fred":"Å ha ro og indre hvile","Glede":"Å gi plass til lys og latter",
+"Kjærlighet":"Å møte mennesker med varme","Tjeneste":"Å være til hjelp for andre","Vekst":"Å lære og modnes","Visdom":"Å velge det som er sant og godt","Fellesskap":"Å høre til sammen med andre",
+"Disiplin":"Å være trofast i små valg","Omsorg":"Å se mennesker og det de trenger","Takknemlighet":"Å legge merke til det gode","Trygghet":"Å ha noe fast å stå på","Mot":"Å våge det som er viktig",
+"Frihet":"Å kunne velge selv","Ærlighet":"Å være sann og ekte","Håp":"Å se fremover med tillit","Nærhet":"Å ha tid til ekte kontakt","Ansvar":"Å forvalte livet godt",
+"Hvile":"Å gi rom for stillhet","Balanse":"Å ha en sunn rytme","Tålmodighet":"Å la ting ta tid","Generøsitet":"Å gi med åpne hender","Lydhørhet":"Å lytte til Gud og mennesker",
+"Enkelhet":"Å leve klarere og lettere","Sannhet":"Å søke det ekte og rettferdige","Nåde":"Å møte deg selv og andre med mildhet","Lojalitet":"Å stå fast ved dem du er glad i","Mening":"Å leve med retning"
+});
+}
+function vdS(){return vdS.s||(vdS.s={w:null,q:0,link:false,rad:false});}
+function vdItem(){return(data.mainGoals||[]).filter(g=>g&&g.id===VD_ID)[0]||null;}
+function vdAns(){const i=vdItem();return i&&i.ans&&(i.ans.topp||[]).length===3?i.ans:null;}
+function vdVenter(){const i=vdItem(),a=vdAns();return!!(i&&i.givenAt&&(!a||a.at<i.givenAt));}
+function vdAllowed(){return!!getMovementMember().id&&(GM_FOR_ALLE()||!!vdItem()||mmInvite());}
+const vdFarge=n=>gmStyle({area:["aand","sjel","kropp"][n%3]});
+const vdBilde=n=>gmStyle({area:["aand","sjel","kropp"][n%3]},900);
+function vdDay(){
+try{if(vdAllowed())localStorage.setItem("tl_verdier_ok","1");else localStorage.removeItem("tl_verdier_ok");}catch(e){}
+if(!vdAllowed())return null;
+gmVentHent();vdRad();
+if(!vdVenter()||mmIso(viewedDate||new Date())!==mmIso(new Date()))return null;
+mmFont();gmCss();vdCss();
+const box=document.createElement("div");box.className="gm-dag";
+box.innerHTML=`<div class="gm-mk" style="${vdFarge(0)}"><button type="button" class="gm-mt" data-vd="apne"><span class="gm-bl"><i style="background-image:url('${gmPhoto({area:"aand"},160)}')"></i></span><span class="gm-mn"><small>${mmEsc(coachFirstName())} har noe til deg</small><b>${vdS().w?"Fortsett med verdiene":"Finn verdiene dine"}</b></span>${mmIcon("chevron_right")}</button></div>`;
+box.addEventListener("click",vdClick);
+return box;
+}
+function vdDeepLink(){
+const S=vdS();window.tlVerdierApne=()=>{if(vdAllowed())vdOpen();};
+if(S.link)return;
+if(!new URLSearchParams(location.search).get("verdier")){S.link=true;return;}
+if(!vdAllowed())return;
+S.link=true;
+try{const u=new URL(location.href);u.searchParams.delete("verdier");history.replaceState(null,"",u.pathname+u.search+u.hash);}catch(e){}
+setTimeout(vdOpen,0);
+}
+function vdGamle(){
+try{const c=JSON.parse(localStorage.getItem("tl_top_strip_v1")||"null");return c&&c.mid===getMovementMember().id&&Array.isArray(c.values)?c.values.map(String).slice(0,3):[];}catch(e){return[];}
+}
+function vdOpen(){if(vdAns()&&!vdVenter())return vdPaint("ferdig");if(vdS().w)return vdPaint("q");vdStart(0);}
+function vdStart(q){
+const S=vdS(),a=vdAns(),g=a?[]:vdGamle(),alle=Object.keys(vdD());
+S.w={valgt:a?(a.valgt||[]).slice():g.slice(),topp:a?a.topp.map(t=>t.n):g.length===3?g.slice():[],why:{},now:{},egne:a?(a.egne||[]).slice():g.filter(x=>alle.indexOf(x)<0),steg:a?a.steg||"":"",stegFor:a?a.stegFor||"":""};
+if(a)a.topp.forEach(t=>{S.w.why[t.n]=t.why||"";S.w.now[t.n]=t.now||0;});
+S.q=q;vdPaint("q");
+}
+function vdLavest(w){return w.topp.slice().sort((a,b)=>(w.now[a]||9)-(w.now[b]||9))[0];}
+function vdReady(){const S=vdS(),w=S.w;return S.q===1?w.valgt.length>=3:S.q===2?w.topp.length===3:true;}
+function vdTelle(){const S=vdS(),w=S.w;return S.q===1?(w.valgt.length<3?`Velg minst tre (${w.valgt.length} valgt)`:`Videre med ${w.valgt.length}`):S.q===2?(w.topp.length<3?`${w.topp.length} av 3 valgt`:"Neste"):S.q===6?"Lagre verdiene mine":"Neste";}
+function vdQuiz(){
+const S=vdS(),w=S.w,q=S.q,D=vdD(),navn=mmEsc(coachFirstName()),i=vdItem()||{};
+if(!q)return`<div class="gm-f gm-hero" style="${vdBilde(0)}"><button type="button" class="gm-rund" data-vd="lukk" aria-label="Lukk">${mmIcon("close")}</button><p>Verdier</p><h2>Hva er viktigst for deg?</h2></div><div class="gm-ark">`
++(i.greeting&&vdVenter()?`<p class="gm-hils">«${mmEsc(i.greeting)}»</p><p class="gm-hilsn">Hilsen ${navn}</p>`:"")
++`<p class="vd-inn">Verdier er det du vil at livet ditt skal handle om. Når du kjenner dem, blir det lettere å velge, også på dager som er tunge.</p><div class="gm-boks">${[["touch_app","Velg det som betyr noe for deg"],["filter_3","Finn de tre viktigste"],["edit","Skriv hvorfor, med dine egne ord"]].map(x=>`<div class="gm-sp">${mmIcon(x[0])}<span>${x[1]}</span></div>`).join("")}</div><button type="button" class="gm-send" data-vd="q" data-n="1">Begynn</button><p class="gm-liten">${navn} ser det du svarer.</p></div>`;
+const nav=`<div class="gm-nav"><button type="button" class="gm-rund" data-vd="q" data-n="-1" aria-label="Tilbake">${mmIcon("arrow_back")}</button><div class="gm-pg">${[1,2,3,4,5,6].map(x=>`<i class="${x<=q?"on":""}"></i>`).join("")}</div></div>`;
+const neste=`<div class="vd-fot"><button type="button" class="gm-send" id="vdNeste" data-vd="q" data-n="1"${vdReady()?"":" disabled"}>${vdTelle()}</button></div>`;
+let b="";
+if(q===1)b=`<h2>Hva betyr noe for deg?</h2><p class="gm-u">Trykk på alt som treffer. Velg det som er sant for deg, ikke det du tenker du burde velge. Inntil ti.</p><div class="vd-chips">${Object.keys(D).concat(w.egne).map(n=>`<button type="button" data-vd="valg" data-v="${mmEsc(n)}" class="${w.valgt.indexOf(n)>=0?"on":""}" aria-pressed="${w.valgt.indexOf(n)>=0}">${mmEsc(n)}</button>`).join("")}</div><div class="gm-egen vd-egen"><input class="gm-inp" id="vdEgen" maxlength="30" aria-label="Skriv en egen verdi" placeholder="Skriv en egen verdi"><button type="button" data-vd="egen" aria-label="Legg til">${mmIcon("add")}</button></div>`;
+if(q===2)b=`<h2>Hvilke tre er viktigst?</h2><p class="gm-u">Trykk på den viktigste først. Alt du valgte, er bra. Dette er det du vil verne mest om nå.</p>${w.valgt.map(n=>{const p=w.topp.indexOf(n);return`<button type="button" class="vd-rad${p>=0?" on":w.topp.length>2?" full":""}" data-vd="topp" data-v="${mmEsc(n)}" aria-pressed="${p>=0}"><span class="vd-nr">${p>=0?p+1:""}</span><span><b>${mmEsc(n)}</b>${D[n]?`<small>${D[n]}</small>`:""}</span></button>`;}).join("")}`;
+if(q>2&&q<6){
+const n=w.topp[q-3];
+b=`<div class="gm-f vd-kort" style="${vdBilde(q-3)}"><small>Verdi ${q-2} av 3</small><strong>${mmEsc(n)}</strong></div><h2 class="vd-h">Hvorfor er dette viktig for deg?</h2><p class="gm-u">Tenk gjerne på en gang du levde slik, og hvordan det kjentes.</p><textarea class="gm-inp" data-vw="why" data-n="${mmEsc(n)}" maxlength="300" aria-label="Hvorfor ${mmEsc(n)} er viktig for deg" placeholder="Fordi …">${mmEsc(w.why[n]||"")}</textarea><h3 class="vd-h3">Hvor mye plass får det i livet ditt nå?</h3><div class="vd-ska" role="group" aria-label="Hvor mye plass, fra lite til mye">${[1,2,3,4,5].map(x=>`<button type="button" data-vd="naa" data-v="${mmEsc(n)}" data-n="${x}" class="${w.now[n]===x?"on":""}" aria-pressed="${w.now[n]===x}">${x}</button>`).join("")}</div><div class="vd-skt"><span>Lite</span><span>Mye</span></div>`;
+}
+if(q===6){
+if(w.topp.indexOf(w.stegFor)<0)w.stegFor=vdLavest(w);
+b=`<h2>Én liten ting denne uka</h2><p class="gm-u">Hvilken verdi vil du gi litt mer plass? Velg noe så lite at du får det til.</p><div class="vd-chips">${w.topp.map(n=>`<button type="button" data-vd="stegfor" data-v="${mmEsc(n)}" class="${w.stegFor===n?"on":""}" aria-pressed="${w.stegFor===n}">${mmEsc(n)}</button>`).join("")}</div><textarea class="gm-inp vd-steg" data-vw="steg" maxlength="160" aria-label="Det vil jeg gjøre" placeholder="Denne uka vil jeg …">${mmEsc(w.steg)}</textarea>`;
+}
+return`<div class="gm-in vd-in">${nav}${b}${neste}</div>`;
+}
+function vdFerdig(){
+const a=vdAns();if(!a)return"";
+return`<div class="gm-in"><div class="gm-lh"><h2>Verdiene mine</h2><button type="button" class="gm-rund" data-vd="lukk" aria-label="Lukk">${mmIcon("close")}</button></div>`
++a.topp.map((t,n)=>`<div class="vd-res" style="${vdFarge(n)}"><div class="gm-f vd-kort" style="${vdBilde(n)}"><strong>${mmEsc(t.n)}</strong></div>${t.why||t.now?`<div class="vd-rb">${t.why?`<p>«${mmEsc(t.why)}»</p>`:""}${t.now?`<div class="vd-pl"><span>Plass i livet nå</span><span class="vd-pr" aria-label="${t.now} av 5">${[1,2,3,4,5].map(x=>`<i class="${x<=t.now?"on":""}"></i>`).join("")}</span></div>`:""}</div>`:""}</div>`).join("")
++(a.steg?`<div class="gm-plan vd-stg"><small>Én liten ting for ${mmEsc(a.stegFor)}</small><p>${mmEsc(a.steg)}</p></div>`:"")
++(gmAllowed()&&gmGoals().length<3?`<button type="button" class="gm-send" data-vd="mal">${mmIcon("flag")}Sett et mål ut fra verdiene</button>`:"")
++`<button type="button" class="gm-lys" data-vd="endre">Endre verdiene</button></div>`;
+}
+function vdPaint(view,keep){
+mmFont();vdCss();
+const S=vdS(),el=gmRoot(),old=el.querySelector(".gm-rull"),y=keep&&old?old.scrollTop:0,egen=el.querySelector("#vdEgen"),et=keep&&egen?egen.value:"";
+if(!el.dataset.vd){
+el.dataset.vd="1";el.addEventListener("click",vdClick);
+el.addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.vw,w=vdS().w;if(!f||!w)return;if(f==="why")w.why[e.target.dataset.n]=e.target.value;else w.steg=e.target.value;});
+el.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="vdEgen"){e.preventDefault();const b=el.querySelector('[data-vd="egen"]');if(b)b.click();}});
+}
+const h=view==="q"?vdQuiz():vdFerdig();if(!h)return gmClose();
+gmS().view="verdier";
+el.innerHTML=`<div class="gm-sheet" role="dialog" aria-modal="true" aria-label="Verdier" style="${vdFarge(view==="q"&&S.q>2&&S.q<6?S.q-3:0)}"><div class="gm-rull">${h}</div></div>`;
+el.classList.add("show");
+if(y)el.querySelector(".gm-rull").scrollTop=y;
+if(et&&el.querySelector("#vdEgen"))el.querySelector("#vdEgen").value=et;
+}
+function vdClick(e){
+const b=e.target.closest("[data-vd]");if(!b||b.disabled)return;
+e.stopPropagation();
+const S=vdS(),w=S.w,k=b.dataset.vd,v=b.dataset.v;
+if(k==="lukk")return gmClose();
+if(k==="apne")return vdOpen();
+if(k==="endre")return vdStart(1);
+if(k==="mal"){const a=vdAns(),t=a&&(a.topp.filter(x=>x.n===a.stegFor)[0]||a.topp[0]);gmNew();gmS().w.fra=t?(t.why||t.n+" er viktig for meg").slice(0,160):"";return;}
+if(!w)return;
+if(k==="q"){
+const n=Number(b.dataset.n);
+if(n>0&&!vdReady())return;
+if(n>0&&S.q===6)return vdLagre();
+S.q+=n;
+if(S.q<1&&n<0&&vdAns()&&!vdVenter()){S.w=null;return vdPaint("ferdig");}
+if(S.q<0)return gmClose();
+return vdPaint("q");
+}
+if(k==="valg"){const i=w.valgt.indexOf(v);if(i>=0){w.valgt.splice(i,1);w.topp=w.topp.filter(x=>x!==v);}else if(w.valgt.length<10)w.valgt.push(v);else showProgressToast("Du har valgt ti. Ta bort én først.");return vdPaint("q",true);}
+if(k==="egen"){
+const i=gmRoot().querySelector("#vdEgen");let t=i?i.value.trim().replace(/\s+/g," "):"";if(!t){if(i)i.focus();return;}
+t=t.charAt(0).toUpperCase()+t.slice(1);
+if(w.valgt.length>=10&&w.valgt.indexOf(t)<0)return showProgressToast("Du har valgt ti. Ta bort én først.");
+const lik=Object.keys(vdD()).concat(w.egne).filter(x=>x.toLowerCase()===t.toLowerCase())[0];
+if(!lik)w.egne.push(t);
+if(w.valgt.indexOf(lik||t)<0)w.valgt.push(lik||t);
+i.value="";return vdPaint("q",true);
+}
+if(k==="topp"){const i=w.topp.indexOf(v);if(i>=0)w.topp.splice(i,1);else if(w.topp.length<3)w.topp.push(v);return vdPaint("q",true);}
+if(k==="naa"){w.now[v]=Number(b.dataset.n);return vdPaint("q",true);}
+if(k==="stegfor"){w.stegFor=v;return vdPaint("q",true);}
+}
+function vdLagre(){
+const S=vdS(),w=S.w,now=new Date().toISOString(),forst=!vdAns();
+const ans={at:now,valgt:w.valgt.slice(),egne:w.egne.filter(x=>w.valgt.indexOf(x)>=0),topp:w.topp.map(n=>({n:n,why:String(w.why[n]||"").trim(),now:w.now[n]||0})),steg:w.steg.trim(),stegFor:w.stegFor};
+try{localStorage.setItem("tl_verdier_rad_"+getMovementMember().id,JSON.stringify(ans));}catch(e){}
+gmMutate(VD_ID,it=>{Object.assign(it,{tool:"verdier",v:3,text:"",removedAt:it.removedAt||now,ans:ans});},
+()=>gmTell(forst?"Fant verdiene sine":"Endret verdiene sine",`Verdiene mine er ${w.topp[0]}, ${w.topp[1]} og ${w.topp[2]}.${ans.steg?`\nDenne uka: ${ans.steg}`:""}`,"verdier"));
+if(window.tlVisVerdier)window.tlVisVerdier(w.topp.slice());
+S.w=null;vdRad();vdPaint("ferdig");showProgressToast("Verdiene dine er lagret");
+}
+async function vdRad(){
+const S=vdS(),m=getMovementMember(),nk="tl_verdier_rad_"+(m.id||"");
+if(S.rad||!m.id||(S.radAt&&Date.now()-S.radAt<20000))return;
+let a=null;try{a=JSON.parse(localStorage.getItem(nk)||"null");}catch(e){}
+if(!a||!a.topp)return;
+S.rad=true;
+try{
+const h={apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY,"Content-Type":"application/json"};
+const r0=await fetch(SUPABASE_URL+"/rest/v1/rpc/tl_match_customer_for_widget",{method:"POST",headers:h,body:JSON.stringify({p_customer_id:null,p_movement_customer_id:m.id,p_name:null,p_email:null})});
+if(!r0.ok)throw new Error("kundeoppslag "+r0.status);
+const kl=await r0.json(),c=(Array.isArray(kl)?kl[0]:kl)||{},n=a.topp.map(t=>t.n);
+const refl=a.topp.map(t=>t.n+(t.why?": "+t.why:"")).concat(a.steg?["Denne uka: "+a.steg]:[]).join("\n");
+const r=await fetch(SUPABASE_URL+"/rest/v1/tro_livsstil_verdier",{method:"POST",headers:Object.assign({Prefer:"return=minimal"},h),body:JSON.stringify({
+coach_user_id:c.coach_user_id||null,customer_id:c.id||null,movement_customer_id:c.movement_customer_id||m.id,name:c.name||m.name||null,entry_date:mmIso(new Date(a.at)),
+value_1:n[0],value_2:n[1],value_3:n[2],value_reflection:refl,form_values:{value_1:n[0],value_2:n[1],value_3:n[2],value_reflection:refl,top_10:a.valgt,top_3:n,custom_values:a.egne,svar:a.topp,steg:a.steg,steg_for:a.stegFor,kilde:"tl-app"}})});
+if(!r.ok)throw new Error("lagring "+r.status);
+const na=JSON.parse(localStorage.getItem(nk)||"null");if(na&&na.at===a.at)localStorage.removeItem(nk);
+}catch(e){console.warn("Verdier: raden er ikke lagret ennå",e);S.radAt=Date.now();setTimeout(vdRad,21000);}
+S.rad=false;
+}
+function vdCss(){
+gmCss();if(document.getElementById("vdCss"))return;
+const st=document.createElement("style");st.id="vdCss";
+st.textContent=`
+#gmRoot .vd-inn{font-size:16.5px;line-height:1.55;margin:2px 2px 16px}
+.vd-chips{display:flex;flex-wrap:wrap;gap:9px}#gmRoot .vd-chips button{border:1.5px solid var(--line);background:#fff;border-radius:99px;min-height:46px;padding:0 17px;font-size:16px;font-weight:600}#gmRoot .vd-chips button.on{background:var(--g);border-color:var(--g);color:#fff}
+.vd-egen{margin-top:14px}#gmRoot .vd-in{padding-bottom:0}
+#gmRoot .vd-fot{position:sticky;bottom:0;margin:18px -20px 0;padding:10px 20px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(250,246,239,0),var(--pap) 26%)}#gmRoot .vd-fot .gm-send{margin-top:6px}#gmRoot .vd-fot .gm-send:disabled{opacity:1;background:#dfe2d9;color:#5b6d65}
+#gmRoot button.vd-rad{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:11px 15px;margin-bottom:9px;min-height:66px}#gmRoot button.vd-rad.on{background:var(--g2);border-color:var(--g)}#gmRoot button.vd-rad.full b{color:var(--mut)}
+.vd-nr{width:34px;height:34px;border-radius:50%;border:2px solid #cfd6cd;display:grid;place-items:center;font-weight:700;font-size:16px;flex:none}.on .vd-nr{background:var(--g);border-color:var(--g);color:#fff}.vd-rad b{display:block;font-size:17px;font-weight:600;overflow-wrap:anywhere}.vd-rad small{display:block;font-size:14px;color:var(--mut);line-height:1.35}
+#gmRoot .vd-kort{min-height:132px;border-radius:24px;padding:16px 19px}.vd-kort small{font-size:14px;color:#f1ebe4}.vd-kort strong{font-family:var(--ser);font-weight:600;font-size:29px;line-height:1.2;overflow-wrap:anywhere}
+#gmRoot .vd-in h2.vd-h{font-size:25px;margin-top:20px}#gmRoot .vd-h3{font-size:19px;margin:22px 0 11px}
+.vd-ska{display:flex;gap:8px}#gmRoot .vd-ska button{flex:1;min-height:52px;border:1.5px solid var(--line);border-radius:16px;background:#fff;text-align:center;font-size:18px;font-weight:600}#gmRoot .vd-ska button.on{background:var(--g);border-color:var(--g);color:#fff}.vd-skt{display:flex;justify-content:space-between;font-size:13.5px;color:var(--mut);margin:7px 3px 0}
+#gmRoot textarea.vd-steg{margin-top:16px}
+.vd-res{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;margin-bottom:14px}#gmRoot .vd-res .vd-kort{border-radius:0;min-height:112px}.vd-rb{padding:14px 18px 16px}#gmRoot .vd-rb p{font-family:var(--ser);font-size:18px;line-height:1.4;overflow-wrap:anywhere}.vd-pl{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--mut)}#gmRoot .vd-rb p+.vd-pl{margin-top:12px}.vd-pr{display:flex;gap:5px}.vd-pr i{width:20px;height:9px;border-radius:9px;background:#e3e9e3}.vd-pr i.on{background:var(--g)}
+#gmRoot .vd-stg p{margin:0}
 `;
 document.head.appendChild(st);
 }

@@ -799,6 +799,10 @@ padding: 6px 13px 6px 10px; font: 600 13px Inter, sans-serif; -webkit-backdrop-f
 .mg-r { position: relative; width: 58px; height: 58px; flex: none; } .mg-r svg { width: 100%; height: 100%; display: block; }
 .mg-r circle { fill: none; stroke: rgba(255,255,255,.28); stroke-width: 5; } .mg-r .p { stroke: #e9cd92; stroke-linecap: round; }
 .mg-r b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14.5px; color: #fff; }
+.mv-h { margin: 24px 0 10px; font-size: 16px; font-weight: 700; color: #17302a; }
+.mv-k { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-decoration: none; } .mv-k > span { height: 104px; border-radius: 16px; background-size: cover; background-position: center; background-color: rgb(var(--o)); position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 10px; }
+.mv-k > span:before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(var(--o),.2), rgba(var(--o),.92)); } .mv-k b { position: relative; color: #fff; font: 600 15px/1.2 Fraunces, Georgia, serif; overflow-wrap: anywhere; hyphens: auto; min-width: 0; }
+.mv-l { display: flex; align-items: center; justify-content: space-between; min-height: 46px; color: #2f5d46; font-size: 14.5px; font-weight: 600; text-decoration: none; } .mv-l .ms { font-size: 19px; }
 .mg-b { padding: 4px 16px 6px; } .mg-w { margin: 12px 0 0; font-family: Fraunces, Georgia, serif; font-size: 17px; line-height: 1.4; color: rgb(var(--o)); }
 .mg-st { display: flex; justify-content: space-between; gap: 10px; margin-top: 13px; font-size: 15px; font-weight: 600; } .mg-st small { font-size: 13.5px; font-weight: 500; color: #5b6d65; white-space: nowrap; }
 .mg-pr { display: flex; gap: 5px; margin-top: 7px; } .mg-pr i { flex: 1; height: 8px; border-radius: 8px; background: #e6e9e2; } .mg-pr .on { background: rgb(var(--o)); } .mg-pr .r { background: #e2bb62; }
@@ -1076,6 +1080,10 @@ gh+=gml.slice(0,6).map(function(x){return'<div class="ms-goal"><span class="gi">
 if(!akt.length)gh+=kan?'<a data-nav class="mg-tom" style="'+bg(AR.sjel)+'" href="index.html?mal=ny"><b>Hva vil du få til?</b><span>Fem korte spørsmål hjelper deg i gang</span></a>':'<p class="ms-empty">Ingen mål ennå. Snakk med Kjetil om hva du ønsker deg, så legger han dem inn her.</p>';
 else if(kan&&nye.length<3)gh+='<a data-nav class="mg-ny" href="index.html?mal=ny"><span class="ms">add</span>Sett et nytt mål</a>';
 if(klar.length)gh+='<div class="mg-n"><h4>Mål du har nådd</h4>'+klar.slice(-6).reverse().map(function(x){return'<div><span class="ms">star</span><span>'+esc(x.text)+(x.reachedAt?"<small>"+new Date(x.reachedAt).toLocaleDateString("nb-NO",{day:"numeric",month:"long",year:"numeric"})+"</small>":"")+"</span></div>";}).join("")+"</div>";
+var vi=(Array.isArray(st.mainGoals)?st.mainGoals:[]).filter(function(x){return x&&x.id==="tl-verdier";})[0],va=vi&&vi.ans&&(vi.ans.topp||[]).length===3?vi.ans:null,vny=vi&&vi.givenAt&&(!va||va.at<vi.givenAt),vok=false;
+try{vok=localStorage.getItem("tl_verdier_ok")==="1";}catch(e){}
+if(va||vny||vok)gh+='<h4 class="mv-h">Verdiene mine</h4>'+(va?'<a data-nav class="mv-k" href="index.html?verdier=1">'+va.topp.map(function(t,n){return'<span style="'+bg([AR.aand,AR.sjel,AR.kropp][n])+'"><b>'+esc(t.n)+"</b></span>";}).join("")+'</a><a data-nav class="mv-l" href="index.html?verdier=1">'+(vny?"Kjetil vil at du ser på dem på nytt":"Se og endre verdiene")+'<span class="ms">arrow_forward</span></a>'
+:'<a data-nav class="mg-tom" style="'+bg(AR.aand)+'" href="index.html?verdier=1"><b>Hva er viktigst for deg?</b><span>'+(vny?"Kjetil har gitt deg dette":"Finn de tre verdiene dine")+"</span></a>");
 $("msGoalList").innerHTML=gh;
 }
 try{paint(JSON.parse(localStorage.getItem(K)||"null"));}catch(e){}

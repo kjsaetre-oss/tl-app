@@ -2397,6 +2397,11 @@ body.view-today #todayView{ display:block; }
 #msgBadge{ margin-left:auto; min-width:22px; height:22px; padding:0 7px; border-radius:11px; background:#e0475f; color:#fff; font-size:12px; line-height:22px; text-align:center; }
 #msgBadge[hidden]{ display:none; }
 body.view-msg #msgBtn{ background:#fff; color:#14332a; }
+#toolsBtn{ width:100%; display:flex; align-items:center; gap:8px; text-align:left; border:0; border-radius:14px; padding:12px 14px; margin:-6px 0 14px; font:inherit; font-weight:800; cursor:pointer; background:rgba(255,255,255,.1); color:#fff; }
+body.view-tools #toolsBtn{ background:#fff; color:#14332a; }
+#toolsView{ display:none; } body.view-tools #toolsView{ display:block; }
+body.view-tools .main-shell, body.view-tools #todayView, body.view-tools #msgView{ display:none !important; }
+body.view-tools .left .customer-item.active{ background:transparent !important; border-color:transparent !important; }
 body.view-msg #todayBtn{ background:rgba(255,255,255,.1) !important; color:#fff !important; }
 body.view-msg .main-shell, body.view-msg #todayView{ display:none !important; }
 body.view-msg .left .customer-item.active{ background:transparent !important; border-color:transparent !important; }
@@ -2758,6 +2763,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
             <div class="panel-box">
               <button type="button" id="todayBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 10 11 5 20 5c0 9-5 15-12 14"/><path d="M5 19c2-5 6-8 10-9"/></svg> I dag</button>
               <button type="button" id="msgBtn">💬 Meldinger <b id="msgBadge" hidden></b></button>
+              <button type="button" id="toolsBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12H4zM9 7V4h6v3M4 12h16M12 11v3"/></svg> Verktøy</button>
               <button type="button" id="cmdkBtn"><span>Søk kunde eller handling</span><kbd>⌘K</kbd></button>
               <div class="kunder-head">
                 <h3>Kunder</h3>
@@ -2784,6 +2790,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
           <main class="main">
             <section id="todayView" aria-live="polite"></section>
             <section id="msgView"></section>
+            <section id="toolsView"></section>
             <div class="main-shell">
               <div class="current">
                 <div class="current-left">
@@ -16201,7 +16208,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       return /coach_goals/.test(msg) ? 'Kunne ikke lagre delmålene – kjør kundebilde-maal.sql i Supabase først.' : 'Kunne ikke lagre: ' + msg;
     }
     async function kbSaveGoals(goals){
-      await updateSelectedCustomer({ coach_goals: goals });
+      await updateSelectedCustomer({ coach_goals: { ...goals, tools: (getSelectedCustomer()?.coach_goals || {}).tools || {} } });
     }
 
     // ── Redigering i Mål-fanen ──
@@ -16307,7 +16314,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
     function glDays(n){ return n + (n === 1 ? ' dag' : ' dager'); }
     function glFmt(v){ return v ? new Date(String(v).slice(0, 10) + 'T12:00:00').toLocaleDateString('nb-NO', { day:'numeric', month:'long' }) : ''; }
     function glWeek(){ const m = kbMonday(new Date()); return [0,1,2,3,4,5,6].map(i => kbLocal(kbAddDays(m, i))); }
-    function glUse(c){ return getCustomerGroup(c) === 'app' && !tpIsLinkCustomer(c) && !!getMemberId(c); }
+    function glUse(c){ return ['1:1', 'app'].includes(getCustomerGroup(c)) && !tpIsLinkCustomer(c) && !!getMemberId(c); }
     function glList(c){
       const st = c && c.habitPlanState;
       return ((st && st.mainGoals) || []).filter(g => g && g.v === 2 && !g.removedAt && g.text)
@@ -16491,6 +16498,159 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       document.head.appendChild(st);
     }
 
+    /* ============================================================
+       VERKTØY (2026-12-21) – hvilke coachingverktøy hver kunde har fått, holder på med og har gjort.
+       Statusen leses av det som alt er lagret (mål, verdiskjema, fokus). Verktøy som brukes i en samtale, kan merkes
+       for hånd; merkene ligger i tl_customers.coach_goals.tools og ses bare av coachen.
+       Nytt verktøy: legg det til i vtTools() med les(c) → { s: 'ingen'|'gitt'|'gang'|'gjort', t: tekst }.
+    ============================================================ */
+    let vtValues = null, vtFilter = 'alle', vtBusy = false, vtFeil = '';
+    function vtTools(){
+      return [
+        { id:'maal', navn:'Målsetting', ikon:'flag', les(c){
+          const all = ((c.habitPlanState && c.habitPlanState.mainGoals) || []).filter(g => g && !g.removedAt && String(g.text || '').trim());
+          const nye = all.filter(g => g.v === 2), nadd = all.filter(g => g.status === 'nådd'), gang = nye.filter(g => g.accepted && g.status !== 'nådd'), venter = nye.filter(g => !g.accepted && g.status !== 'nådd'), eldre = all.filter(g => g.v !== 2 && g.status !== 'nådd');
+          if(gang.length) return { s:'gang', t: gang.map(g => g.text).join(', ') + (venter.length ? ' (ett nytt venter på svar)' : '') };
+          if(venter.length) return { s:'gitt', t: venter[0].talk ? 'Vil snakke om det først' : 'Venter på svar: ' + venter[0].text };
+          if(eldre.length) return { s:'gang', t: 'Eldre mål: ' + eldre.map(g => g.text).join(', ') };
+          if(nadd.length) return { s:'gjort', t: 'Nådd: ' + nadd.map(g => g.text).join(', ') };
+          return { s:'ingen', t:'' };
+        } },
+        { id:'verdier', navn:'Verdier', ikon:'favorite', les(c){
+          const r = vtValueRow(c), m = vtMark(c, 'verdier'), it = vdItem(c), a = vdAns(c);
+          if(it && it.givenAt && (!a || a.at < it.givenAt)) return { s:'gitt', t: a ? 'Bedt om å se på dem på nytt' : 'Venter på svar', d: it.givenAt };
+          if(a) return { s:'gjort', t: a.topp.map(t => t.n).join(', '), d: a.at };
+          const v = r ? [r.value1, r.value2, r.value3] : [c.value_1, c.value_2, c.value_3], liste = v.map(x => String(x || '').trim()).filter(Boolean);
+          if(liste.length) return { s:'gjort', t: liste.join(', '), d: r ? r.entryDate : '' };
+          if(m.doneAt) return { s:'gjort', t:'Gjort sammen', d: m.doneAt };
+          if(m.givenAt) return { s:'gitt', t:'Ikke fylt ut ennå', d: m.givenAt };
+          return { s:'ingen', t:'' };
+        } },
+        { id:'fokus', navn:'Fokus', ikon:'center_focus_strong', les(c){
+          const l = ((c.habitPlanState && c.habitPlanState.assignedTasks) || []).filter(t => t && t.focus && !t.removedAt).map(t => ({ t: t.title || t.focus.title || 'Fokus', n: new Set(t.doneDates || []).size, of: (t.focus.days || []).length || 1 }));
+          if(!l.length) return { s:'ingen', t:'' };
+          const x = l.find(f => f.n > 0 && f.n < f.of) || l.find(f => !f.n) || l[l.length - 1];
+          return { s: x.n >= x.of ? 'gjort' : x.n ? 'gang' : 'gitt', t: `${x.t}, ${Math.min(x.n, x.of)} av ${x.of} dager` };
+        } }
+      ];
+    }
+    function vtMark(c, id){ const t = c.coach_goals && c.coach_goals.tools; return (t && t[id]) || {}; }
+    function vtValueRow(c){
+      if(!vtValues) return null;
+      const ids = getAllMemberIds(c), navn = normalizeName(c.name);
+      const r = vtValues.find(v => (v.customer_id && v.customer_id === c.id) || (v.movement_customer_id && ids.includes(String(v.movement_customer_id))))
+        || vtValues.find(v => !v.customer_id && !v.movement_customer_id && navn && normalizeName(v.name || '') === navn);
+      return r ? normalizeValueFormEntry(r) : null;
+    }
+    function vtCustomers(){ return customers.filter(c => ['1:1', 'app'].includes(getCustomerGroup(c)) && !tpIsLinkCustomer(c) && inOverview(c)).sort((a, b) => (getCustomerGroup(a) === '1:1' ? 0 : 1) - (getCustomerGroup(b) === '1:1' ? 0 : 1) || String(a.name).localeCompare(String(b.name), 'nb')); }
+    const VT_ORD = { ingen:'Ikke gitt', gitt:'Gitt', gang:'I gang', gjort:'Gjort' }, VT_IKON = { ingen:'add', gitt:'schedule', gang:'trending_up', gjort:'check' };
+    function vtHide(){ document.body.classList.remove('view-tools'); }
+    async function vtShow(){
+      try{ hideMessages(); }catch(e){}
+      document.body.classList.remove('view-today', 'm-drawer'); document.body.classList.add('view-tools');
+      vtCss(); vtRender(); window.scrollTo(0, 0);
+      vtBusy = true;
+      const jobs = [sb.from(VALUE_TABLE_NAME).select('*').order('entry_date', { ascending:false }).limit(1000)];
+      if(Date.now() - hpLoadedAt > 60000 || hpLoading) jobs.push(loadHabitPlansForCustomers());
+      const [v] = await Promise.allSettled(jobs);
+      vtBusy = false;
+      if(v.status === 'fulfilled' && !v.value.error) { vtValues = v.value.data || []; vtFeil = ''; } else vtFeil = 'Kunne ikke hente verdiskjemaene. Verdier kan mangle i oversikten.';
+      if(document.body.classList.contains('view-tools')) vtRender();
+    }
+    function vtRender(){
+      const box = document.getElementById('toolsView'); if(!box) return;
+      const tools = vtTools(), alle = vtCustomers().map(c => ({ c, r: tools.map(t => t.les(c)) }));
+      const har = { alle: () => true, uten: x => x.r.every(r => r.s === 'ingen'), venter: x => x.r.some(r => r.s === 'gitt'), gang: x => x.r.some(r => r.s === 'gang') };
+      const vis = alle.filter(har[vtFilter]);
+      box.innerHTML = `<div class="vt-topp"><h2>Verktøy</h2><p>Hva kundene har fått, holder på med og har gjort.</p></div>
+        <div class="vt-tall">${tools.map((t, i) => { const n = s => alle.filter(x => x.r[i].s === s).length; return `<div><span class="vt-ti">${glIcon(t.ikon)}</span><span><b>${t.navn}</b><small>${n('gitt')} gitt, ${n('gang')} i gang, ${n('gjort')} gjort</small></span></div>`; }).join('')}</div>
+        <div class="vt-filter">${[['alle', 'Alle'], ['uten', 'Har ikke fått noe'], ['venter', 'Venter på kunden'], ['gang', 'I gang']].map(f => `<button type="button" data-vt-f="${f[0]}" class="${vtFilter === f[0] ? 'on' : ''}">${f[1]} <span>${alle.filter(har[f[0]]).length}</span></button>`).join('')}</div>
+        ${vtFeil ? `<p class="vt-feil">${vtFeil}</p>` : ''}
+        <div class="vt-tab"><div class="vt-r vt-h"><span>Kunde</span>${tools.map(t => `<span>${t.navn}</span>`).join('')}</div>
+        ${vis.map(x => `<div class="vt-r"><button type="button" class="vt-navn" data-vt-c="${escapeHtml(x.c.id)}">${escapeHtml(x.c.name || 'Uten navn')}${getCustomerGroup(x.c) === '1:1' ? '<small>1:1</small>' : ''}</button>${x.r.map((r, i) => `<button type="button" class="vt-c ${r.s}" data-vt-c="${escapeHtml(x.c.id)}" data-vt-t="${tools[i].id}" aria-label="${escapeHtml(tools[i].navn + ', ' + x.c.name + ': ' + VT_ORD[r.s])}"><em>${tools[i].navn}</em><span class="vt-m">${glIcon(VT_IKON[r.s])}${VT_ORD[r.s]}</span>${r.t || r.d ? `<small>${escapeHtml(r.t)}${r.d ? `${r.t ? ', ' : ''}${glFmt(r.d)}` : ''}</small>` : ''}</button>`).join('')}</div>`).join('') || `<p class="vt-tom">${vtBusy ? 'Henter …' : 'Ingen kunder her.'}</p>`}</div>`;
+    }
+    function vtOpen(c, id){
+      if(!id || id === 'maal' || id === 'fokus'){
+        const s = id ? vtTools().find(t => t.id === id).les(c).s : '';
+        vtHide(); selectCustomerById(c.id);
+        setTimeout(() => {
+          if(getSelectedCustomer() !== c) return;
+          if(id === 'maal') glShow();
+          if(id === 'fokus'){ window.__goTab('oppgaver'); if(s === 'ingen') setTimeout(() => document.getElementById('tkFocusBtn')?.click(), 400); }
+        }, 500);
+        return;
+      }
+      vtDialog(c);
+    }
+    // Verdier i kundens app (helse/verdier-app.js): gis herfra, svaret ligger i mainGoals-elementet «tl-verdier» (skjult for alt som viser mål)
+    function vdItem(c){ return ((c.habitPlanState && c.habitPlanState.mainGoals) || []).find(g => g && g.id === 'tl-verdier') || null; }
+    function vdAns(c){ const i = vdItem(c); return i && i.ans && (i.ans.topp || []).length === 3 ? i.ans : null; }
+    function vtDialog(c){
+      document.getElementById('vtModal')?.remove();
+      const it = vdItem(c) || {}, a = vdAns(c), venter = !!it.givenAt && (!a || a.at < it.givenAt), row = vtValueRow(c), m = vtMark(c, 'verdier'), first = escapeHtml(glFirst(c)), kan = glUse(c);
+      const gamle = (row ? [row.value1, row.value2, row.value3] : [c.value_1, c.value_2, c.value_3]).map(v => String(v || '').trim()).filter(Boolean);
+      const el = document.createElement('div'); el.id = 'vtModal'; el.className = 'modal'; el.style.display = 'flex';
+      const svar = a ? a.topp.map(t => `<div class="vt-verdi"><b>${escapeHtml(t.n)}</b>${t.now ? `<span class="vt-pl" title="Plass i livet nå" aria-label="Plass i livet nå: ${t.now} av 5">${[1, 2, 3, 4, 5].map(x => `<i class="${x <= t.now ? 'on' : ''}"></i>`).join('')}</span>` : ''}${t.why ? `<p>«${escapeHtml(t.why)}»</p>` : ''}</div>`).join('') + (a.steg ? `<div class="vt-steg"><small>Denne uka, for ${escapeHtml(a.stegFor || '')}</small>${escapeHtml(a.steg)}</div>` : '') + `<p>Svarte ${glFmt(a.at)}${(a.valgt || []).length > 3 ? `. Valgte også ${escapeHtml(a.valgt.filter(n => !a.topp.some(t => t.n === n)).join(', '))}.` : ''}</p>`
+        : gamle.length ? `<ol>${gamle.map(v => `<li>${escapeHtml(v)}</li>`).join('')}</ol>${row && row.entryDate ? `<p>Fra det gamle skjemaet, ${glFmt(row.entryDate)}</p>` : ''}` : '';
+      el.innerHTML = `<div class="modal-backdrop" data-vt-x></div><div class="modal-card gl-card vt-dlg" role="dialog" aria-modal="true" aria-label="Verdier"><button class="close" type="button" data-vt-x aria-label="Lukk">×</button><h3>Verdiene til ${first}</h3>
+        ${svar || (venter ? '' : `<p>${first} velger det som betyr mest, finner de tre viktigste og skriver hvorfor.</p>`)}
+        ${venter ? `<p class="gl-obs">Gitt ${glFmt(it.givenAt)}. Venter på at ${first} svarer.</p>` : ''}
+        ${!kan ? `<p class="gl-obs">${first} er ikke koblet til appen, så verktøyet kan ikke gis ennå.</p>` : venter ? '' : `<label class="gl-lab" for="vtHils">Hilsen fra deg <small>(valgfritt)</small></label><textarea class="input" id="vtHils" maxlength="240" rows="2" placeholder="Skriv noen ord til ${first}"></textarea><button type="button" class="gl-send" data-vt-gi>${svar ? `Be ${first} se på verdiene på nytt` : `Gi verdier til ${first}`}</button>`}
+        ${kan && !c.appInstall ? `<p class="gl-obs">${first} har ikke åpnet den nye appen ennå. Verktøyet vises der når ${first} tar den i bruk.</p>` : ''}
+        ${svar || venter ? '' : m.doneAt ? `<p>Merket som gjort sammen ${glFmt(m.doneAt)}.</p><button type="button" class="vt-lenke" data-vt-m="">Fjern merket</button>` : `<button type="button" class="gl-send vt-lys" data-vt-m="doneAt">Vi har gjort det sammen</button>`}
+        <button type="button" class="vt-lenke" data-vt-ga>Åpne ${first}</button><div class="status" id="vtStatus"></div></div>`;
+      document.body.appendChild(el);
+      el.addEventListener('click', async e => {
+        if(e.target.closest('[data-vt-x]')) return el.remove();
+        if(e.target.closest('[data-vt-ga]')){ el.remove(); return vtOpen(c, ''); }
+        const b = e.target.closest('[data-vt-m]'), gi = e.target.closest('[data-vt-gi]'); if(!b && !gi) return;
+        const hilsen = gi ? el.querySelector('#vtHils').value.trim() : '';
+        el.querySelectorAll('button').forEach(x => { x.disabled = true; });
+        try{
+          if(gi) await glMutate(c, 'tl-verdier', x => { const n = new Date().toISOString(); Object.assign(x, { tool:'verdier', v:3, text:'', removedAt: x.removedAt || n, givenAt: n, greeting: hilsen }); });
+          else await vtSaveMark(c, 'verdier', b.dataset.vtM);
+          el.remove(); vtRender();
+        }catch(err){ el.querySelectorAll('button').forEach(x => { x.disabled = false; }); setStatus(document.getElementById('vtStatus'), 'Kunne ikke lagre: ' + (err?.message || err), true); }
+      });
+    }
+    async function vtSaveMark(c, id, felt){ // leser ferskt, så delmålene i samme felt aldri overskrives
+      const { data, error } = await sb.from('tl_customers').select('coach_goals').eq('id', c.id).maybeSingle();
+      if(error) throw error;
+      if(!data) throw new Error('fant ikke kunden');
+      const g = { ...(data.coach_goals || {}) }, tools = { ...(g.tools || {}) };
+      if(felt) tools[id] = { ...(tools[id] || {}), [felt]: new Date().toISOString() }; else delete tools[id];
+      g.tools = tools;
+      const res = await sb.from('tl_customers').update({ coach_goals: g }).eq('id', c.id);
+      if(res.error) throw res.error;
+      c.coach_goals = g;
+    }
+    document.addEventListener('click', e => {
+      if(e.target.closest('#toolsBtn')) return vtShow();
+      if(e.target.closest('#todayBtn, #msgBtn, .customer-item, #topSidenSistBtn, #topPopupsBtn, #fuBellBtn, #weekSummaryBtn, #mNavToday, #mNavMsg, [data-m-nav]:not([data-m-nav="kunder"]), [data-m-more], [data-m-act], #mPrevCustomer, #mNextCustomer')) return vtHide();
+      const root = e.target.closest('#toolsView'); if(!root) return;
+      const f = e.target.closest('[data-vt-f]'); if(f){ vtFilter = f.dataset.vtF; return vtRender(); }
+      const b = e.target.closest('[data-vt-c]'); if(!b) return;
+      const c = customers.find(x => String(x.id) === b.dataset.vtC); if(c) vtOpen(c, b.dataset.vtT || '');
+    }, true);
+    function vtCss(){
+      glCss(); if(document.getElementById('vtCss')) return;
+      const st = document.createElement('style'); st.id = 'vtCss';
+      st.textContent = `
+#toolsView{color:#17302a}.vt-topp h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:32px;letter-spacing:-.01em;margin:4px 0 2px}.vt-topp p{margin:0 0 18px;color:#5b6d65;font-size:15.5px}
+.vt-tall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.vt-tall>div{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid #e2e5dd;border-radius:18px;padding:14px 16px}.vt-ti{width:42px;height:42px;border-radius:50%;background:#e6f0e9;color:#2f5d46;display:grid;place-items:center;flex:none}.vt-ti .gl-i{font-size:22px}.vt-tall b{display:block;font-size:16px}.vt-tall small{color:#5b6d65;font-size:13.5px}
+.vt-filter{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px}.vt-filter button{border:1.5px solid #e2e5dd;background:#fff;border-radius:99px;min-height:44px;padding:0 16px;font:inherit;font-size:14.5px;font-weight:600;color:#17302a;cursor:pointer}.vt-filter span{color:#5b6d65;font-weight:500}.vt-filter .on{background:#2f5d46;border-color:#2f5d46;color:#fff}.vt-filter .on span{color:#dbe9e0}
+.vt-feil{background:#fdf3e1;color:#6f4c10;border-radius:13px;padding:10px 13px;font-size:14px}
+.vt-tab{background:#fff;border:1px solid #e2e5dd;border-radius:20px;overflow:hidden}.vt-r{display:grid;grid-template-columns:minmax(130px,1fr) repeat(3,minmax(0,1.35fr));border-top:1px solid #edf0ea}.vt-h{border:0;background:#f6f7f3;font-size:13.5px;font-weight:600;color:#5b6d65}.vt-h span{padding:11px 14px}
+.vt-r button{border:0;background:none;font:inherit;text-align:left;color:inherit;cursor:pointer;padding:12px 14px;min-width:0;min-height:60px}.vt-r button:hover{background:#f8f9f5}.vt-r button:focus-visible{outline:3px solid #9cc4ae;outline-offset:-3px}
+.vt-navn{font-weight:600!important;font-size:15.5px!important;overflow-wrap:anywhere}.vt-navn small{display:inline-block;margin-left:7px;background:#fbedc8;color:#7a5410;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:600}
+.vt-c em{display:none}.vt-m{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 11px 4px 8px;font-size:13.5px;font-weight:600}.vt-m .gl-i{font-size:16px}.vt-c>small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:5px;font-size:13px;line-height:1.35;color:#5b6d65}
+.ingen .vt-m{color:#6c7a73;padding-left:2px}.gitt .vt-m{background:#fbedc8;color:#73500e}.gang .vt-m{background:#e2eef5;color:#1c4560}.gjort .vt-m{background:#dff0e5;color:#1d5a37}
+.vt-tom{padding:22px 16px;color:#5b6d65;margin:0}
+.vt-verdi{border-top:1px solid #edf0ea;padding:12px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}.vt-verdi b{font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:600}.vt-verdi p{flex-basis:100%;margin:2px 0 0!important;font-size:15.5px!important;color:#17302a!important}.vt-pl{display:flex;gap:4px}.vt-pl i{width:18px;height:8px;border-radius:8px;background:#e3e9e3}.vt-pl i.on{background:#2f5d46}.vt-steg{background:#e6f0e9;border-radius:14px;padding:11px 14px;margin:4px 0 12px;font-size:15.5px}.vt-steg small{display:block;color:#3f5a4c;font-size:13px}.vt-dlg textarea{width:100%}.vt-dlg ol{margin:14px 0;padding-left:24px;font-family:Fraunces,Georgia,serif;font-size:20px;line-height:1.7}.vt-ref{font-size:15.5px!important;color:#17302a!important}.vt-lys{background:#e6f0e9!important;color:#1b3c2e!important}.vt-dlg .gl-send{background:#2f5d46;margin-top:10px}.vt-lenke{border:0;background:none;font:inherit;font-weight:600;color:#2f5d46;min-height:46px;width:100%;cursor:pointer}.vt-hint{font-size:13.5px!important;text-align:center;margin:10px 0 4px!important}
+@media(max-width:760px){.vt-tall{grid-template-columns:1fr;gap:8px}.vt-tall>div{padding:10px 13px}.vt-h{display:none}.vt-tab{background:none;border:0;border-radius:0;overflow:visible}.vt-r{grid-template-columns:1fr;background:#fff;border:1px solid #e2e5dd;border-radius:18px;margin-bottom:10px;overflow:hidden}.vt-r button{min-height:48px}.vt-navn{font-size:17px!important;padding-bottom:4px!important}.vt-c{border-top:1px solid #edf0ea!important;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}.vt-c em{display:block;font-style:normal;font-weight:600;font-size:15px}.vt-c>small{grid-column:1/-1}}`;
+      document.head.appendChild(st);
+    }
+
     // ── Målskjema-vinduet ──
     const goalModal = document.getElementById('goalModal');
     function openGoalModal(){
@@ -16598,7 +16758,8 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
 
       const latestJournal = customer.journalEntries?.[0] || null;
       const latestHealth = getLatestHealthEntry();
-      const values = [customer.value_1 || value1.value, customer.value_2 || value2.value, customer.value_3 || value3.value].filter(v => String(v || '').trim());
+      const vdSvar = vdAns(customer), vdNye = vdSvar && vdSvar.at > (vtMark(customer, 'verdier').manAt || '') ? vdSvar.topp.map(t => t.n) : null; // svaret fra appen, med mindre du har endret verdiene selv etterpå
+      const values = (vdNye || [customer.value_1 || value1.value, customer.value_2 || value2.value, customer.value_3 || value3.value]).filter(v => String(v || '').trim());
       const tagsList = getDashboardTags(customer);
       const linkIssue = getLinkIssue(customer);
       const linked = !linkIssue || linkIssue.level !== 'warn';
@@ -18003,7 +18164,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         setStatus(goalsStatus, 'Lagrer ...');
         const patch = { goal_main: goalMain.value.trim(), goal_sub: goalSub.value.trim(), goal_blockers: goalBlockers.value.trim() };
         const draft = kbCollectDraft();
-        if(draft) patch.coach_goals = draft;
+        if(draft) patch.coach_goals = { ...draft, tools: (getSelectedCustomer()?.coach_goals || {}).tools || {} }; // merkene i Verktøy følger med
         try { await updateSelectedCustomer(patch); }
         catch(err){
           if(!/coach_goals/.test(String(err?.message || ''))) throw err;
@@ -18042,7 +18203,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         setTimeout(closeGoalModal, 700);
       }catch(err){ setStatus(goalsStatus, 'Kunne ikke lagre: ' + (err?.message || err), true); }
     }
-    async function saveValues(){ try{ setStatus(valuesStatus, 'Lagrer ...'); await updateSelectedCustomer({ value_1: value1.value.trim(), value_2: value2.value.trim(), value_3: value3.value.trim(), value_reflection: valueReflection.value.trim() }); showSaved(valuesStatus); }catch(err){ setStatus(valuesStatus, 'Kunne ikke lagre verdier: ' + err.message, true); } }
+    async function saveValues(){ try{ setStatus(valuesStatus, 'Lagrer ...'); await updateSelectedCustomer({ value_1: value1.value.trim(), value_2: value2.value.trim(), value_3: value3.value.trim(), value_reflection: valueReflection.value.trim() }); { const vc = getSelectedCustomer(); if(vc && vdAns(vc)) await vtSaveMark(vc, 'verdier', 'manAt'); } showSaved(valuesStatus); renderOverview(); }catch(err){ setStatus(valuesStatus, 'Kunne ikke lagre verdier: ' + err.message, true); } }
     async function saveNotes(){ try{ setStatus(notesStatus, 'Lagrer ...'); await updateSelectedCustomer({ note_family: noteFamily.value.trim(), note_personal: notePersonal.value.trim(), note_needs: noteNeeds.value.trim(), note_details: noteDetails.value.trim() }); showSaved(notesStatus); }catch(err){ setStatus(notesStatus, 'Kunne ikke lagre huskelapper: ' + err.message, true); } }
 
     async function loadRegistrationsForSelectedCustomer(){ const customer = getSelectedCustomer(); const regStatusBox = document.getElementById('regStatusBox'); if(!customer){ currentRegistrationEntries = []; currentRegistrationCustomer = null; clearRegistrationDetails(); regStatusBox.textContent = 'Velg en kunde for å laste registreringer...'; regStatusBox.classList.remove('error'); renderOverview(); return; } regStatusBox.textContent = 'Laster registreringer for valgt kunde...'; regStatusBox.classList.remove('error'); const matched = await collectRowsWithFallbacks(REG_TABLE_NAME, customer, { orderBy:'entry_date', ascending:true }); currentRegistrationEntries = matched; currentRegistrationCustomer = matched.length ? buildRegistrationCustomer(customer, currentRegistrationEntries) : null; if(!matched.length){ regStatusBox.textContent = `Fant ingen registreringer koblet til ${customer.name}.`; regStatusBox.classList.remove('error'); clearRegistrationDetails(); renderRegistrationPriority([]); renderOverview(); return; } const usedDirect = matched.some(row => String(row.customer_id || '') === String(customer.id)); const usedMovement = matched.some(row => String(row.movement_customer_id || '') === String(customer.movement_customer_id || '')); regStatusBox.textContent = usedDirect ? `Fant ${matched.length} registrering${matched.length === 1 ? '' : 'er'} for ${customer.name}, koblet direkte på customer_id.` : usedMovement ? `Fant ${matched.length} registrering${matched.length === 1 ? '' : 'er'} for ${customer.name} via movement_customer_id.` : `Fant ${matched.length} eldre registrering${matched.length === 1 ? '' : 'er'} for ${customer.name} via eldre koblinger.`; regStatusBox.classList.remove('error'); renderRegistrationPriority([currentRegistrationCustomer]); renderRegistrationDetails(); renderOverview(); }
