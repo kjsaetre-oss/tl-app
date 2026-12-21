@@ -785,6 +785,7 @@ padding: 6px 13px 6px 10px; font: 600 13px Inter, sans-serif; -webkit-backdrop-f
 .ms-day.today:not(.on) i { background: #fff; }
 .ms-bar { height: 8px; background: #eef2ef; border-radius: 99px; overflow: hidden; margin: 0 0 8px; }
 .ms-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #6fa68a, #2f6b4f); border-radius: 99px; transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+a.ms-goal { color: inherit; text-decoration: none; min-height: 44px; }
 .ms-goal { display: flex; gap: 12px; align-items: center; padding: 11px 0; font-size: 15px; line-height: 1.4; }
 .ms-goal + .ms-goal { border-top: 1px solid #f0f2ef; }
 .ms-goal .gi { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #fdf3e1; color: #c08a2c; }
@@ -1076,7 +1077,7 @@ var c=150.8,r=of?Math.min(1,done/of):1;
 return'<a data-nav class="mg-k" style="--o:'+(AR[x.area]||AR.kropp)[1]+'" href="index.html?mal='+encodeURIComponent(x.id)+'"><div class="mg-f" style="'+bg(AR[x.area]||AR.kropp)+'"><span class="mg-t"><small>'+(x.accepted?"Målet mitt":"Kjetil har et mål til deg")+"</small><b>"+esc(x.text)+"</b></span>"
 +(x.accepted?'<span class="mg-r"><svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="24"/>'+(r?'<circle class="p" cx="29" cy="29" r="24" stroke-dasharray="'+c+'" stroke-dashoffset="'+c*(1-r)+'" transform="rotate(-90 29 29)"/>':"")+"</svg><b>"+(of?done+"/"+of:'<span class="ms">check</span>')+"</b></span>":"")
 +'</div><div class="mg-b">'+(x.why?'<p class="mg-w">«'+esc(x.why)+"»</p>":"")+rows+'<span class="mg-se">'+(x.accepted?"Se og endre målet":"Se målet")+'<span class="ms">arrow_forward</span></span></div></a>';}).join("");
-gh+=gml.slice(0,6).map(function(x){return'<div class="ms-goal"><span class="gi"><span class="ms">flag</span></span><span class="gt">'+esc(x.text)+"</span></div>";}).join("");
+gh+=gml.slice(0,6).map(function(x){return'<a data-nav class="ms-goal" href="index.html?mal='+encodeURIComponent(x.id)+'"><span class="gi"><span class="ms">flag</span></span><span class="gt">'+esc(x.text)+'</span><span class="ms">chevron_right</span></a>';}).join("");
 if(!akt.length)gh+=kan?'<a data-nav class="mg-tom" style="'+bg(AR.sjel)+'" href="index.html?mal=ny"><b>Hva vil du få til?</b><span>Fem korte spørsmål hjelper deg i gang</span></a>':'<p class="ms-empty">Ingen mål ennå. Snakk med Kjetil om hva du ønsker deg, så legger han dem inn her.</p>';
 else if(kan&&nye.length<3)gh+='<a data-nav class="mg-ny" href="index.html?mal=ny"><span class="ms">add</span>Sett et nytt mål</a>';
 if(klar.length)gh+='<div class="mg-n"><h4>Mål du har nådd</h4>'+klar.slice(-6).reverse().map(function(x){return'<div><span class="ms">star</span><span>'+esc(x.text)+(x.reachedAt?"<small>"+new Date(x.reachedAt).toLocaleDateString("nb-NO",{day:"numeric",month:"long",year:"numeric"})+"</small>":"")+"</span></div>";}).join("")+"</div>";
