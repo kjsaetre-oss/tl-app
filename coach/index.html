@@ -6681,7 +6681,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
       let st = row && row.state_json; try { if (typeof st === 'string') st = JSON.parse(st); } catch (e) { st = {}; }
       const goals = ((st && st.playerGoals) || []).filter(g => g && !g.removedAt)
         .sort((a, b) => (a.status === 'nådd') - (b.status === 'nådd') || String(a.createdAt).localeCompare(String(b.createdAt)));
-      if (!goals.length) { if (tpIsLinkCustomer(c)) el.innerHTML = `<div style="border:1px solid var(--line);border-radius:14px;padding:12px;"><strong>🎯 Mål</strong><br><small style="color:#6b5a4b;">${escapeHtml(c.name || 'Spilleren')} har ikke satt noen mål ennå. Det gjøres under «🎯 Mine mål» på treningssiden.</small></div>`; return; }
+      if (!goals.length) { if (tpIsLinkCustomer(c) && kTypeOf(c) !== 'pt') el.innerHTML = `<div style="border:1px solid var(--line);border-radius:14px;padding:12px;"><strong>🎯 Mål</strong><br><small style="color:#6b5a4b;">${escapeHtml(c.name || 'Spilleren')} har ikke satt noen mål ennå. Det gjøres under «🎯 Mine mål» på treningssiden.</small></div>`; return; }
       const icon = { teknikk:'🏓', kamp:'🏆', fysisk:'💪', annet:'✨' };
       const fmt = v => v ? new Date(String(v).slice(0, 10) + 'T12:00:00').toLocaleDateString('nb-NO', { day:'numeric', month:'short' }) : '';
       el.innerHTML = `<div style="border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px;"><strong>🎯 Mål – ${goals.filter(g => g.status === 'nådd').length} av ${goals.length} nådd</strong>
@@ -16295,8 +16295,21 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         area: {
           kropp: { f:'photo-1790878489625-db6d51077efa', c:'--gl:#b04e2b;--gl2:#fbe9df;--glo:112,44,20' },
           sjel: { f:'photo-1662038271111-5b1c0b4157e8', c:'--gl:#2d6386;--gl2:#e2eef5;--glo:22,62,90' },
-          aand: { f:'photo-1552838671-4c793a745d03', c:'--gl:#7b4778;--gl2:#f4e7f2;--glo:78,36,76' }
+          aand: { f:'photo-1552838671-4c793a745d03', c:'--gl:#7b4778;--gl2:#f4e7f2;--glo:78,36,76' },
+          // PT-appen (New project 2/pt_mal.py) har egne områder
+          styrke: { f:'photo-1517836357463-d25dfeac3438', c:'--gl:#c23f22;--gl2:#ffe9e3;--glo:60,20,10' },
+          kondis: { f:'photo-1571008887538-b36bb32f4571', c:'--gl:#1f6fb0;--gl2:#e2eff9;--glo:10,38,64' },
+          kost: { f:'photo-1512621776951-a57141f2eefd', c:'--gl:#23795a;--gl2:#e0f2ea;--glo:10,46,34' },
+          sovn: { f:'photo-1662038271111-5b1c0b4157e8', c:'--gl:#5c55b8;--gl2:#ebe9fa;--glo:30,26,74' }
         },
+        omr: [['kropp','Kropp'],['sjel','Sjel'],['aand','Ånd']],
+        omrPt: [['styrke','Styrke'],['kondis','Utholdenhet'],['kost','Kosthold'],['sovn','Søvn']],
+        readyPt: [
+          ['Bli sterkere', 'styrke', 'Bli sterkere i hele kroppen', [['Styrkeøkt', 3]]],
+          ['Bedre kondisjon', 'kondis', 'Løpe fem kilometer uten pause', [['Rolig tur 30 min', 2], ['Intervaller', 1]]],
+          ['Spise bedre', 'kost', 'Få jevn energi av maten', [['Proteinrik frokost', 5], ['Grønnsaker til middag', 5]]],
+          ['Sove bedre', 'sovn', 'Sove sju timer hver natt', [['I seng før kl. 23', 5]]]
+        ],
         ready: [
           ['Mer energi', 'kropp', 'Ha mer energi i hverdagen', [['Gåtur 20 min', 3], ['Styrkeøkt', 2]]],
           ['Bli sterkere', 'kropp', 'Bli sterkere i hele kroppen', [['Styrkeøkt', 3], ['Gåtur 20 min', 2]], 'photo-1517836357463-d25dfeac3438'],
@@ -16314,7 +16327,9 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
     function glDays(n){ return n + (n === 1 ? ' dag' : ' dager'); }
     function glFmt(v){ return v ? new Date(String(v).slice(0, 10) + 'T12:00:00').toLocaleDateString('nb-NO', { day:'numeric', month:'long' }) : ''; }
     function glWeek(){ const m = kbMonday(new Date()); return [0,1,2,3,4,5,6].map(i => kbLocal(kbAddDays(m, i))); }
-    function glUse(c){ return ['1:1', 'app'].includes(getCustomerGroup(c)) && !tpIsLinkCustomer(c) && !!getMemberId(c); }
+    function glPt(c){ return kTypeOf(c) === 'pt'; }
+    function glReady(c){ return glPt(c) ? glK().readyPt : glK().ready; }
+    function glUse(c){ return !!c && (glPt(c) || (['1:1', 'app'].includes(getCustomerGroup(c)) && !tpIsLinkCustomer(c))) && !!getMemberId(c); }
     function glList(c){
       const st = c && c.habitPlanState;
       return ((st && st.mainGoals) || []).filter(g => g && g.v === 2 && !g.removedAt && g.text)
@@ -16359,13 +16374,13 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
           <div class="gl-bunn">${nadd ? '' : `<button type="button" class="gl-endre" data-gl-edit>${glIcon('edit')}Endre målet</button>`}<button type="button" data-gl-del>Fjern</button></div></div></article>`;
       }).join('');
       return `<div class="gl-sek" id="glSek"><div class="gl-hode"><div><h3>${list.length ? `Målene til ${first}` : `Gi ${first} et mål`}</h3><p>${list.length ? `Du ser det samme som ${first}.` : `${first} får målet på forsiden i appen, og svarer ja når det kjennes riktig.`}</p></div><button type="button" class="gl-gi" data-gl-new>${glIcon('flag')}Gi mål</button></div>
-        ${c.appInstall ? '' : `<p class="gl-obs">${first} har ikke åpnet den nye appen ennå. Målet vises der når ${first} tar den i bruk.</p>`}
+        ${c.appInstall || glPt(c) ? '' : `<p class="gl-obs">${first} har ikke åpnet den nye appen ennå. Målet vises der når ${first} tar den i bruk.</p>`}
         ${list.length ? `<div class="gl-liste">${cards}</div>` : ''}<div class="status" id="glStatus"></div></div>`;
     }
     // «Mål» i kundekortet: rett til vinduet når kunden ikke har mål, ellers ned til målene
     function glShow(){
       const c = getSelectedCustomer(); if(!c) return;
-      if(!glUse(c)) return alert('Mål i appen gjelder kunder i Tro & Livsstil som er koblet til appen.');
+      if(!glUse(c)) return alert('Mål i appen gjelder kunder i Tro & Livsstil og PT som er koblet til appen.');
       if(c.habitPlanState !== undefined && !glList(c).length) return glOpen(c);
       window.__goTab('kalender');
       [150, 700, 1400].forEach(ms => setTimeout(() => { // siden tegnes på nytt mens planen hentes, så treff målene flere ganger
@@ -16414,17 +16429,17 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       return m;
     }
     function glOpen(c, g){
-      glDraft = g ? { c, id: g.id, by: g.by, area: g.area || 'kropp', text: g.text, greeting: g.greeting || '', steps: (g.steps || []).map(s => ({ ...s })), weeks: 0, targetDate: g.targetDate || '', pick: -1, svart: !!g.accepted, why: g.why || '', hin: g.hin || '', plan: g.plan || '' }
-        : { c, id: '', by: 'coach', area: 'kropp', text: '', greeting: '', steps: [], weeks: 4, targetDate: '', pick: -1 };
+      glDraft = g ? { c, id: g.id, by: g.by, area: g.area || (glPt(c) ? 'styrke' : 'kropp'), text: g.text, greeting: g.greeting || '', steps: (g.steps || []).map(s => ({ ...s })), weeks: 0, targetDate: g.targetDate || '', pick: -1, svart: !!g.accepted, why: g.why || '', hin: g.hin || '', plan: g.plan || '' }
+        : { c, id: '', by: 'coach', area: glPt(c) ? 'styrke' : 'kropp', text: '', greeting: '', steps: [], weeks: 4, targetDate: '', pick: -1 };
       const m = glModal(); m.style.display = 'flex'; m.setAttribute('aria-hidden', 'false'); glPaint();
     }
     function glClose(){ const m = glModal(); m.style.display = 'none'; m.setAttribute('aria-hidden', 'true'); glDraft = null; }
     function glPaint(){
       const d = glDraft, first = escapeHtml(glFirst(d.c));
       const el = document.getElementById('glForm'); el.style.cssText = glArea(d).c;
-      el.innerHTML = `<h3>${d.id ? `Endre målet til ${first}` : `Gi ${first} et mål`}</h3>${d.id ? '' : `<p>Velg et bilde, eller skriv ditt eget mål.</p><div class="gl-valg">${glK().ready.map((f, i) => `<button type="button" class="gl-f${d.pick === i ? ' on' : ''}" data-gl-pick="${i}" style="${glPhoto({ area: f[1], photo: f[4] }, 600)}"><span>${f[0]}</span></button>`).join('')}</div>`}
+      el.innerHTML = `<h3>${d.id ? `Endre målet til ${first}` : `Gi ${first} et mål`}</h3>${d.id ? '' : `<p>Velg et bilde, eller skriv ditt eget mål.</p><div class="gl-valg">${glReady(d.c).map((f, i) => `<button type="button" class="gl-f${d.pick === i ? ' on' : ''}" data-gl-pick="${i}" style="${glPhoto({ area: f[1], photo: f[4] }, 600)}"><span>${f[0]}</span></button>`).join('')}</div>`}
         <label class="gl-lab" for="glText">Målet</label><input class="input" id="glText" maxlength="80" value="${escapeHtml(d.text)}" placeholder="F.eks. Orke å gå tur med barna">
-        <span class="gl-lab">Område</span><div class="gl-omr">${[['kropp','Kropp'],['sjel','Sjel'],['aand','Ånd']].map(a => `<button type="button" data-gl-area="${a[0]}" class="${d.area === a[0] ? 'on' : ''}" style="${glK().area[a[0]].c}">${a[1]}</button>`).join('')}</div>
+        <span class="gl-lab">Område</span><div class="gl-omr">${(glPt(d.c) ? glK().omrPt : glK().omr).map(a => `<button type="button" data-gl-area="${a[0]}" class="${d.area === a[0] ? 'on' : ''}" style="${glK().area[a[0]].c}">${a[1]}</button>`).join('')}</div>
         ${d.by === 'coach' ? `<label class="gl-lab" for="glHils">Hilsen til ${first} (valgfritt)</label><input class="input" id="glHils" maxlength="160" value="${escapeHtml(d.greeting)}" placeholder="F.eks. Dette får du til. Vi tar det rolig.">` : ''}
         <span class="gl-lab">Dette gjør ${first} hver uke</span>${d.steps.map((s, i) => `<div class="gl-steg"><input class="input" maxlength="50" data-gl-s="${i}" value="${escapeHtml(s.name)}" aria-label="Steg ${i + 1}" placeholder="F.eks. Gåtur 20 min"><div class="gl-ant"><button type="button" data-gl-d="${i}" data-n="-1" aria-label="Færre dager">−</button><span>${glDays(s.days)}</span><button type="button" data-gl-d="${i}" data-n="1" aria-label="Flere dager">+</button></div><button type="button" class="gl-bort" data-gl-rm="${i}" aria-label="Fjern steget">${glIcon('close')}</button></div>`).join('')}
         ${d.steps.length < 3 ? `<button type="button" class="gl-legg" data-gl-add>${glIcon('add_circle')}Legg til</button>` : ''}
@@ -16439,7 +16454,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       if(e.target.closest('[data-gl-x]')) return glClose();
       const b = e.target.closest('button'), d = glDraft; if(!b || !d || b.disabled) return;
       const s = b.dataset;
-      if(s.glPick !== undefined){ const f = glK().ready[s.glPick]; d.pick = Number(s.glPick); d.area = f[1]; d.text = f[2]; d.steps = f[3].map(x => ({ name: x[0], days: x[1] })); }
+      if(s.glPick !== undefined){ const f = glReady(d.c)[s.glPick]; d.pick = Number(s.glPick); d.area = f[1]; d.text = f[2]; d.steps = f[3].map(x => ({ name: x[0], days: x[1] })); }
       else if(s.glArea) d.area = s.glArea;
       else if(s.glD !== undefined){ const x = d.steps[s.glD]; x.days = Math.min(7, Math.max(1, x.days + Number(s.n))); }
       else if(s.glRm !== undefined) d.steps.splice(Number(s.glRm), 1);
@@ -18188,7 +18203,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
             for (let i = 0; i < 3; i++) {
               const id = i === 0 ? 'mg-maalskjema' : 'mg-maalskjema-' + (i + 1);
               const old = oldGoals.find(g => g && g.id === id) || {};
-              const keep = { ...old }; delete keep.removedAt;
+              const keep = { ...old }, samme = !!old.removedAt && old.removedBy === 'me' && old.text === (lines[i] || '').slice(0, 120); if (!samme) { delete keep.removedAt; delete keep.removedBy; } // har kunden selv fjernet målet, kommer det ikke tilbake bare fordi skjemaet lagres
               let item = lines[i]
                 ? { ...keep, id, text: lines[i].slice(0, 120), by: 'coach', status: old.text === lines[i].slice(0, 120) && old.status ? old.status : 'aktiv', order: i + 1, createdAt: old.createdAt && !old.removedAt ? old.createdAt : nowIso, updatedAt: nowIso }
                 : { ...old, id, text: '', by: 'coach', removedAt: old.removedAt || nowIso, updatedAt: nowIso };

@@ -1058,7 +1058,7 @@ return'<button type="button" class="ms-wc'+(w.img?" yt":"")+'" data-wo="'+esc(w.
 +'<span class="wb"><b>'+esc(t)+"</b><small>"+esc([w.p,w.n?w.n+(w.n===1?" øvelse":" øvelser"):"",w.last?"Sist "+w.last:""].filter(Boolean).join(" · "))+"</small></span>"
 +'<span class="pl"><span class="ms">play_arrow</span></span></button>';}).join("");
 }
-var g=(Array.isArray(st.mainGoals)?st.mainGoals:[]).filter(function(x){return x&&x.text&&!x.deleted&&!x.removed&&!x.removedAt;});
+var g=(function(l){try{var o=JSON.parse(localStorage.getItem("tl_mal_sist_"+((window.MVT_memberData||{}).id||""))||"{}")||{};return(l||[]).map(function(g){return g&&o[g.id]&&String(o[g.id].updatedAt||"")>String(g.updatedAt||"")?o[g.id]:g;});}catch(e){return l||[];}})(Array.isArray(st.mainGoals)?st.mainGoals:[]).filter(function(x){return x&&x.text&&!x.deleted&&!x.removed&&!x.removedAt;});
 var AR={kropp:["photo-1790878489625-db6d51077efa","112,44,20"],sjel:["photo-1662038271111-5b1c0b4157e8","22,62,90"],aand:["photo-1552838671-4c793a745d03","78,36,76"]};
 var klar=g.filter(function(x){return x.status==="nådd";}),akt=g.filter(function(x){return x.status!=="nådd";});
 var nye=akt.filter(function(x){return x.v===2;}),gml=akt.filter(function(x){return x.v!==2;});

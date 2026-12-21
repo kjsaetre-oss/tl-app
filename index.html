@@ -1158,7 +1158,8 @@ var goalPanel=document.getElementById('tlGoalPanel');
 var goals=[],goalsReady=false,panelOpen=false,sbClient=null;
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function memberId(){var m=window.MVT_memberData||{};var id=String(m.id||m.member_id||'').trim();return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)?id:'';}
-function activeGoals(){return goals.filter(function(g){return g&&!g.removedAt&&String(g.text||'').trim()&&(g.v!==2||g.accepted);});}
+var siste=function(l){try{var o=JSON.parse(localStorage.getItem("tl_mal_sist_"+((window.MVT_memberData||{}).id||""))||"{}")||{};return(l||[]).map(function(g){return g&&o[g.id]&&String(o[g.id].updatedAt||"")>String(g.updatedAt||"")?o[g.id]:g;});}catch(e){return l||[];}};
+function activeGoals(){return siste(goals).filter(function(g){return g&&!g.removedAt&&String(g.text||'').trim()&&(g.v!==2||g.accepted);});}
 function renderGoals(){
 var mid=memberId()||cachedMid;
 if(!goalsReady||!mid){goalsBox.classList.remove('show');syncRoot();return;}
@@ -7740,7 +7741,7 @@ normalized.playerGear=Array.isArray(raw.playerGear)?raw.playerGear:[];
 normalized.playerMatchNotes=Array.isArray(raw.playerMatchNotes)?raw.playerMatchNotes:[];
 normalized.playerDrills=Array.isArray(raw.playerDrills)?raw.playerDrills:[];
 normalized.playerFocus=Array.isArray(raw.playerFocus)?raw.playerFocus:[];
-normalized.mainGoals=Array.isArray(raw.mainGoals)?raw.mainGoals:[];
+normalized.mainGoals=gmSiste(raw.mainGoals);
 normalized.coachFocus=Array.isArray(raw.coachFocus)?raw.coachFocus:[];
 normalized.exerciseDoneMap=(raw.exerciseDoneMap&&typeof raw.exerciseDoneMap==="object"&&!Array.isArray(raw.exerciseDoneMap))?raw.exerciseDoneMap:{};
 normalized.exerciseSetDoneMap=(raw.exerciseSetDoneMap&&typeof raw.exerciseSetDoneMap==="object"&&!Array.isArray(raw.exerciseSetDoneMap))?raw.exerciseSetDoneMap:{};
@@ -8081,7 +8082,7 @@ if(Array.isArray(raw.playerGear))data.playerGear=raw.playerGear;
 if(Array.isArray(raw.playerMatchNotes))data.playerMatchNotes=raw.playerMatchNotes;
 if(Array.isArray(raw.playerDrills))data.playerDrills=raw.playerDrills;
 if(Array.isArray(raw.playerFocus))data.playerFocus=raw.playerFocus;
-if(Array.isArray(raw.mainGoals))data.mainGoals=raw.mainGoals;
+if(Array.isArray(raw.mainGoals))data.mainGoals=gmSiste(raw.mainGoals);
 if(Array.isArray(raw.coachFocus))data.coachFocus=raw.coachFocus;
 if(!opts.mutatingTodoNotes){
 data.todoNotes=(raw.todoNotes&&typeof raw.todoNotes==="object"&&!Array.isArray(raw.todoNotes))?raw.todoNotes:{};
@@ -24198,8 +24199,22 @@ const had=list.some(g=>g&&g.id===id);
 const base=had?list:list.concat({id:id});
 return base.map(g=>{if(!g||g.id!==id)return g;const c=JSON.parse(JSON.stringify(g));fn(c);c.updatedAt=new Date().toISOString();return c;});
 }
+function gmSistKey(){return"tl_mal_sist_"+(getMovementMember().id||"");}
+function gmSist(){try{return JSON.parse(localStorage.getItem(gmSistKey())||"{}")||{};}catch(e){return{};}}
+function gmHusk(list,id){
+const g=(list||[]).filter(x=>x&&x.id===id)[0];if(!g||!getMovementMember().id)return;
+try{
+const o=gmSist();o[id]=g;
+const n=Object.keys(o).sort((a,b)=>String(o[b].updatedAt||"").localeCompare(String(o[a].updatedAt||""))).slice(0,20),ut={};n.forEach(k=>{ut[k]=o[k];});
+localStorage.setItem(gmSistKey(),JSON.stringify(ut));
+}catch(e){}
+}
+function gmSiste(list){
+try{const o=gmSist();return(Array.isArray(list)?list:[]).map(g=>g&&g.id&&o[g.id]&&String(o[g.id].updatedAt||"")>String(g.updatedAt||"")?o[g.id]:g);}
+catch(e){return Array.isArray(list)?list:[];}
+}
 function gmMutate(id,fn,etter){
-data.mainGoals=gmApply(data.mainGoals||[],id,fn);
+data.mainGoals=gmApply(data.mainGoals||[],id,fn);gmHusk(data.mainGoals,id);
 gmKjent();
 gmS().q_.push({id:id,fn:fn,etter:etter});
 gmVentLagre();
@@ -24250,6 +24265,7 @@ try{if(window.tlVisMaal)window.tlVisMaal(data.mainGoals||[]);}catch(e){}
 async function gmHent(){
 const m=getMovementMember();if(!m.id)return false;
 let list=await gmFresh(m);if(!list)return false;
+list=gmSiste(list);
 gmS().q_.forEach(x=>{list=gmApply(list,x.id,x.fn);});
 if(JSON.stringify(list)===JSON.stringify(data.mainGoals||[]))return false;
 data.mainGoals=list;gmKjent();
@@ -24270,7 +24286,8 @@ if(ok){
 S.q_=S.q_.filter(x=>batch.indexOf(x)<0);
 batch.forEach(x=>{if(x.etter)x.etter();});
 S.q_.forEach(x=>{list=gmApply(list,x.id,x.fn);});
-data.mainGoals=list;
+gmHusk(list,id);
+data.mainGoals=gmSiste(list);
 gmKjent();
 gmVentLagre();
 }
