@@ -808,7 +808,7 @@ color:#fff8ef; border-color:rgba(41,89,69,.24);
 body:not(.bt-mode) .bt-only{ display:none !important; }
 body.bt-mode .tabgroup[data-group="helse"], body.bt-mode .tab[data-tab="mat"], body.bt-mode .tab[data-tab="oppskrifter"], body.bt-mode .tab[data-tab="oppgaver"], body.bt-mode .tab[data-tab="vaner"], body.bt-mode .tab[data-tab="ukesrapport"],
 body.bt-mode .act-talk, body.bt-mode #startTalkBtn, body.bt-mode #prepTalkBtn, body.bt-mode #sendGreetingBtn, body.bt-mode #planMeetingBtn,
-body.bt-mode [data-m-act="popup"], body.bt-mode [data-m-act="samtale"]{ display:none !important; }
+body.bt-mode #glBtn, body.bt-mode [data-m-act="maal"], body.bt-mode [data-m-act="popup"], body.bt-mode [data-m-act="samtale"]{ display:none !important; }
 body.bt-mode .current{ background:linear-gradient(90deg, rgba(255,255,255,.97) 0%, rgba(255,255,255,.93) 48%, rgba(255,255,255,.35) 78%, rgba(255,255,255,0) 100%), url('https://figgjobtk.no/bilder/bordtennis-racketer-bla-bord.jpg') right 35% / cover no-repeat !important; }
 body.pt-mode .current{ background:linear-gradient(90deg, rgba(255,255,255,.97) 0%, rgba(255,255,255,.93) 48%, rgba(255,255,255,.35) 78%, rgba(255,255,255,0) 100%), url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1200&q=70&fm=jpg&fit=crop') right 40% / cover no-repeat !important; }
 body.tl-mode .current{ background:linear-gradient(90deg, rgba(255,255,255,.97) 0%, rgba(255,255,255,.93) 48%, rgba(255,255,255,.35) 78%, rgba(255,255,255,0) 100%), url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1200&q=70&fm=jpg&fit=crop') right 55% / cover no-repeat !important; }
@@ -1758,6 +1758,7 @@ text-align:center;
 @media(max-width:900px){
 .day-week-grid{ grid-template-columns:repeat(7,minmax(130px,1fr)); }
 }
+@media(max-width:760px){ .layout > .main{ min-width:0; } }
 .modal{
 position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:18px; z-index:9999;
 }
@@ -2744,6 +2745,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
           <div class="m-sheet-card">
             <strong id="mSheetTitle">Hurtighandlinger</strong>
             <button type="button" data-m-act="popup">💌 Send popup</button>
+            <button type="button" data-m-act="maal">⭐ Gi mål</button>
             <button type="button" data-m-act="oppgave">📝 Ny oppgave eller vane</button>
             <button type="button" data-m-act="samtale">📅 Planlegg samtale</button>
             <button type="button" data-m-act="journal">🗒️ Skriv journal</button>
@@ -2827,6 +2829,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
                     <button class="btn" id="prepTalkBtn" type="button" style="background:linear-gradient(90deg,#1f5c56,#2c7a72);color:#fff;border-color:transparent;"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg> Forbered samtale</button>
                     </div></details>
                     <button class="btn blue" id="openCustomerInfoBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg> Kundeinfo</button>
+                    <button class="btn" id="glBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg> Mål</button>
                     <details class="act-more" hidden><summary class="btn">⋯ Mer</summary><div class="act-menu">
                     <button class="btn blue" id="editCustomerBtn" type="button">Rediger</button>
                     <button class="btn blue simple-hide" id="copyCustomerIdBtn" type="button">Kopier kunde-ID</button>
@@ -4645,7 +4648,8 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
           assignedTasks: Array.isArray(parsed?.assignedTasks) ? parsed.assignedTasks : [],
           activityLogs: Array.isArray(parsed?.activityLogs) ? parsed.activityLogs : [],
           sleepLogs: Array.isArray(parsed?.sleepLogs) ? parsed.sleepLogs : [],
-          shiftPlans: Array.isArray(parsed?.shiftPlans) ? parsed.shiftPlans : []
+          shiftPlans: Array.isArray(parsed?.shiftPlans) ? parsed.shiftPlans : [],
+          mainGoals: Array.isArray(parsed?.mainGoals) ? parsed.mainGoals : []
         };
       }catch{
         return null;
@@ -6616,7 +6620,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
       const { data: row } = await sb.rpc('tl_plan_get', { p_member_id: mid });
       if (getSelectedCustomer() !== c) return;
       let st = row && row.state_json; try { if (typeof st === 'string') st = JSON.parse(st); } catch (e) { st = {}; }
-      const list = ((st && st.mainGoals) || []).filter(g => g && !g.removedAt)
+      const list = ((st && st.mainGoals) || []).filter(g => g && !g.removedAt && g.v !== 2) // nye mål (v:2) styres på Oversikt
         .sort((a, b) => (a.status === 'nådd') - (b.status === 'nådd') || String(a.createdAt).localeCompare(String(b.createdAt)));
       const open = list.filter(g => g.status !== 'nådd');
       const fmt = v => v ? new Date(String(v).slice(0, 10) + 'T12:00:00').toLocaleDateString('nb-NO', { day:'numeric', month:'short' }) : '';
@@ -16156,8 +16160,10 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
           }).join('')}</div>`
         : `<div class="kb-empty">Ingen delmål ennå.<button type="button" class="td-btn" onclick="document.getElementById('kbEditBtn')?.click()">+ Sett første delmål</button></div>`;
       const subText = String(c.goal_sub || '').trim();
-      body.innerHTML = `
-        <div class="kb-head">
+      // Gi mål (2026-12-21) ligger øverst. Det gamle målskjemaet vises bare når det er brukt for kunden.
+      const nyeMal = glSectionHtml(c), gammelt = !nyeMal || !!main || g.items.length > 0;
+      body.innerHTML = nyeMal + `
+        ${gammelt ? `<div class="kb-head">
           <div style="flex:1;min-width:220px;">
             <div class="kb-kicker">🎯 Målet til ${escapeHtml(firstNameOf(c.name) || c.name || 'kunden')}</div>
             <div class="kb-goal ${main ? '' : 'empty'}">${main ? escapeHtml(main) : 'Ingen hovedmål satt ennå'}</div>
@@ -16166,12 +16172,13 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
           </div>
           <button type="button" class="kb-edit" id="kbEditBtn">✎ ${main || g.items.length ? 'Endre mål' : 'Sett mål'}</button>
         </div>
-        <div class="kb-section"><h3>Delmål</h3>${goalsHtml}${!g.items.length && subText ? `<p class="kb-why" style="margin-top:8px;">Notat om delmål: ${escapeHtml(subText)}</p>` : ''}</div>
+        <div class="kb-section"><h3>Delmål</h3>${goalsHtml}${!g.items.length && subText ? `<p class="kb-why" style="margin-top:8px;">Notat om delmål: ${escapeHtml(subText)}</p>` : ''}</div>` : '<button type="button" class="gl-gammel" id="kbEditBtn">Åpne målskjemaet med vekt og andre målinger</button>'}
         <div class="kb-section kb-health" id="kbHealth">${kbHealthSection(c, g)}</div>
         <div class="kb-section" id="kbProgress">${(() => { try { return kbProgressHtml(c); } catch (e) { console.warn('Fremgang:', e); return ''; } })()}</div>
         <div class="kb-section"><h3>Aktivitet siste 4 uker</h3>${c.planRowFound === false ? '<div class="placeholder">Kunden har ikke brukt vanekalenderen ennå.</div>' : kbHeatmap(c)}</div>
         ${String(c.goal_blockers || '').trim() ? `<div class="kb-blockers"><b>Hindringer:</b> ${escapeHtml(c.goal_blockers)}</div>` : ''}`;
       kbProgressWire(c);
+      glWire(c);
       document.getElementById('kbEditBtn')?.addEventListener('click', openGoalModal);
       body.querySelectorAll('[data-open-goals]').forEach(b => b.addEventListener('click', openGoalModal));
       body.querySelectorAll('[data-kb-metric]').forEach(b => b.addEventListener('click', () => {
@@ -16270,6 +16277,213 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         list.querySelector('.kbe-row:last-child .kbe-text')?.focus();
       });
     })();
+
+    /* ============================================================
+       GI MÅL (2026-12-21) – coachen gir kunden et mål, eller følger det kunden har satt selv.
+       Lagres i state_json.mainGoals med v:2 (feltene står i helse/mal-app.js, som viser målene i T&L-appen).
+       Alt leses ferskt og lagres atomisk, så kundens avkryssinger aldri overskrives.
+    ============================================================ */
+    function glK(){
+      return glK.c || (glK.c = {
+        area: {
+          kropp: { f:'photo-1790878489625-db6d51077efa', c:'--gl:#b04e2b;--gl2:#fbe9df;--glo:112,44,20' },
+          sjel: { f:'photo-1662038271111-5b1c0b4157e8', c:'--gl:#2d6386;--gl2:#e2eef5;--glo:22,62,90' },
+          aand: { f:'photo-1552838671-4c793a745d03', c:'--gl:#7b4778;--gl2:#f4e7f2;--glo:78,36,76' }
+        },
+        ready: [
+          ['Mer energi', 'kropp', 'Ha mer energi i hverdagen', [['Gåtur 20 min', 3], ['Styrkeøkt', 2]]],
+          ['Bli sterkere', 'kropp', 'Bli sterkere i hele kroppen', [['Styrkeøkt', 3], ['Gåtur 20 min', 2]], 'photo-1517836357463-d25dfeac3438'],
+          ['Sove bedre', 'sjel', 'Sove bedre om natten', [['Legge bort telefonen kl. 21', 5], ['I seng før kl. 23', 5]]],
+          ['Ro hos Gud', 'aand', 'Finne ro hos Gud hver dag', [['Bønn 5 min', 5], ['Lese i Bibelen', 3]]]
+        ]
+      });
+    }
+    let glDraft = null, glSaving = false;
+    const glTyped = {}; // det du har begynt å skrive til kunden, beholdes når Oversikt tegnes på nytt
+    function glFirst(c){ return String((c && c.name) || '').trim().split(/\s+/)[0] || 'kunden'; }
+    function glArea(g){ return glK().area[g && g.area] || glK().area.kropp; }
+    function glPhoto(g, w){ return `${glArea(g).c};background-image:url('https://images.unsplash.com/${g.photo || glArea(g).f}?auto=format&fit=crop&w=${w}&q=70')`; }
+    function glIcon(n){ return `<i class="gl-i" aria-hidden="true">${n}</i>`; }
+    function glDays(n){ return n + (n === 1 ? ' dag' : ' dager'); }
+    function glFmt(v){ return v ? new Date(String(v).slice(0, 10) + 'T12:00:00').toLocaleDateString('nb-NO', { day:'numeric', month:'long' }) : ''; }
+    function glWeek(){ const m = kbMonday(new Date()); return [0,1,2,3,4,5,6].map(i => kbLocal(kbAddDays(m, i))); }
+    function glUse(c){ return getCustomerGroup(c) === 'app' && !tpIsLinkCustomer(c) && !!getMemberId(c); }
+    function glList(c){
+      const st = c && c.habitPlanState;
+      return ((st && st.mainGoals) || []).filter(g => g && g.v === 2 && !g.removedAt && g.text)
+        .sort((a, b) => (a.status === 'nådd') - (b.status === 'nådd') || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    }
+    async function glMutate(c, id, fn){
+      const mid = getMemberId(c);
+      const { data, error } = await sb.rpc('tl_plan_get', { p_member_id: mid });
+      if(error) throw error;
+      const row = Array.isArray(data) ? data[0] : data;
+      let st = row && row.state_json; if(typeof st === 'string') st = JSON.parse(st);
+      const list = st && Array.isArray(st.mainGoals) ? st.mainGoals : [];
+      const item = JSON.parse(JSON.stringify(list.find(g => g && g.id === id) || { id }));
+      fn(item); item.updatedAt = new Date().toISOString();
+      const res = await sb.rpc('upsert_movement_plan_list_item', { p_member_id: mid, p_member_name: (row && row.member_name) || c.name || '', p_field: 'mainGoals', p_item: item });
+      if(res.error) throw res.error;
+      const next = list.some(g => g && g.id === id) ? list.map(g => g && g.id === id ? item : g) : list.concat(item);
+      if(!c.habitPlanState) c.habitPlanState = normalizeHabitPlanState({});
+      c.habitPlanState.mainGoals = next;
+      if(getSelectedCustomer() === c && currentHabitPlanState) currentHabitPlanState.mainGoals = next;
+      return item;
+    }
+    function glSectionHtml(c){
+      if(!glUse(c)) return '';
+      glCss();
+      const list = glList(c), week = glWeek(), first = escapeHtml(glFirst(c));
+      const cards = list.map(g => {
+        const nadd = g.status === 'nådd';
+        const badge = nadd ? glIcon('star') + 'Målet er nådd' : !g.accepted ? (g.talk ? glIcon('forum') + `${first} vil snakke om det først` : glIcon('schedule') + `Venter på ${first}`)
+          : g.by === 'coach' ? glIcon('check_circle') + `${first} har sagt ja` : glIcon('person') + `${first} har satt målet selv`;
+        const steps = (g.steps || []).map(s => {
+          const l = (g.log && g.log[s.id]) || {}, done = week.filter(d => l[d] && l[d] !== 'res').length, res = week.filter(d => l[d] === 'res').length, lit = week.filter(d => l[d] === 'lit').length;
+          return `<div class="gl-st"><span>${escapeHtml(s.name)}</span><span>${g.accepted && !nadd ? `${done} av ${s.days} denne uka${lit ? ` (${lit} liten)` : ''}` : glDays(s.days) + ' i uka'}</span></div>${g.accepted && !nadd ? `<div class="gl-pr">${Array.from({ length: s.days }, (_, n) => `<i class="${n < done ? 'on' : n < done + res ? 'r' : ''}"></i>`).join('')}</div>` : ''}`;
+        }).join('');
+        const feel = g.feel && g.feel.v ? `<div class="gl-msg${/mye|hjelp/.test(g.feel.v) ? ' obs' : ''}"><small>Slik kjennes uka for ${first} (${glFmt(g.feel.at)})</small>${escapeHtml(g.feel.v)}${g.adjust && g.adjust.at >= g.feel.at ? '. ' + escapeHtml(g.adjust.text) : ''}</div>` : '';
+        return `<article class="gl-kort" data-gl="${escapeHtml(g.id)}" style="${glArea(g).c}"><div class="gl-f" style="${glPhoto(g, 800)}"><span class="gl-merke">${badge}</span><h4>${escapeHtml(g.text)}</h4></div><div class="gl-in">
+          ${g.why ? `<div class="gl-sp">${glIcon('favorite')}<span><small>Derfor vil ${first} dette</small>${escapeHtml(g.why)}</span></div>` : ''}
+          ${g.hin && g.plan ? `<div class="gl-sp">${glIcon('alt_route')}<span><small>Plan for tunge dager</small>Når ${escapeHtml(g.hin.charAt(0).toLowerCase() + g.hin.slice(1))}, ${escapeHtml(g.plan)}</span></div>` : ''}
+          ${g.targetDate && !nadd ? `<div class="gl-sp">${glIcon('event')}<span><small>Dere ser på det sammen</small>${glFmt(g.targetDate)}${g.targetDate <= kbLocal(new Date()) ? ' – nå er det tid' : ''}</span></div>` : ''}
+          ${steps}${feel}
+          ${g.accepted && !nadd ? `<div class="gl-sv"><input class="input" maxlength="240" data-gl-txt value="${escapeHtml(glTyped[g.id] ?? ((g.coachReply && g.coachReply.text) || ''))}" placeholder="Skriv noen ord til ${first}" aria-label="Skriv til ${first}"><button type="button" data-gl-send>${g.coachReply && g.coachReply.text ? 'Oppdater' : 'Send'}</button></div>` : ''}
+          <div class="gl-bunn">${nadd ? '' : '<button type="button" data-gl-edit>Endre</button>'}<button type="button" data-gl-del>Fjern</button></div></div></article>`;
+      }).join('');
+      return `<div class="gl-sek" id="glSek"><div class="gl-hode"><div><h3>${list.length ? `Målene til ${first}` : `Gi ${first} et mål`}</h3><p>${list.length ? `Du ser det samme som ${first}.` : `${first} får målet på forsiden i appen, og svarer ja når det kjennes riktig.`}</p></div><button type="button" class="gl-gi" data-gl-new>${glIcon('flag')}Gi mål</button></div>
+        ${c.appInstall ? '' : `<p class="gl-obs">${first} har ikke åpnet den nye appen ennå. Målet vises der når ${first} tar den i bruk.</p>`}
+        ${list.length ? `<div class="gl-liste">${cards}</div>` : ''}<div class="status" id="glStatus"></div></div>`;
+    }
+    // «Mål» i kundekortet: rett til vinduet når kunden ikke har mål, ellers ned til målene
+    function glShow(){
+      const c = getSelectedCustomer(); if(!c) return;
+      if(!glUse(c)) return alert('Mål i appen gjelder kunder i Tro & Livsstil som er koblet til appen.');
+      if(c.habitPlanState !== undefined && !glList(c).length) return glOpen(c);
+      window.__goTab('kalender');
+      [150, 700, 1400].forEach(ms => setTimeout(() => { // siden tegnes på nytt mens planen hentes, så treff målene flere ganger
+        const el = getSelectedCustomer() === c && document.getElementById('glSek'); if(!el) return;
+        window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - (window.innerWidth > 760 ? 90 : 135)));
+      }, ms));
+    }
+    function glWire(c){
+      const el = document.getElementById('glSek'); if(!el) return;
+      const run = async (b, id, fn, msg) => {
+        b.disabled = true;
+        try { await glMutate(c, id, fn); if(getSelectedCustomer() === c){ renderKundebilde(); showSaved(document.getElementById('glStatus'), msg); } }
+        catch(e){ b.disabled = false; setStatus(document.getElementById('glStatus'), 'Kunne ikke lagre: ' + (e?.message || e), true); }
+      };
+      el.querySelector('[data-gl-new]').addEventListener('click', () => glOpen(c));
+      el.querySelectorAll('[data-gl]').forEach(k => {
+        const id = k.dataset.gl, g = glList(c).find(x => x.id === id); if(!g) return;
+        const inp = k.querySelector('[data-gl-txt]'), send = k.querySelector('[data-gl-send]');
+        if(send){
+          inp.addEventListener('input', () => { glTyped[id] = inp.value; });
+          const go = () => { const t = inp.value.trim(); if(!t) return inp.focus(); delete glTyped[id]; run(send, id, it => { it.coachReply = { text: t, at: new Date().toISOString() }; }, '✓ Vises på målet i appen'); };
+          send.addEventListener('click', go); inp.addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
+        }
+        k.querySelector('[data-gl-edit]')?.addEventListener('click', () => glOpen(c, g));
+        k.querySelector('[data-gl-del]').addEventListener('click', e => { if(confirm(`Vil du fjerne målet «${g.text}» fra appen til ${c.name}?`)) run(e.currentTarget, id, it => { it.removedAt = new Date().toISOString(); it.removedBy = 'coach'; }, 'Målet er fjernet'); });
+      });
+    }
+    function glModal(){
+      let m = document.getElementById('glModal'); if(m) return m;
+      glCss();
+      m = document.createElement('div'); m.className = 'modal'; m.id = 'glModal'; m.setAttribute('aria-hidden', 'true');
+      m.innerHTML = '<div class="modal-backdrop" data-gl-x></div><div class="modal-card gl-card" role="dialog" aria-modal="true"><button class="close" type="button" data-gl-x aria-label="Lukk">×</button><div id="glForm"></div></div>';
+      document.body.appendChild(m);
+      m.addEventListener('click', glClick);
+      m.addEventListener('input', e => {
+        const d = glDraft, t = e.target; if(!d) return;
+        if(t.id === 'glText') d.text = t.value;
+        if(t.id === 'glHils') d.greeting = t.value;
+        if(t.dataset.glS) d.steps[t.dataset.glS].name = t.value;
+        glCheck();
+      });
+      document.addEventListener('keydown', e => { if(e.key === 'Escape' && m.style.display === 'flex') glClose(); });
+      return m;
+    }
+    function glOpen(c, g){
+      glDraft = g ? { c, id: g.id, by: g.by, area: g.area || 'kropp', text: g.text, greeting: g.greeting || '', steps: (g.steps || []).map(s => ({ ...s })), weeks: 0, targetDate: g.targetDate || '', pick: -1 }
+        : { c, id: '', by: 'coach', area: 'kropp', text: '', greeting: '', steps: [], weeks: 4, targetDate: '', pick: -1 };
+      const m = glModal(); m.style.display = 'flex'; m.setAttribute('aria-hidden', 'false'); glPaint();
+    }
+    function glClose(){ const m = glModal(); m.style.display = 'none'; m.setAttribute('aria-hidden', 'true'); glDraft = null; }
+    function glPaint(){
+      const d = glDraft, first = escapeHtml(glFirst(d.c));
+      const el = document.getElementById('glForm'); el.style.cssText = glArea(d).c;
+      el.innerHTML = `<h3>${d.id ? `Endre målet til ${first}` : `Gi ${first} et mål`}</h3>${d.id ? '' : `<p>Velg et bilde, eller skriv ditt eget mål.</p><div class="gl-valg">${glK().ready.map((f, i) => `<button type="button" class="gl-f${d.pick === i ? ' on' : ''}" data-gl-pick="${i}" style="${glPhoto({ area: f[1], photo: f[4] }, 600)}"><span>${f[0]}</span></button>`).join('')}</div>`}
+        <label class="gl-lab" for="glText">Målet</label><input class="input" id="glText" maxlength="80" value="${escapeHtml(d.text)}" placeholder="F.eks. Orke å gå tur med barna">
+        <span class="gl-lab">Område</span><div class="gl-omr">${[['kropp','Kropp'],['sjel','Sjel'],['aand','Ånd']].map(a => `<button type="button" data-gl-area="${a[0]}" class="${d.area === a[0] ? 'on' : ''}" style="${glK().area[a[0]].c}">${a[1]}</button>`).join('')}</div>
+        ${d.by === 'coach' ? `<label class="gl-lab" for="glHils">Hilsen til ${first} (valgfritt)</label><input class="input" id="glHils" maxlength="160" value="${escapeHtml(d.greeting)}" placeholder="F.eks. Dette får du til. Vi tar det rolig.">` : ''}
+        <span class="gl-lab">Dette gjør ${first} hver uke</span>${d.steps.map((s, i) => `<div class="gl-steg"><input class="input" maxlength="50" data-gl-s="${i}" value="${escapeHtml(s.name)}" aria-label="Steg ${i + 1}" placeholder="F.eks. Gåtur 20 min"><div class="gl-ant"><button type="button" data-gl-d="${i}" data-n="-1" aria-label="Færre dager">−</button><span>${glDays(s.days)}</span><button type="button" data-gl-d="${i}" data-n="1" aria-label="Flere dager">+</button></div><button type="button" class="gl-bort" data-gl-rm="${i}" aria-label="Fjern steget">${glIcon('close')}</button></div>`).join('')}
+        ${d.steps.length < 3 ? `<button type="button" class="gl-legg" data-gl-add>${glIcon('add_circle')}Legg til</button>` : ''}
+        <span class="gl-lab">Når skal dere se på det sammen?${d.id && d.targetDate && !d.weeks ? ` <small>Nå: ${glFmt(d.targetDate)}</small>` : ''}</span><div class="gl-omr">${[2,4,8,12].map(n => `<button type="button" data-gl-w="${n}" class="${d.weeks === n ? 'on' : ''}">${n} uker</button>`).join('')}</div>
+        <button type="button" class="gl-send" id="glSend">${d.id ? 'Lagre endringen' : `Gi målet til ${first}`}</button><div class="status" id="glFormStatus"></div>`;
+      glCheck();
+    }
+    function glCheck(){ const b = document.getElementById('glSend'), d = glDraft; if(b && d) b.disabled = glSaving || !d.text.trim() || !d.steps.some(s => s.name.trim()); }
+    async function glClick(e){
+      if(e.target.closest('[data-gl-x]')) return glClose();
+      const b = e.target.closest('button'), d = glDraft; if(!b || !d || b.disabled) return;
+      const s = b.dataset;
+      if(s.glPick !== undefined){ const f = glK().ready[s.glPick]; d.pick = Number(s.glPick); d.area = f[1]; d.text = f[2]; d.steps = f[3].map(x => ({ name: x[0], days: x[1] })); }
+      else if(s.glArea) d.area = s.glArea;
+      else if(s.glD !== undefined){ const x = d.steps[s.glD]; x.days = Math.min(7, Math.max(1, x.days + Number(s.n))); }
+      else if(s.glRm !== undefined) d.steps.splice(Number(s.glRm), 1);
+      else if(s.glAdd !== undefined) d.steps.push({ name: '', days: 3 });
+      else if(s.glW) d.weeks = Number(s.glW);
+      else if(b.id === 'glSend') return glSave();
+      else return;
+      glPaint();
+      if(s.glAdd !== undefined) document.querySelector(`#glForm [data-gl-s="${d.steps.length - 1}"]`)?.focus();
+    }
+    async function glSave(){
+      const d = glDraft, now = new Date().toISOString(); if(!d || glSaving) return;
+      const rnd = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      const steps = d.steps.filter(s => s.name.trim()).map(s => ({ id: s.id || 's' + rnd(), name: s.name.trim(), days: s.days, small: s.small || '' }));
+      const target = d.weeks ? kbLocal(kbAddDays(new Date(), d.weeks * 7)) : d.targetDate;
+      glSaving = true; glCheck(); setStatus(document.getElementById('glFormStatus'), 'Lagrer ...');
+      try{
+        await glMutate(d.c, d.id || 'mg2-' + rnd(), it => {
+          Object.assign(it, { v: 2, area: d.area, text: d.text.trim(), steps, targetDate: target });
+          if(d.by === 'coach') it.greeting = d.greeting.trim();
+          if(!d.id) Object.assign(it, { by: 'coach', status: 'aktiv', accepted: '', why: '', hin: '', plan: '', log: {}, createdAt: now });
+        });
+        glSaving = false; const c = d.c, ny = !d.id;
+        if(glDraft === d) glClose();
+        if(getSelectedCustomer() === c){ renderKundebilde(); showSaved(document.getElementById('glStatus'), ny ? `✓ Målet er gitt til ${c.name}` : '✓ Lagret'); }
+      }catch(err){ glSaving = false; glCheck(); setStatus(document.getElementById('glFormStatus'), 'Kunne ikke lagre: ' + (err?.message || err), true); }
+    }
+    function glCss(){
+      if(document.getElementById('glCss')) return;
+      ['https://fonts.googleapis.com/icon?family=Material+Icons+Round&display=block', 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap'].forEach(h => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.appendChild(l); });
+      const st = document.createElement('style'); st.id = 'glCss';
+      st.textContent = `
+.gl-i{font-family:"Material Icons Round";font-style:normal;font-weight:400;font-size:20px;line-height:1;width:1em;height:1em;overflow:hidden;white-space:nowrap;flex:none;display:inline-block;font-feature-settings:"liga"}
+.gl-sek{margin-bottom:22px}.gl-sek h3,.gl-card h3,.gl-f h4,.gl-valg .gl-f{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em;text-transform:none}
+.gl-hode{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.gl-hode h3{font-size:24px;margin:0;color:#17302a}.gl-hode p{margin:3px 0 0;color:#5b6d65;font-size:14.5px;line-height:1.45}
+.gl-gi,.gl-send{border:0;background:#2f5d46;color:#fff;font:inherit;font-weight:600;border-radius:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}.gl-gi{min-height:46px;padding:0 18px;font-size:15px}
+.gl-obs{background:#fdf3e1;color:#6f4c10;border-radius:13px;padding:10px 13px;font-size:14px;margin:12px 0 0}
+.gl-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:14px;align-items:start}
+.gl-kort{border:1px solid #e2e5dd;border-radius:20px;overflow:hidden;background:#fff}
+.gl-f{position:relative;overflow:hidden;color:#fff;background-color:rgb(var(--glo));background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;border:0;cursor:inherit}.gl-f:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--glo),.12),rgba(var(--glo),.45) 45%,rgba(var(--glo),.94))}.gl-f>*{position:relative}
+.gl-kort .gl-f{min-height:150px;padding:16px}.gl-f h4{font-size:21px;line-height:1.2;margin:0;color:#fff;overflow-wrap:anywhere}
+.gl-merke{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;border-radius:99px;padding:5px 11px;font-size:13px;font-weight:600;background:rgba(255,255,255,.94);color:var(--gl);margin-bottom:9px}.gl-merke .gl-i{font-size:16px}
+.gl-in{padding:3px 16px 10px}.gl-sp{display:flex;gap:11px;margin-top:13px;font-size:14.5px;line-height:1.45}.gl-sp .gl-i{color:var(--gl);margin-top:1px}.gl-sp small,.gl-msg small{display:block;color:#5b6d65;font-size:13px}
+.gl-st{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;font-weight:600;margin-top:13px}.gl-st span:last-child{color:#5b6d65;font-weight:500;white-space:nowrap}.gl-pr{display:flex;gap:5px;margin-top:8px}.gl-pr i{flex:1;height:8px;border-radius:8px;background:#e3e9e3}.gl-pr i.on{background:var(--gl)}.gl-pr i.r{background:#e2bb62}
+.gl-msg{background:#f6f4ee;border-radius:14px;padding:11px 13px;margin-top:14px;font-size:14.5px}.gl-msg.obs{background:#fdf3e1}
+.gl-sv{display:flex;gap:8px;margin-top:14px}.gl-sv .input{flex:1;min-width:0}.gl-sv button{border:0;background:var(--gl);color:#fff;border-radius:13px;padding:0 16px;font:inherit;font-weight:600;min-height:44px;cursor:pointer}.gl-sv button:disabled{opacity:.4}
+.gl-bunn{display:flex;gap:4px;margin:6px -8px 0}.gl-bunn button{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#5b6d65;padding:0 8px;min-height:40px;cursor:pointer}
+.gl-card{width:min(600px,100%);padding:26px}.gl-card h3{font-size:28px;color:#17302a}.gl-valg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gl-valg .gl-f{height:98px;border-radius:17px;padding:13px 14px;font-size:19px;cursor:pointer}.gl-valg .on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--gl)}
+.gl-lab{display:block;font-size:14px;font-weight:600;margin:19px 0 8px;color:#17302a}.gl-lab small{font-weight:500;color:#5b6d65}
+.gl-omr{display:flex;gap:8px;flex-wrap:wrap}.gl-omr button{flex:1;min-width:72px;border:1.5px solid #e2e5dd;background:#fff;border-radius:13px;min-height:44px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;color:#17302a}.gl-omr .on{background:var(--gl2);border-color:var(--gl);color:var(--gl)}
+.gl-steg{display:flex;align-items:center;gap:8px;margin-bottom:8px}.gl-steg .input{flex:1;min-width:0}.gl-ant{display:flex;align-items:center;border:1.5px solid #e2e5dd;border-radius:13px;background:#fff}.gl-ant button,.gl-bort{border:0;background:none;width:38px;height:44px;font:inherit;font-size:20px;font-weight:600;color:var(--gl);cursor:pointer}.gl-ant span{min-width:58px;text-align:center;font-size:14px;font-weight:600}.gl-bort{color:#7d8b84}
+.gl-legg{border:0;background:none;color:var(--gl);font:inherit;font-weight:600;display:flex;align-items:center;gap:7px;min-height:44px;cursor:pointer;padding:0}.gl-send{width:100%;min-height:56px;border-radius:17px;font-size:17px;margin-top:22px;background:var(--gl)}.gl-send:disabled{opacity:.35;cursor:default}
+.gl-gammel{border:0;background:none;color:#5b6d65;font:inherit;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;min-height:40px;padding:0}
+@media(max-width:600px){.gl-card{padding:20px 16px}.gl-steg{flex-wrap:wrap}.gl-steg .input{flex:1 1 100%}}`;
+      document.head.appendChild(st);
+    }
 
     // ── Målskjema-vinduet ──
     const goalModal = document.getElementById('goalModal');
@@ -17972,6 +18186,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         if (a === 'lukk') return;
         if (a !== 'epost' && !getSelectedCustomer()) { document.body.classList.add('m-drawer'); return; }
         if (a === 'popup') document.getElementById('sendGreetingBtn')?.click();
+        else if (a === 'maal') glShow();
         else if (a === 'samtale') document.getElementById('planMeetingBtn')?.click();
         else if (a === 'epost') document.getElementById('templateEmailBtn')?.click();
         else if (a === 'journal') { goToTab('journal'); setTimeout(() => { const t = document.getElementById('journalText'); t?.scrollIntoView({ block: 'center' }); t?.focus(); }, 250); }
@@ -18224,7 +18439,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
     saveJournalBtn.addEventListener('click', saveJournal); clearJournalBtn.addEventListener('click', () => { journalTitle.value = ''; journalText.value = ''; clearJournalDraft(getSelectedCustomer()); setStatus(journalStatus, ''); });
     saveGoalsBtn.addEventListener('click', saveGoals); clearGoalsBtn.addEventListener('click', () => { goalMain.value = ''; goalSub.value = ''; goalBlockers.value = ''; });
     saveValuesBtn.addEventListener('click', saveValues); refreshValuesFromFormBtn.addEventListener('click', async () => { await loadLatestValuesFromFormForSelectedCustomer(); }); clearValuesBtn.addEventListener('click', () => { value1.value = ''; value2.value = ''; value3.value = ''; valueReflection.value = ''; });
-    saveNotesBtn.addEventListener('click', saveNotes); deleteCustomerBtn.addEventListener('click', deleteSelectedCustomer); openCustomerInfoBtn.addEventListener('click', openCustomerInfoModal); closeCustomerInfoBtn.addEventListener('click', closeCustomerInfoModal); customerInfoBackdrop.addEventListener('click', closeCustomerInfoModal); copyCustomerIdBtn.addEventListener('click', async () => { const customer = getSelectedCustomer(); if(customer?.id) try{ await navigator.clipboard.writeText(customer.id); }catch{} }); copyMovementIdBtn.addEventListener('click', async () => { const customer = getSelectedCustomer(); if(customer?.movement_customer_id) try{ await navigator.clipboard.writeText(String(customer.movement_customer_id)); }catch{} });
+    saveNotesBtn.addEventListener('click', saveNotes); deleteCustomerBtn.addEventListener('click', deleteSelectedCustomer); openCustomerInfoBtn.addEventListener('click', openCustomerInfoModal); document.getElementById('glBtn')?.addEventListener('click', glShow); closeCustomerInfoBtn.addEventListener('click', closeCustomerInfoModal); customerInfoBackdrop.addEventListener('click', closeCustomerInfoModal); copyCustomerIdBtn.addEventListener('click', async () => { const customer = getSelectedCustomer(); if(customer?.id) try{ await navigator.clipboard.writeText(customer.id); }catch{} }); copyMovementIdBtn.addEventListener('click', async () => { const customer = getSelectedCustomer(); if(customer?.movement_customer_id) try{ await navigator.clipboard.writeText(String(customer.movement_customer_id)); }catch{} });
     loginBtn.addEventListener('click', login);
     document.getElementById('authEye')?.addEventListener('click', () => { const show = loginPassword.type === 'password'; loginPassword.type = show ? 'text' : 'password'; document.getElementById('authEye').textContent = show ? 'Skjul' : 'Vis'; });
     // Enter i feltene sender skjemaet (= klikk på «Logg inn»), så ingen egen tastelytter trengs. logoutBtnAuth.addEventListener('click', logout); logoutBtnApp.addEventListener('click', logout);

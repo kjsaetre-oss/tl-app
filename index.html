@@ -23,12 +23,13 @@
 <script>
 (function(){
 var F=window.fetch;if(!F||window.__tlFetchShim)return;window.__tlFetchShim=1;
+window.tlPlanGlem=function(){plan={};};
 var plan={},LIB=/\/rest\/v1\/(tl_recipes|tl_exercises)\?/,LK="tl_lib:";
 function clone(p){return p.then(function(r){return r.clone();});}
 window.fetch=function(u,o){
 try{
 var url=String(u&&u.url||u),m=(o&&o.method||(u&&u.method)||"GET").toUpperCase();
-if(/\/rest\/v1\/rpc\/tl_plan_save/.test(url)||(/movement_plans/.test(url)&&m!=="GET"))plan={};
+if(/\/rest\/v1\/rpc\/tl_plan_save/.test(url)||(/movement_plan/.test(url)&&m!=="GET"))plan={};
 if(m==="POST"&&/\/rest\/v1\/rpc\/tl_plan_get$/.test(url)&&o&&typeof o.body==="string"){
 var k=o.body,hit=plan[k];
 if(hit&&Date.now()-hit.t<8000)return clone(hit.p);
@@ -1152,7 +1153,7 @@ var goalPanel=document.getElementById('tlGoalPanel');
 var goals=[],goalsReady=false,panelOpen=false,sbClient=null;
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function memberId(){var m=window.MVT_memberData||{};var id=String(m.id||m.member_id||'').trim();return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)?id:'';}
-function activeGoals(){return goals.filter(function(g){return g&&!g.removedAt;});}
+function activeGoals(){return goals.filter(function(g){return g&&!g.removedAt&&g.v!==2;});}
 function renderGoals(){
 var mid=memberId()||cachedMid;
 if(!goalsReady||!mid){goalsBox.classList.remove('show');syncRoot();return;}
@@ -10154,6 +10155,7 @@ updateWeeklyShoppingListButtonVisibility();
 list.innerHTML="";
 const shiftBanner=window.TL_STANDALONE?null:vkShiftBanner();
 if(shiftBanner)list.appendChild(shiftBanner);
+try{const gmd=gmDay();if(gmd)list.appendChild(gmd);gmDeepLink();}catch(e){console.warn("Mål:",e);}
 try{const inv=vkCourseInvite();if(inv)list.appendChild(inv);const goalCard=vkGoalCard();if(goalCard)list.appendChild(goalCard);}catch(e){console.warn("Mine mål:",e);}
 if(!data.items.length&&!vkActivitiesForViewedDate().length){
 if(root.classList.contains("dpp-syncing"))return;
@@ -24132,6 +24134,423 @@ data.activityLogs=(data.activityLogs||[]).filter(x=>x&&x.id!==a.id);
 closeFavoriteWorkoutsModal();renderWeekBar();renderList();
 showProgressToast("Aktiviteten er slettet");
 });
+}
+function GM_FOR_ALLE(){return false;}
+function gmK(){
+return gmK.c||(gmK.c={
+a:{
+kropp:{n:"Kropp",t:"Bevegelse, mat og energi",f:"photo-1790878489625-db6d51077efa",c:"--g:#b04e2b;--gd:#7d3519;--g2:#fbe9df;--o:112,44,20",m:["Gå fem kilometer uten pause","Bli sterkere i hele kroppen","Ha mer energi etter middag"],s:["Gåtur 20 min","Styrkeøkt","Grønnsaker til middag"],h:["Jeg vil være med barna på tur","Jeg vil ta vare på kroppen jeg har fått"],i:[["Jeg er sliten","gjør jeg den lille versjonen"],["Det er dårlig vær","går jeg ti minutter likevel, med god jakke"],["Dagen er full","gjør jeg det rett etter frokost i morgen"]]},
+sjel:{n:"Sjel",t:"Søvn, hvile og ro",f:"photo-1662038271111-5b1c0b4157e8",c:"--g:#2d6386;--gd:#1c4560;--g2:#e2eef5;--o:22,62,90",m:["Sove bedre om natten","Få mer ro i hverdagen","Ha mer tid med familien"],s:["I seng før kl. 23","Legge bort telefonen kl. 21","Ti rolige minutter"],h:["Jeg vil ha overskudd til dem jeg er glad i","Jeg lengter etter å senke skuldrene"],i:[["Jeg blir sittende med telefonen","legger jeg den på kjøkkenet"],["Hodet er fullt av tanker","skriver jeg ned tre ting og lar dem ligge"],["Kvelden blir sen","gjør jeg den lille versjonen"]]},
+aand:{n:"Ånd",t:"Bønn, Bibelen og stillhet",f:"photo-1552838671-4c793a745d03",c:"--g:#7b4778;--gd:#532d51;--g2:#f4e7f2;--o:78,36,76",m:["Ha en fast stund med Gud","Lese gjennom Markus-evangeliet","Be mer sammen hjemme"],s:["Bønn 5 min","Lese i Bibelen","Stille stund"],h:["Jeg vil kjenne Gud bedre","Jeg lengter etter mer ro hos Gud"],i:[["Tankene vandrer","leser jeg ett vers høyt"],["Jeg glemmer det","legger jeg Bibelen ved kaffekoppen"],["Jeg kjenner meg langt unna Gud","ber jeg bare: «Her er jeg, Gud»"]]}
+},
+li:{"Gåtur 20 min":"Gå fem minutter","Styrkeøkt":"Én øvelse, én runde","Grønnsaker til middag":"Én gulrot","I seng før kl. 23":"Slukk lyset ti minutter før vanlig","Legge bort telefonen kl. 21":"Telefonen bort ti minutter før leggetid","Ti rolige minutter":"Tre rolige pust","Bønn 5 min":"Én setning til Gud","Lese i Bibelen":"Ett vers","Stille stund":"Ett stille minutt"},
+tema:[["edit","Ønsket ditt"],["favorite","Grunnen din"],["directions_walk","Uka di"],["alt_route","Plan for tunge dager"],["event","Se på det sammen"]],
+res:2
+});
+}
+function gmS(){return gmS.s||(gmS.s={view:"",id:"",q:0,w:null,tung:null,q_:[],run:false,timer:0,link:false});}
+function gmArea(g){return gmK().a[g&&g.area]||gmK().a.kropp;}
+function gmPhoto(g,w){return"https://images.unsplash.com/"+gmArea(g).f+"?auto=format&fit=crop&w="+(w||800)+"&q=70";}
+function gmStyle(g,img){return gmArea(g).c+(img?`;background-image:url('${gmPhoto(g,img)}')`:"");}
+function gmSmall(s){return s.small||gmK().li[s.name]||"Så mye du orker i dag";}
+function gmWhen(h){h=String(h||"").trim();return"Når "+mmEsc(h.charAt(0).toLowerCase()+h.slice(1));}
+function gmDays(n){return n+(n===1?" dag":" dager");}
+function gmLong(iso){return iso?new Date(String(iso).slice(0,10)+"T12:00:00").toLocaleDateString("nb-NO",{day:"numeric",month:"long"}):"";}
+function gmPlus(n){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return mmIso(d);}
+function gmId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function gmAll(){return(data.mainGoals||[]).filter(g=>g&&g.v===2&&g.id);}
+function gmGoals(){
+return gmAll().filter(g=>!g.removedAt&&g.status!=="nådd"&&String(g.text||"").trim())
+.sort((a,b)=>!!a.accepted-!!b.accepted||String(a.createdAt||"").localeCompare(String(b.createdAt||"")));
+}
+function gmGet(id){return gmAll().filter(g=>g.id===id)[0]||null;}
+function gmAllowed(){return!!getMovementMember().id&&(GM_FOR_ALLE()||gmAll().length>0||mmInvite());}
+function gmWeek(date){
+const d=new Date(date||new Date());d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));
+return[0,1,2,3,4,5,6].map(i=>{const x=new Date(d);x.setDate(d.getDate()+i);return mmIso(x);});
+}
+function gmSteps(g){return(Array.isArray(g.steps)?g.steps:[]).filter(s=>s&&s.id&&s.name);}
+function gmLog(g,sid){return(g.log&&g.log[sid])||{};}
+function gmCount(g,s,week){
+const l=gmLog(g,s.id),r={done:0,res:0};
+week.forEach(d=>{if(l[d]==="res")r.res++;else if(l[d])r.done++;});
+return r;
+}
+function gmSum(g,week){
+return gmSteps(g).reduce((a,s)=>{const c=gmCount(g,s,week);a.done+=Math.min(c.done,s.days);a.of+=Math.max(0,s.days-c.res);return a;},{done:0,of:0});
+}
+function gmResLeft(g){
+const m=mmIso(new Date()).slice(0,7);let n=0;
+Object.values(g.log||{}).forEach(l=>Object.keys(l||{}).forEach(d=>{if(l[d]==="res"&&d.slice(0,7)===m)n++;}));
+return Math.max(0,gmK().res-n);
+}
+function gmApply(list,id,fn){
+const had=list.some(g=>g&&g.id===id);
+const base=had?list:list.concat({id:id});
+return base.map(g=>{if(!g||g.id!==id)return g;const c=JSON.parse(JSON.stringify(g));fn(c);c.updatedAt=new Date().toISOString();return c;});
+}
+function gmMutate(id,fn,etter){
+data.mainGoals=gmApply(data.mainGoals||[],id,fn);
+gmS().q_.push({id:id,fn:fn,etter:etter});
+gmVentLagre();
+gmFlush();
+}
+function gmVentNokkel(){return"tl_mal_venter_"+(getMovementMember().id||"");}
+function gmVentLagre(){
+try{
+const ids={};gmS().q_.forEach(x=>{ids[x.id]=1;});
+const l=(data.mainGoals||[]).filter(g=>g&&ids[g.id]);
+if(l.length)localStorage.setItem(gmVentNokkel(),JSON.stringify(l));else localStorage.removeItem(gmVentNokkel());
+}catch(e){}
+}
+function gmVentHent(){
+const S=gmS();if(S.hentet||!getMovementMember().id)return;S.hentet=true;
+let l=[];try{l=JSON.parse(localStorage.getItem(gmVentNokkel())||"[]");}catch(e){}
+(Array.isArray(l)?l:[]).filter(g=>g&&g.id&&g.v===2).forEach(g=>gmMutate(g.id,it=>{
+const c=it.coachReply,borte=it.removedAt,av=it.removedBy;
+if(it.updatedAt&&it.updatedAt>g.updatedAt){
+it.log=it.log||{};
+Object.keys(g.log||{}).forEach(k=>{it.log[k]=Object.assign({},g.log[k],it.log[k]);});
+if(!it.accepted&&g.accepted)Object.assign(it,{accepted:g.accepted,why:g.why,hin:g.hin,plan:g.plan});
+return;
+}
+Object.assign(it,g);if(c)it.coachReply=c;if(borte){it.removedAt=borte;it.removedBy=av;}
+}));
+}
+async function gmFresh(m){
+try{
+if(window.tlPlanGlem)window.tlPlanGlem();
+const client=await getSupabaseClient();
+const{data:res,error}=await client.rpc("tl_plan_get",{p_member_id:m.id});
+if(error)return null;
+const row=Array.isArray(res)?res[0]:res;
+let st=row&&row.state_json;
+if(typeof st==="string")st=JSON.parse(st);
+return st&&Array.isArray(st.mainGoals)?st.mainGoals:[];
+}catch(e){return null;}
+}
+async function gmFlush(){
+const S=gmS(),m=getMovementMember();
+if(S.run||!S.q_.length||!m.id)return;
+S.run=true;clearTimeout(S.timer);
+let ok=true;
+try{
+while(ok&&S.q_.length){
+const id=S.q_[0].id,batch=S.q_.filter(x=>x.id===id),fresh=await gmFresh(m);
+if(!fresh){ok=false;break;}
+let list=fresh;batch.forEach(x=>{list=gmApply(list,id,x.fn);});
+ok=await vkActivityRpc("upsert_movement_plan_list_item",{p_member_id:m.id,p_member_name:m.name||"",p_field:"mainGoals",p_item:list.filter(g=>g&&g.id===id)[0]});
+if(ok){
+S.q_=S.q_.filter(x=>batch.indexOf(x)<0);
+batch.forEach(x=>{if(x.etter)x.etter();});
+S.q_.forEach(x=>{list=gmApply(list,x.id,x.fn);});
+data.mainGoals=list;
+gmVentLagre();
+}
+}
+}catch(e){ok=false;}
+S.run=false;
+if(!ok)S.timer=setTimeout(gmFlush,20000);
+}
+function gmTell(title,text,ref){try{sendToCoach("message",title,text,ref+"-"+gmId());}catch(e){}}
+function gmRing(g,week){
+const s=gmSum(g,week),c=2*Math.PI*24,p=s.of?Math.min(1,s.done/s.of):1;
+return`<span class="gm-ring" aria-label="${s.done} av ${s.of} denne uka"><svg width="56" height="56" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="24" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="5"/><circle cx="29" cy="29" r="24" fill="none" stroke="#e9cd92" stroke-width="5" stroke-linecap="${p?"round":"butt"}" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 29 29)"/></svg><b>${s.of?s.done+"/"+s.of:mmIcon("check")}</b></span>`;
+}
+function gmSeen(g){try{return localStorage.getItem("tl_mal_svar_"+g.id)||"";}catch(e){return"";}}
+function gmCardLabel(g){
+const navn=mmEsc(coachFirstName());
+if(!g.accepted)return g.talk?`Du vil snakke med ${navn} først`:`${navn} har et mål til deg`;
+if(g.coachReply&&g.coachReply.at&&g.coachReply.at>gmSeen(g))return`${navn} har skrevet til deg`;
+if(g.targetDate&&g.targetDate<=mmIso(new Date()))return"Tid for å se på målet";
+return"Målet mitt";
+}
+function gmDay(){
+if(!gmAllowed()){try{localStorage.removeItem("tl_mal_ok");}catch(e){}return null;}
+try{localStorage.setItem("tl_mal_ok","1");}catch(e){}
+mmFont();gmCss();gmVentHent();
+const today=mmIso(new Date()),day=mmIso(viewedDate||new Date()),isToday=day===today,week=gmWeek(viewedDate);
+const goals=gmGoals(),box=document.createElement("div");
+let h=goals.map(g=>`<button type="button" class="gm-f gm-kort${goals.length>1?" sm":""}" data-gm="apne" data-id="${mmEsc(g.id)}" style="${gmStyle(g,800)}"><span class="gm-kt"><small>${gmCardLabel(g)}</small><strong>${mmEsc(g.text)}</strong></span>${g.accepted?gmRing(g,week):`<span class="gm-rund">${mmIcon("arrow_forward")}</span>`}</button>`).join("");
+if(day<=today)goals.filter(g=>g.accepted&&String(g.accepted).slice(0,10)<=day).forEach(g=>gmSteps(g).forEach(s=>{
+const v=gmLog(g,s.id)[day],c=gmCount(g,s,week);
+if(!v&&c.done+c.res>=s.days)return;
+h+=`<div class="gm-rad${v?" ok":""}${v==="res"?" res":""}" style="${gmArea(g).c}"><button type="button" class="gm-hk" data-gm="kryss" data-id="${mmEsc(g.id)}" data-s="${mmEsc(s.id)}" aria-pressed="${!!v}"><span class="gm-rg">${mmIcon(v==="res"?"event_available":"check")}</span><span><b>${mmEsc(v==="lit"?gmSmall(s):s.name)}</b><small>${v==="lit"?"Den lille versjonen teller også":v==="res"?"Reservedag. Du er fortsatt i gang":`${c.done} av ${s.days} denne uka`}</small></span></button>${v||!isToday?"":`<button type="button" class="gm-tung" data-gm="tung" data-id="${mmEsc(g.id)}" data-s="${mmEsc(s.id)}">Tung dag?</button>`}</div>`;
+}));
+let skjult=false;try{skjult=Number(localStorage.getItem("tl_mal_ikke_na")||0)>Date.now();}catch(e){}
+if(isToday&&!goals.length&&!skjult)h+=`<div class="gm-ny"><button type="button" class="gm-nyk" data-gm="ny"><i class="material-icons-round" aria-hidden="true">flag</i><span><b>Sett deg et mål</b><small>Fem korte spørsmål hjelper deg</small></span></button><button type="button" class="gm-nyx" data-gm="ikkena" aria-label="Ikke nå">${mmIcon("close")}</button></div>`;
+if(!h)return null;
+box.className="gm-dag"+(h.indexOf('class="gm-rad')>=0?" har":"");box.innerHTML=h;
+box.addEventListener("click",gmClick);
+return box;
+}
+function gmDeepLink(){
+const S=gmS();if(S.link)return;
+const v=new URLSearchParams(location.search).get("mal");if(!v){S.link=true;return;}
+if(v!=="ny"&&!gmGet(v))return;
+if(v==="ny"&&!gmAllowed())return;
+S.link=true;
+try{const u=new URL(location.href);u.searchParams.delete("mal");history.replaceState(null,"",u.pathname+u.search+u.hash);}catch(e){}
+setTimeout(()=>v==="ny"?gmNew():gmOpen(v),0);
+}
+function gmRoot(){
+let el=document.getElementById("gmRoot");if(el)return el;
+gmCss();
+el=document.createElement("div");el.id="gmRoot";
+const sib=document.getElementById("dppRecipeModal");
+if(sib&&sib.parentNode)sib.parentNode.insertBefore(el,sib.nextSibling);else document.body.appendChild(el);
+el.addEventListener("click",e=>{if(e.target===el)gmClose();else gmClick(e);});
+el.addEventListener("input",e=>{
+const f=e.target.dataset&&e.target.dataset.w,S=gmS();if(!f||!S.w)return;
+S.w[f]=e.target.value;
+const n=el.querySelector("#gmNeste");if(n)n.disabled=!gmReady();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.classList.contains("show"))gmClose();});
+return el;
+}
+function gmClose(){const S=gmS(),el=gmRoot();S.view="";S.w=null;S.tung=null;el.classList.remove("show");el.innerHTML="";renderList();}
+function gmOpen(id){
+const S=gmS(),g=gmGet(id);if(!g)return;
+S.id=id;S.view="mal";gmPaint();
+if(g.coachReply&&g.coachReply.at){try{localStorage.setItem("tl_mal_svar_"+id,g.coachReply.at);}catch(e){}}
+}
+function gmNew(){const S=gmS();S.w={ny:true,area:"",text:"",why:"",steps:[],hin:"",plan:"",targetDate:""};S.q=0;S.view="q";gmPaint();}
+function gmEdit(g,start){
+const S=gmS();
+S.w={id:g.id,svar:!g.accepted,area:gmK().a[g.area]?g.area:"kropp",text:g.text||"",why:g.why||"",steps:gmSteps(g).map(s=>Object.assign({},s)),hin:g.hin||"",plan:g.plan||"",targetDate:g.targetDate||gmPlus(28)};
+S.w.eget=!!S.w.hin&&!gmArea(S.w).i.some(x=>x[0]===S.w.hin);
+S.q=start;S.view="q";gmPaint();
+}
+function gmReady(){
+const S=gmS(),w=S.w;if(!w)return false;
+return S.q===1?!!w.text.trim():S.q===2?!!w.why.trim():S.q===3?w.steps.length>0:S.q===4?!!(w.hin.trim()&&w.plan.trim()):S.q===5?!!w.targetDate:true;
+}
+function gmStep(dir){
+const S=gmS(),w=S.w,vei=w.svar?[2,4,6]:w.ny?[0,1,2,3,4,5,6]:[1,2,3,4,5,6];
+const i=vei.indexOf(S.q)+dir;
+if(i<0){S.w=null;if(w.ny)gmClose();else{S.view="mal";gmPaint();}return;}
+S.q=vei[Math.min(i,vei.length-1)];gmPaint();
+}
+function gmFacts(g){
+const navn=mmEsc(coachFirstName());
+return(g.why?`<div class="gm-sp">${mmIcon("favorite")}<span><small>Derfor vil jeg dette</small>${mmEsc(g.why)}</span></div>`:"")
++(g.hin&&g.plan?`<div class="gm-sp">${mmIcon("alt_route")}<span><small>Plan for tunge dager</small>${gmWhen(g.hin)}, ${mmEsc(g.plan)}</span></div>`:"")
++(g.targetDate?`<div class="gm-sp">${mmIcon("event")}<span><small>${navn} og jeg ser på det sammen</small>${gmLong(g.targetDate)}</span></div>`:"");
+}
+function gmStepRows(g,live){
+const week=gmWeek(new Date());
+return gmSteps(g).map(s=>{
+const c=live?gmCount(g,s,week):null;
+return`<div class="gm-st"><span>${mmEsc(s.name)}</span><span>${live?`${c.done} av ${s.days} denne uka`:gmDays(s.days)+" i uka"}</span></div>`+(live?`<div class="gm-pr">${Array.from({length:s.days},(_,n)=>`<i class="${n<c.done?"on":n<c.done+c.res?"r":""}"></i>`).join("")}</div>`:"");
+}).join("");
+}
+function gmHero(g,over,back){return`<div class="gm-f gm-hero" style="${gmStyle(g,900)}"><button type="button" class="gm-rund" data-gm="${back}" aria-label="Tilbake">${mmIcon("arrow_back")}</button><p>${over}</p><h2>${mmEsc(g.text)}</h2></div>`;}
+function gmQuiz(){
+const S=gmS(),w=S.w,q=S.q,A=gmK().a,a=gmArea(w),t=gmK().tema[Math.min(q,5)-1];
+const vei=w.svar?[2,4]:[1,2,3,4,5];
+const nav=`<div class="gm-nav"><button type="button" class="gm-rund" data-gm="q" data-n="-1" aria-label="Tilbake">${mmIcon("arrow_back")}</button><div class="gm-pg">${vei.map(x=>`<i class="${x<=q?"on":""}"></i>`).join("")}</div></div>`;
+if(!q)return`<div class="gm-in">${nav}<h2>Hvor vil du begynne?</h2><p class="gm-u">Velg det som betyr mest for deg akkurat nå.</p>${Object.keys(A).map(k=>`<button type="button" class="gm-f gm-omr" data-gm="omr" data-v="${k}" style="${gmStyle({area:k},800)}"><strong>${A[k].n}</strong><span>${A[k].t}</span></button>`).join("")}</div>`;
+if(q===6)return gmHero(w,"Målet ditt er klart","q-1")+`<div class="gm-ark"><div class="gm-boks">${gmFacts(w)}${gmStepRows(w,false)}</div><button type="button" class="gm-send" data-gm="start">${w.ny||w.svar?"Start målet mitt":"Lagre endringen"}</button><p class="gm-liten">${mmEsc(coachFirstName())} ser målet ditt og kan heie på deg underveis.</p><button type="button" class="gm-lys" data-gm="omigjen">Endre noe</button></div>`;
+const topp=nav+`<div class="gm-tema">${mmIcon(t[0])}${t[1]}</div>`;
+const neste=`<button type="button" class="gm-send" id="gmNeste" data-gm="q" data-n="1"${gmReady()?"":" disabled"}>${vei[vei.length-1]===q?"Se målet mitt":"Neste"}</button>`;
+const fri=(h,u,f,l,ph,max)=>`<h2>${h}</h2><p class="gm-u">${u}</p><textarea class="gm-inp" data-w="${f}" maxlength="${max}" aria-label="${h}" placeholder="${ph}">${mmEsc(w[f])}</textarea><div class="gm-ch">${l.map(x=>`<button type="button" data-gm="valg" data-f="${f}" data-v="${mmEsc(x)}" class="${w[f]===x?"on":""}">${mmEsc(x)}${w[f]===x?mmIcon("check"):""}</button>`).join("")}</div>`;
+let b="";
+if(q===1)b=fri("Hva vil du få til?","Skriv det så konkret du kan, eller velg et forslag.","text",a.m,"Jeg vil …",80);
+if(q===2)b=fri("Hvorfor vil du dette?","Din egen grunn, ikke det du tror du burde.","why",a.h,"Fordi …",160);
+if(q===3){
+const sum=w.steps.reduce((n,s)=>n+s.days,0),navn=a.s.concat(w.steps.map(s=>s.name).filter(n=>a.s.indexOf(n)<0));
+b=`<h2>Hva klarer du hver uke?</h2><p class="gm-u">Velg én til tre ting. Heller lite og ofte enn mye på en gang.</p>`+navn.map(n=>{
+const i=w.steps.findIndex(s=>s.name===n);
+return`<div class="gm-vs${i>=0?" on ok":""}"><button type="button" data-gm="steg" data-v="${mmEsc(n)}"><span class="gm-rg">${mmIcon("check")}</span>${mmEsc(n)}</button>${i>=0?`<div class="gm-ant"><button type="button" data-gm="dag" data-i="${i}" data-n="-1" aria-label="Færre dager">−</button><span>${gmDays(w.steps[i].days)}</span><button type="button" data-gm="dag" data-i="${i}" data-n="1" aria-label="Flere dager">+</button></div>`:""}</div>`;
+}).join("")+(w.steps.length<3?`<div class="gm-egen"><input class="gm-inp" id="gmEgen" maxlength="50" aria-label="Skriv noe eget" placeholder="Eller skriv noe eget"><button type="button" data-gm="egen" aria-label="Legg til">${mmIcon("add")}</button></div>`:"")
++(sum?`<div class="gm-bk">${mmIcon(sum>9?"spa":"thumb_up")}<span>${sum>9?"Det er ganske mye. Vil du starte litt mindre? Du kan alltid legge til mer.":"Fin start. Du får også to reservedager i måneden, for livet skjer."}</span></div>`:"");
+}
+if(q===4)b=`<h2>Hva kan komme i veien?</h2><p class="gm-u">Bestem nå hva du gjør da. Så slipper du å finne ut av det på en tung dag.</p><div class="gm-ch">${a.i.map(x=>`<button type="button" data-gm="hin" data-v="${mmEsc(x[0])}" class="${!w.eget&&w.hin===x[0]?"on":""}">${mmEsc(x[0])}${!w.eget&&w.hin===x[0]?mmIcon("check"):""}</button>`).join("")}<button type="button" data-gm="hin" data-v="" class="${w.eget?"on":""}">Noe annet${w.eget?mmIcon("check"):""}</button></div>`
++(w.eget?`<div class="gm-plan"><small>Når dette skjer</small><input class="gm-inp" data-w="hin" maxlength="80" aria-label="Når dette skjer" placeholder="Jeg har gjester" value="${mmEsc(w.hin)}"><small>gjør jeg dette</small><textarea class="gm-inp" data-w="plan" maxlength="140" aria-label="Da gjør jeg dette" placeholder="gjør jeg den lille versjonen">${mmEsc(w.plan)}</textarea></div>`
+:w.hin?`<div class="gm-plan"><small>Planen din</small><p>${gmWhen(w.hin)} …</p><textarea class="gm-inp" data-w="plan" maxlength="140" aria-label="Da gjør jeg dette">${mmEsc(w.plan)}</textarea></div>`:"");
+if(q===5)b=`<h2>Når skal vi se på det sammen?</h2><p class="gm-u">Du og ${mmEsc(coachFirstName())} ser hva som har fungert, og endrer det som ikke passer.</p><div class="gm-tid">${[[14,"2 uker"],[28,"4 uker"],[56,"8 uker"],[84,"12 uker"]].map(x=>{const d=gmPlus(x[0]);return`<button type="button" data-gm="tid" data-v="${d}" class="${w.targetDate===d?"on":""}"><b>${x[1]}</b><small>${gmLong(d)}</small></button>`;}).join("")}</div>`;
+return`<div class="gm-in">${topp}${b}${neste}</div>`;
+}
+function gmGoalPage(){
+const g=gmGet(gmS().id);if(!g)return"";
+const navn=mmEsc(coachFirstName()),wk=gmWeek(new Date()),feel=g.feel&&wk.indexOf(String(g.feel.at||"").slice(0,10))>=0?g.feel.v:"";
+const just=g.adjust&&feel&&String(g.adjust.at||"")>=String(g.feel.at||"");
+let h=gmHero(g,g.accepted?"Målet mitt":`${navn} har et mål til deg`,"lukk")+`<div class="gm-ark">`;
+if(g.greeting)h+=`<p class="gm-hils">«${mmEsc(g.greeting)}»</p><p class="gm-hilsn">Hilsen ${navn}</p>`;
+h+=`<div class="gm-boks">${gmFacts(g)}${gmStepRows(g,!!g.accepted)}</div>`;
+if(!g.accepted)return h+`<button type="button" class="gm-send" data-gm="ja">Ja, dette vil jeg</button>${g.talk?`<div class="gm-bk">${mmIcon("check_circle")}<span>${navn} vet at du vil snakke om det først.</span></div>`:`<button type="button" class="gm-lys" data-gm="snakk">Jeg vil snakke med ${navn} først</button>`}</div>`;
+if(g.coachReply&&g.coachReply.text)h+=`<div class="gm-bk gm-fra">${mmIcon("chat_bubble")}<span><b>${navn}:</b> ${mmEsc(g.coachReply.text)}</span></div>`;
+if(g.targetDate&&g.targetDate<=mmIso(new Date()))h+=`<div class="gm-plan"><small>Tid for å se på målet</small><p>Hva har fungert, og hva vil du endre?</p><button type="button" class="gm-send" data-gm="videre">Fortsett fire uker til</button></div>`;
+h+=`<h3>Hvordan kjennes uka?</h3><div class="gm-tre">${[["trending_up","For lett"],["thumb_up","Passe"],["spa","For mye"]].map(x=>`<button type="button" data-gm="feel" data-v="${x[1]}" class="${feel===x[1]?"on":""}">${mmIcon(x[0])}${x[1]}</button>`).join("")}</div>`;
+if(just)h+=`<div class="gm-bk">${mmIcon("check_circle")}<span>Uka er endret.</span></div>`;
+else if(feel==="For mye")h+=`<div class="gm-bk">${mmIcon("spa")}<span>Fint at du sier fra. Et mindre mål er ikke et dårligere mål.</span></div>`+(gmSteps(g).some(s=>s.days>1)?`<button type="button" class="gm-send" data-gm="juster" data-n="-1">Gjør uka litt mindre</button>`:"");
+else if(feel==="For lett")h+=`<div class="gm-bk">${mmIcon("trending_up")}<span>Så bra! Vil du legge til én dag?</span></div>`+(gmSteps(g).some(s=>s.days<7)?`<button type="button" class="gm-send" data-gm="juster" data-n="1">Legg til en dag</button>`:"");
+else if(feel==="Passe")h+=`<div class="gm-bk">${mmIcon("check_circle")}<span>Da fortsetter vi slik.</span></div>`;
+else if(feel)h+=`<div class="gm-bk">${mmIcon("check_circle")}<span>${navn} ser at du vil ha hjelp.</span></div>`;
+h+=(feel==="Trenger hjelp"?"":`<button type="button" class="gm-lys" data-gm="feel" data-v="Trenger hjelp">Jeg vil ha hjelp fra ${navn}</button>`)
++`<button type="button" class="gm-send lysk" data-gm="nadd">${mmIcon("star")}Jeg har nådd målet</button>`
++`<div class="gm-bunn"><button type="button" data-gm="endre">Endre målet</button><button type="button" data-gm="avslutt">Avslutt målet</button></div>`
++(gmGoals().length<3?`<button type="button" class="gm-ny2" data-gm="ny">${mmIcon("add")}Sett et mål til</button>`:"")+`</div>`;
+return h;
+}
+function gmHard(){
+const S=gmS(),g=gmGet(S.tung.id),s=g&&gmSteps(g).filter(x=>x.id===S.tung.s)[0];if(!s)return"";
+const left=gmResLeft(g);
+return`<div class="gm-in"><h2>Noen dager er tunge</h2><p class="gm-u">${g.hin&&g.plan?`Planen din: ${gmWhen(g.hin)}, ${mmEsc(g.plan)}.`:"Velg det som passer i dag."}</p>`
++`<button type="button" class="gm-val" data-gm="tv" data-v="lit">${mmIcon("spa")}<span><b>${mmEsc(gmSmall(s))}</b><small>Den lille versjonen. Den teller.</small></span></button>`
++(left?`<button type="button" class="gm-val" data-gm="tv" data-v="res">${mmIcon("event_available")}<span><b>Bruk en reservedag</b><small>${left} igjen denne måneden</small></span></button>`:"")
++`<button type="button" class="gm-lys" data-gm="lukk">Lukk</button></div>`;
+}
+function gmPaint(keep){
+const S=gmS(),el=gmRoot(),old=el.querySelector(".gm-rull"),y=keep&&old?old.scrollTop:0;
+const g=S.view==="q"?S.w:gmGet(S.view==="tung"?S.tung.id:S.id);
+let h="";
+if(S.view==="q")h=gmQuiz();
+else if(S.view==="mal")h=gmGoalPage();
+else if(S.view==="tung")h=gmHard();
+else if(S.view==="nadd"&&g)h=`<div class="gm-f gm-nadd" style="${gmStyle(g,900)}">${mmIcon("star")}<h2>Du nådde målet ditt</h2><p>${mmEsc(g.text)}.<br>Takk Gud for hvert steg på veien.</p><button type="button" class="gm-send" data-gm="lukk">Ferdig</button></div>`;
+if(!h)return gmClose();
+el.innerHTML=`<div class="gm-sheet ${S.view==="tung"?"lav":""}" role="dialog" aria-modal="true" aria-label="Mål" style="${g&&g.area?gmArea(g).c:""}">${S.view==="q"&&S.w.ny&&S.q<6?`<button type="button" class="gm-x" data-gm="lukk" aria-label="Lukk">${mmIcon("close")}</button>`:""}<div class="gm-rull">${h}</div></div>`;
+el.classList.add("show");
+if(y)el.querySelector(".gm-rull").scrollTop=y;
+}
+function gmStart(){
+const S=gmS(),w=S.w,now=new Date().toISOString(),id=w.id||"mg2-"+gmId(),ny=!!w.ny,svar=!!w.svar;
+const felt={v:2,area:w.area,text:w.text.trim(),why:w.why.trim(),hin:w.hin.trim(),plan:w.plan.trim(),targetDate:w.targetDate,steps:w.steps.map(s=>({id:s.id||"s"+gmId(),name:s.name,days:s.days,small:s.small||gmK().li[s.name]||""}))};
+gmMutate(id,it=>{
+if(svar){Object.assign(it,{why:felt.why,hin:felt.hin,plan:felt.plan,targetDate:it.targetDate||felt.targetDate,accepted:it.accepted||now});return;}
+Object.assign(it,felt);
+if(ny)Object.assign(it,{by:"me",status:"aktiv",accepted:now,createdAt:now,log:it.log||{}});
+},()=>{
+if(ny)gmTell("Nytt mål",`Jeg har satt meg et mål: «${felt.text}».\nDerfor: ${felt.why}`,"mal-nytt-"+id);
+if(svar)gmTell("Sa ja til målet",`Ja, jeg vil dette: «${w.text}».\nDerfor: ${felt.why}`,"mal-ja-"+id);
+});
+S.w=null;
+if(ny||svar){gmClose();showProgressToast("Målet ditt er i gang");}else{S.id=id;S.view="mal";gmPaint();}
+}
+function gmClick(e){
+const b=e.target.closest("[data-gm]");if(!b||b.disabled)return;
+e.stopPropagation();
+const S=gmS(),k=b.dataset.gm,w=S.w,v=b.dataset.v,now=new Date().toISOString();
+if(k==="lukk")return gmClose();
+if(k==="apne")return gmOpen(b.dataset.id);
+if(k==="ny")return gmNew();
+if(k==="ikkena"){try{localStorage.setItem("tl_mal_ikke_na",String(Date.now()+14*864e5));}catch(x){}return renderList();}
+if(k==="kryss"){
+const g=gmGet(b.dataset.id),sid=b.dataset.s,day=mmIso(viewedDate||new Date());if(!g)return;
+const til=gmLog(g,sid)[day]?"":"ja";
+gmMutate(g.id,it=>{it.log=it.log||{};it.log[sid]=Object.assign({},it.log[sid]);if(til)it.log[sid][day]=til;else delete it.log[sid][day];});
+return renderList();
+}
+if(k==="tung"){S.tung={id:b.dataset.id,s:b.dataset.s};S.view="tung";return gmPaint();}
+if(k==="tv"){
+const day=mmIso(new Date()),t=S.tung;
+gmMutate(t.id,it=>{it.log=it.log||{};it.log[t.s]=Object.assign({},it.log[t.s]);it.log[t.s][day]=v;});
+return gmClose();
+}
+if(w){
+if(k==="q")return gmStep(Number(b.dataset.n));
+if(k==="q-1")return gmStep(-1);
+if(k==="omigjen"){S.q=w.svar?2:1;return gmPaint();}
+if(k==="omr"){if(w.area!==v)Object.assign(w,{area:v,text:"",why:"",steps:[],hin:"",plan:"",eget:false});return gmStep(1);}
+if(k==="valg"){w[b.dataset.f]=v;return gmPaint(true);}
+if(k==="steg"){const i=w.steps.findIndex(s=>s.name===v);if(i>=0)w.steps.splice(i,1);else if(w.steps.length<3)w.steps.push({name:v,days:3});return gmPaint(true);}
+if(k==="dag"){const s=w.steps[Number(b.dataset.i)];if(s)s.days=Math.min(7,Math.max(1,s.days+Number(b.dataset.n)));return gmPaint(true);}
+if(k==="egen"){const i=gmRoot().querySelector("#gmEgen"),t=i?i.value.trim():"";if(!t){if(i)i.focus();return;}if(w.steps.length<3&&!w.steps.some(s=>s.name===t))w.steps.push({name:t,days:3});return gmPaint(true);}
+if(k==="hin"){if(v){w.eget=false;w.hin=v;w.plan=gmArea(w).i.filter(x=>x[0]===v)[0][1];}else if(!w.eget){w.eget=true;w.hin="";w.plan="";}return gmPaint(true);}
+if(k==="tid"){w.targetDate=v;return gmPaint(true);}
+if(k==="start")return gmStart();
+return;
+}
+const g=gmGet(S.id);if(!g)return;
+if(k==="ja")return gmEdit(g,2);
+if(k==="endre")return gmEdit(g,1);
+if(k==="snakk"){gmMutate(g.id,it=>{it.talk={at:now};},()=>gmTell("Vil snakke om målet",`Jeg vil gjerne snakke med deg om målet «${g.text}» først.`,"mal-snakk-"+g.id));return gmPaint(true);}
+if(k==="feel"){
+const nytt=!(g.feel&&g.feel.v===v&&gmWeek(new Date()).indexOf(String(g.feel.at).slice(0,10))>=0);
+if(!nytt)return;
+gmMutate(g.id,it=>{it.feel={v:v,at:now};},()=>{
+if(v==="Trenger hjelp")gmTell("Vil ha hjelp med målet",`Jeg vil gjerne ha hjelp med målet «${g.text}».`,"mal-hjelp-"+g.id);
+if(v==="For mye")gmTell("Uka ble for mye",`Uka kjennes for mye ut med målet «${g.text}».`,"mal-mye-"+g.id);
+});
+return gmPaint(true);
+}
+if(k==="juster"){
+const n=Number(b.dataset.n);
+const nye={};let brukt=false;
+gmSteps(g).forEach(s=>{if(n<0)nye[s.id]=Math.max(1,s.days-1);else if(!brukt&&s.days<7){nye[s.id]=s.days+1;brukt=true;}});
+gmMutate(g.id,it=>{(it.steps||[]).forEach(s=>{if(nye[s.id])s.days=nye[s.id];});it.adjust={text:n<0?"Gjorde uka litt mindre":"La til en dag",at:now};});
+return gmPaint(true);
+}
+if(k==="videre"){const d=gmPlus(28);gmMutate(g.id,it=>{it.targetDate=d;});return gmPaint(true);}
+if(k==="nadd"){gmMutate(g.id,it=>{it.status="nådd";it.reachedAt=now;},()=>gmTell("Mål nådd",`Jeg har nådd målet mitt: «${g.text}».`,"mal-nadd-"+g.id));S.view="nadd";return gmPaint();}
+if(k==="avslutt"){if(!confirm("Vil du avslutte målet «"+g.text+"»? Du kan alltid sette et nytt."))return;gmMutate(g.id,it=>{it.removedAt=now;it.removedBy="me";});return gmClose();}
+}
+function gmCss(){
+if(document.getElementById("gmCss"))return;
+const f=document.createElement("link");f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap";document.head.appendChild(f);
+const st=document.createElement("style");st.id="gmCss";
+st.textContent=`
+#gmRoot,.gm-dag{--g:#2f5d46;--gd:#1b3c2e;--g2:#e6f0e9;--o:18,46,35;--mut:#5b6d65;--line:#e2e5dd;--pap:#faf6ef;--ser:Fraunces,"Iowan Old Style",Palatino,Georgia,serif;color:#17302a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:left}
+#gmRoot *,.gm-dag *{box-sizing:border-box}
+#gmRoot button,.gm-dag button{appearance:none;-webkit-appearance:none;border:0;background:none;margin:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit;min-height:0;box-shadow:none;letter-spacing:normal;text-transform:none}
+#gmRoot button:focus-visible,.gm-dag button:focus-visible{outline:3px solid #9cc4ae;outline-offset:2px}
+#gmRoot .material-icons-round,.gm-dag .material-icons-round{font-family:"Material Icons Round";font-style:normal;font-weight:400;font-size:22px;line-height:1;width:1em;height:1em;overflow:hidden;white-space:nowrap;flex:none;display:inline-block;-webkit-font-feature-settings:"liga";font-feature-settings:"liga"}
+#gmRoot h2,#gmRoot h3{font-family:var(--ser);font-weight:600;letter-spacing:-.01em;text-wrap:balance;margin:0;color:inherit;text-transform:none}
+#gmRoot p{margin:0}
+#gmRoot .gm-f,.gm-dag .gm-f{position:relative;overflow:hidden;color:#fff;background-color:rgb(var(--o));background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-end}
+#gmRoot .gm-f:before,.gm-dag .gm-f:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--o),.12),rgba(var(--o),.45) 45%,rgba(var(--o),.94))}
+#gmRoot .gm-f>*,.gm-dag .gm-f>*{position:relative}
+.gm-dag{margin:0 0 14px}.gm-dag.har~.vk-empty-photo{display:none}
+.gm-dag button.gm-kort{width:100%;min-height:118px;border-radius:22px;padding:15px 17px;margin-bottom:9px;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:12px;box-shadow:0 14px 26px -18px rgba(20,50,38,.8)}
+.gm-dag button.gm-kort.sm{min-height:88px;align-items:center;padding:12px 15px}
+.gm-kt{min-width:0;flex:1}.gm-kt small{display:block;font-size:13.5px;color:#f1ebe4;margin-bottom:3px}.gm-kt strong{display:block;font-family:var(--ser);font-weight:600;font-size:20px;line-height:1.2;color:#fff;overflow-wrap:anywhere}
+.gm-ring{width:56px;height:56px;flex:none;position:relative}.gm-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:600;color:#fff}
+#gmRoot .gm-rund,.gm-dag .gm-rund{width:44px;height:44px;border-radius:50%;background:#fff;color:#17302a;display:grid;place-items:center;flex:none}
+.gm-rad{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;margin-bottom:8px;overflow:hidden}
+.gm-dag .gm-rad button.gm-hk{display:flex;align-items:center;gap:13px;flex:1;min-width:0;padding:12px 0 12px 14px;min-height:62px}
+.gm-hk b{display:block;font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.gm-hk small{font-size:13.5px;color:var(--mut)}
+.gm-rg{width:32px;height:32px;border-radius:50%;border:2px solid #b7c9bd;display:grid;place-items:center;color:transparent;flex:none;transition:background .2s,border-color .2s}.ok .gm-rg{background:var(--g);border-color:var(--g);color:#fff}.gm-rad.res .gm-rg{background:#e2bb62;border-color:#e2bb62;color:#4a3408}
+.gm-dag .gm-rad button.gm-tung{font-size:13.5px;font-weight:600;color:var(--g);padding:0 14px 0 8px;min-height:48px;flex:none}
+.gm-ny{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px}
+.gm-dag .gm-ny button.gm-nyk{display:flex;align-items:center;gap:13px;flex:1;min-width:0;padding:12px 0 12px 14px;min-height:66px}.gm-dag .gm-nyk .material-icons-round{width:44px;height:44px;border-radius:50%;background:#fbedc8;color:#8a6010;display:grid;place-items:center;font-size:24px}
+.gm-ny b{display:block;font-size:16px;font-weight:600}.gm-ny small{font-size:13.5px;color:var(--mut)}.gm-dag .gm-ny button.gm-nyx{width:48px;height:48px;display:grid;place-items:center;color:#7d8b84}
+#gmRoot{position:fixed;inset:0;z-index:9997;display:none;align-items:flex-end;justify-content:center;background:rgba(25,30,28,.55)}#gmRoot.show{display:flex}
+#gmRoot .gm-sheet{position:relative;width:100%;max-width:480px;height:calc(100% - 66px);background:var(--pap);border-radius:28px 28px 0 0;overflow:hidden;display:flex;flex-direction:column}
+#gmRoot .gm-sheet.lav{height:auto;max-height:calc(100% - 66px)}
+#gmRoot .gm-rull{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#gmRoot .gm-in{padding:22px 20px calc(34px + env(safe-area-inset-bottom))}
+#gmRoot .gm-x{position:absolute;top:22px;right:14px;z-index:2;width:44px;height:44px;display:grid;place-items:center;color:#5b6d65}
+#gmRoot .gm-nav{display:flex;align-items:center;gap:13px;margin:0 44px 24px 0}#gmRoot .gm-nav .gm-rund{border:1px solid var(--line)}
+.gm-pg{flex:1;display:flex;gap:6px}.gm-pg i{flex:1;height:6px;border-radius:6px;background:#dcdfd5}.gm-pg i.on{background:var(--g)}
+.gm-tema{display:flex;align-items:center;gap:7px;color:var(--g);font-size:14.5px;font-weight:600;margin-bottom:9px}#gmRoot .gm-tema .material-icons-round{font-size:20px}
+#gmRoot .gm-in h2{font-size:30px;line-height:1.14}#gmRoot .gm-u{font-size:16px;line-height:1.5;color:var(--mut);margin:10px 0 18px}
+#gmRoot button.gm-omr{width:100%;height:146px;border-radius:24px;padding:17px 19px;margin-bottom:12px}.gm-omr strong{font-family:var(--ser);font-weight:600;font-size:26px;line-height:1.2}.gm-omr span{font-size:15px;color:#f1ebe4;margin-top:2px}
+#gmRoot .gm-inp{width:100%;border:1.5px solid var(--line);border-radius:16px;padding:14px 15px;font:inherit;font-size:17px;line-height:1.45;background:#fff;color:#17302a;margin:0;box-shadow:none}#gmRoot .gm-inp:focus{outline:none;border-color:var(--g)}#gmRoot textarea.gm-inp{resize:none;min-height:84px;display:block}
+.gm-ch{display:flex;flex-direction:column;gap:8px;margin-top:12px}#gmRoot .gm-ch button{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:12px 15px;font-size:15.5px;font-weight:500;min-height:50px;display:flex;justify-content:space-between;align-items:center;gap:8px}#gmRoot .gm-ch button.on{background:var(--g2);border-color:var(--g)}#gmRoot .gm-ch .material-icons-round{color:var(--g);font-size:20px}
+.gm-vs{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:10px 14px;margin-bottom:9px}.gm-vs.on{border-color:var(--g);background:var(--g2)}#gmRoot .gm-vs>button{display:flex;align-items:center;gap:13px;width:100%;font-size:16px;font-weight:600;min-height:44px}
+#gmRoot .gm-ant{display:flex;align-items:center;width:max-content;margin:8px 0 3px 45px;border:1.5px solid var(--line);border-radius:14px;background:#fff}#gmRoot .gm-ant button{width:46px;height:44px;font-size:21px;font-weight:600;color:var(--g);text-align:center}.gm-ant span{min-width:62px;text-align:center;font-size:14.5px;font-weight:600}
+.gm-egen{display:flex;gap:8px}#gmRoot .gm-egen .gm-inp{flex:1;min-width:0}#gmRoot .gm-egen button{width:54px;border-radius:16px;background:var(--g2);color:var(--g);display:grid;place-items:center;flex:none}
+#gmRoot .gm-send{width:100%;background:var(--g);color:#fff;border-radius:18px;min-height:56px;font-weight:600;font-size:17px;margin-top:18px;display:flex;align-items:center;justify-content:center;gap:9px;text-align:center}#gmRoot .gm-send:disabled{opacity:.35;cursor:default}#gmRoot .gm-send.lysk{background:var(--g2);color:var(--gd)}
+#gmRoot .gm-lys{width:100%;min-height:50px;color:var(--mut);font-weight:600;font-size:15px;text-align:center;margin-top:4px}
+#gmRoot .gm-liten{font-size:14px;color:var(--mut);text-align:center;line-height:1.45;margin-top:12px}
+.gm-bk{display:flex;gap:11px;margin-top:13px;background:var(--g2);border-radius:18px;padding:14px 15px;font-size:15px;line-height:1.45}.gm-bk .material-icons-round{color:var(--g)}.gm-fra{margin:0 0 16px}
+.gm-plan{background:var(--g2);border-radius:20px;padding:16px;margin-top:14px}.gm-plan small{display:block;font-size:13.5px;font-weight:600;color:var(--gd);margin-bottom:5px}.gm-plan .gm-inp+small{margin-top:12px}#gmRoot .gm-plan p{font-family:var(--ser);font-size:19px;line-height:1.35;margin:0 0 10px}#gmRoot .gm-plan .gm-inp{font-size:16px;padding:11px 13px;min-height:0}#gmRoot .gm-plan textarea.gm-inp{min-height:66px}#gmRoot .gm-plan .gm-send{margin-top:4px}
+.gm-tid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#gmRoot .gm-tid button{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:18px 13px}#gmRoot .gm-tid button.on{background:var(--g2);border-color:var(--g)}.gm-tid b{display:block;font-family:var(--ser);font-size:22px;font-weight:600}.gm-tid small{color:var(--mut);font-size:14px}
+#gmRoot .gm-hero{min-height:290px;padding:80px 22px 44px}#gmRoot .gm-hero p{font-size:15px;margin-bottom:6px;color:#f1ebe4}#gmRoot .gm-hero h2{font-size:30px;line-height:1.15;color:#fff;overflow-wrap:anywhere}#gmRoot .gm-hero .gm-rund{position:absolute;top:18px;left:18px}
+#gmRoot .gm-ark{background:var(--pap);border-radius:28px 28px 0 0;margin-top:-26px;padding:22px 20px calc(34px + env(safe-area-inset-bottom));position:relative}#gmRoot .gm-ark h3{font-size:21px;margin:6px 2px 11px}
+#gmRoot .gm-hils{font-family:var(--ser);font-size:19px;line-height:1.45;margin-bottom:4px}#gmRoot .gm-hilsn{color:var(--mut);font-size:14px;margin-bottom:14px}
+.gm-boks{background:#fff;border:1px solid var(--line);border-radius:22px;padding:3px 17px 18px;margin-bottom:16px}.gm-boks+.gm-send{margin-top:0!important}
+.gm-sp{margin-top:15px;display:flex;gap:12px;font-size:15px;line-height:1.45}.gm-sp .material-icons-round{color:var(--g);margin-top:1px}.gm-sp small{display:block;color:var(--mut);font-size:13px}
+.gm-st{display:flex;justify-content:space-between;gap:10px;font-size:15px;margin-top:15px;font-weight:600}.gm-st span:last-child{color:var(--mut);font-weight:500;white-space:nowrap}
+.gm-pr{display:flex;gap:5px;margin-top:9px}.gm-pr i{flex:1;height:9px;border-radius:9px;background:#e3e9e3}.gm-pr i.on{background:var(--g)}.gm-pr i.r{background:#e2bb62}
+.gm-tre{display:flex;gap:8px}#gmRoot .gm-tre button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:12px 4px;font-size:14px;font-weight:600;min-height:80px;text-align:center}#gmRoot .gm-tre .material-icons-round{display:block;margin:0 auto 7px;color:var(--g);font-size:26px}#gmRoot .gm-tre button.on{background:var(--g2);border-color:var(--g)}
+.gm-bunn{display:flex;justify-content:center;gap:10px;margin-top:14px}#gmRoot .gm-bunn button,#gmRoot .gm-ny2{font-size:14.5px;font-weight:600;color:var(--mut);min-height:46px;padding:0 12px}#gmRoot .gm-ny2{display:flex;align-items:center;gap:6px;margin:0 auto;color:var(--g)}
+#gmRoot button.gm-val{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:1px solid var(--line);border-radius:20px;padding:13px 14px;margin-bottom:9px}#gmRoot .gm-val .material-icons-round{width:44px;height:44px;border-radius:50%;background:var(--g2);color:var(--g);display:grid;place-items:center;font-size:23px}.gm-val b{display:block;font-size:16px;font-weight:600}.gm-val small{color:var(--mut);font-size:13.5px}
+#gmRoot .gm-nadd{min-height:calc(100vh - 66px);padding:26px;text-align:center;align-items:center;justify-content:center}#gmRoot .gm-nadd:before{background:linear-gradient(180deg,rgba(var(--o),.4),rgba(var(--o),.92))}#gmRoot .gm-nadd .material-icons-round{font-size:60px;color:#e9cd92;margin-bottom:14px}#gmRoot .gm-nadd h2{font-size:34px;line-height:1.15;color:#fff}#gmRoot .gm-nadd p{font-size:17px;line-height:1.5;margin:12px 0 22px;color:#fff}#gmRoot .gm-nadd .gm-send{background:#fff;color:var(--gd)}
+@media(prefers-reduced-motion:no-preference){#gmRoot.show .gm-sheet{animation:gmopp .28s ease-out}@keyframes gmopp{from{transform:translateY(24px)}}}
+`;
+document.head.appendChild(st);
 }
 var mmState={goalId:"",open:"",adding:false,addRef:"",telling:false,sent:false,health:null,healthAt:0};
 var MM_HEALTH={

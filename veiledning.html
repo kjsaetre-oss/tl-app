@@ -23,12 +23,13 @@
 <script>
 (function(){
 var F=window.fetch;if(!F||window.__tlFetchShim)return;window.__tlFetchShim=1;
+window.tlPlanGlem=function(){plan={};};
 var plan={},LIB=/\/rest\/v1\/(tl_recipes|tl_exercises)\?/,LK="tl_lib:";
 function clone(p){return p.then(function(r){return r.clone();});}
 window.fetch=function(u,o){
 try{
 var url=String(u&&u.url||u),m=(o&&o.method||(u&&u.method)||"GET").toUpperCase();
-if(/\/rest\/v1\/rpc\/tl_plan_save/.test(url)||(/movement_plans/.test(url)&&m!=="GET"))plan={};
+if(/\/rest\/v1\/rpc\/tl_plan_save/.test(url)||(/movement_plan/.test(url)&&m!=="GET"))plan={};
 if(m==="POST"&&/\/rest\/v1\/rpc\/tl_plan_get$/.test(url)&&o&&typeof o.body==="string"){
 var k=o.body,hit=plan[k];
 if(hit&&Date.now()-hit.t<8000)return clone(hit.p);
