@@ -7023,8 +7023,38 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
         return fuDaysSince(p.startDate) < p.totalWeeks * 7;
       });
     }
+    // Mål som trenger deg (2026-12-22): datoen er passert, uka er for mye, ingen svar på målet du ga, eller ikke noe nytt på to uker
+    function fuGoalReasons(c){
+      const out = [], today = dateValueFromDate(new Date()), g = ((typeof msg !== 'undefined' && msg && msg.convs) || []).find(x => x.key === 'c:' + c.id), ev = g ? g.events : [];
+      const svart = at => ev.some(e => e.who === 'coach' && !e.planned && String(e.at) > String(at));
+      glList(c).filter(x => x.status !== 'nådd').forEach(x => {
+        const navn = `🎯 «${x.text}»`, add = (id, text, high) => out.push({ id: `mal:${id}:${x.id}`, high: !!high, text, action: 'Se målet', goal: true, tab: 'kalender' });
+        if(!x.accepted){
+          const n = fuDaysSince(x.createdAt);
+          if(x.by === 'coach' && n >= 3) add('svar', `${navn} venter på svar, gitt for ${n} dager siden`);
+          return;
+        }
+        if(x.targetDate && x.targetDate <= today) return add('dato' + x.targetDate, x.targetDate === today ? `${navn} skal være nådd i dag` : `${navn} skulle vært nådd ${glFmt(x.targetDate)}`, true);
+        const f = x.feel;
+        if(f && f.v === 'For mye' && fuDaysSince(f.at) < 7 && !(x.adjust && x.adjust.at >= f.at) && !(x.coachReply && x.coachReply.at > f.at) && !svart(f.at)){
+          if(!ev.some(e => e.open && /^Uka ble for mye/.test(e.title || ''))) add('mye' + String(f.at).slice(0, 10), `${navn} kjennes for mye ut denne uka`, true); // meldingen om det samme står der alt
+          return;
+        }
+        // Stille: bare mål der kunden har noe å krysse av eller spare til
+        const spar = x.area === 'okonomi' && x.spar && Number(x.spar.maal) > 0;
+        if(!(x.steps || []).length && !spar) return;
+        const dager = [String(x.accepted).slice(0, 10), String((f && f.at) || '').slice(0, 10)];
+        Object.values(x.log || {}).forEach(l => Object.keys(l || {}).forEach(d => { if(l[d]) dager.push(d); }));
+        if(spar) (x.spar.inn || []).forEach(i => dager.push(String((i && i.at) || '').slice(0, 10)));
+        const sist = dager.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today).sort().pop(), n = sist ? fuDaysSince(sist) : 0;
+        if(n >= 14) add('stille' + sist, `${navn}: ikke noe nytt på ${n} dager`);
+      });
+      return out;
+    }
     function getAllFollowUpReasons(customer){
       const reasons = [];
+      let maal = []; try { maal = fuGoalReasons(customer); } catch (e) { console.warn('Mål, følg opp:', e); }
+      reasons.push(...maal.filter(r => r.high)); // de andre kommer sist
       const prs = customer.exercisePRs || {};
       // 1. Notat fra kunden på en øvelse som ikke er besvart
       const waitingEntries = Object.entries(prs)
@@ -7109,13 +7139,14 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 
       // 5. Ny kunde uten plan
       if(created !== null && created <= 14 && !activeHabits && !active.length && !activeMeals.length) reasons.push({ id:'new', text:'🌱 Ny kunde – ingen vaner eller program ennå', action:'Bygg program', tab:'trening', builder:true });
+      reasons.push(...maal.filter(r => !r.high));
       return reasons;
     }
     // Bare sakene som ikke er slettet, og etter kundegruppe:
     //   1:1     → alle saker
-    //   Kun app → bare det som krever deg (ubesvart notat, ny kunde uten plan)
+    //   Kun app → bare det som krever deg (ubesvart notat, ny kunde uten plan, mål som trenger deg)
     //   Inaktiv → ingen
-    const FU_APP_REASONS = ['note:', 'new', 'link:', 'meetskip:'];
+    const FU_APP_REASONS = ['note:', 'new', 'link:', 'meetskip:', 'mal:'];
     function getFollowUpReasons(customer){
       const group = getCustomerGroup(customer);
       if(group === 'inaktiv') return [];
@@ -7200,6 +7231,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
       setTimeout(() => {
         if(r.builder){ goToTab('trening'); openProgramBuilder(); return; }
         if(r.meeting){ document.getElementById('planMeetingBtn')?.click(); return; }
+        if(r.goal){ glShow(); return; }
         goToTab(r.tab || 'kalender');
       }, 400);
     }
@@ -16981,7 +17013,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
     }
     document.addEventListener('click', e => {
       const b = e.target.closest('#csStatus [data-cs]'); if (!b) return;
-      if (b.dataset.cs === 'fu') { const c = getSelectedCustomer(); const r = c && getFollowUpReasons(c)[Number(b.dataset.i) || 0]; if (r) { if (r.builder) { goToTab('trening'); openProgramBuilder(); } else if (r.meeting) document.getElementById('planMeetingBtn')?.click(); else goToTab(r.tab || 'kalender'); } return; }
+      if (b.dataset.cs === 'fu') { const c = getSelectedCustomer(); const r = c && getFollowUpReasons(c)[Number(b.dataset.i) || 0]; if (r) { if (r.builder) { goToTab('trening'); openProgramBuilder(); } else if (r.meeting) document.getElementById('planMeetingBtn')?.click(); else if (r.goal) glShow(); else goToTab(r.tab || 'kalender'); } return; }
       if (b.dataset.cs === 'msg') document.getElementById('msgCustomerBtn')?.click();
       if (b.dataset.cs === 'plan') document.getElementById('planMeetingBtn')?.click();
     });
@@ -17073,14 +17105,14 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
               if (!why.length) return;
               if (getCustomerGroup(c) === '1:1') score += 30;
               foInfo[c.id] = { g, openMsgs, reasonIds: reasons.map(r => r.id) };
-              foRows.push({ c, why, score, g, openMsgs, ph });
+              foRows.push({ c, why, score, g, openMsgs, ph, maal: reasons.some(r => r.goal) });
             });
             foRows.sort((x, y) => y.score - x.score);
             const ini = c => escapeHtml(String(c.name || '?').split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase());
-            const foHtml = foRows.map(({ c, why, g, openMsgs, ph }) => {
+            const foHtml = foRows.map(({ c, why, g, openMsgs, ph, maal }) => {
               const main = openMsgs.length && g ? `<button type="button" class="td-btn main" data-td="mreply" data-k="${escapeHtml(g.key)}">Svar</button>` : act('write', c.id, 'Skriv', !ph.length);
               const phRows = ph.slice(0, 3).map(r => `<div class="td-row fo-ph" data-photo="${escapeHtml(r.id)}"><img class="td-ph" src="${escapeHtml(r.thumb || '')}" alt=""><div class="td-txt"><b>${escapeHtml(String(MP_KIND[r.meal_kind] || 'Måltid').replace(/^\S+\s/, ''))}</b><small>${escapeHtml([r.meal_title, r.note ? '«' + r.note + '»' : '', tdTime(r.created_at)].filter(Boolean).join(' · '))}</small></div><div style="display:flex;gap:5px;">${Object.entries(MP_REACT).map(([k, l]) => `<button type="button" class="td-react" data-td="react" data-k="${k}" data-id="${escapeHtml(r.id)}" title="Send «${escapeHtml(l)}»">${escapeHtml(l.split(' ')[0])}</button>`).join('')}<button type="button" class="td-react" data-td="photo" data-id="${escapeHtml(r.id)}" data-c="${escapeHtml(c.id)}" title="Åpne og skriv en kommentar">💬</button></div></div>`).join('');
-              return `<div class="fo-row${getCustomerGroup(c) === '1:1' ? ' one' : ''}"><div class="td-row fo-head"><div class="td-ic fo-av">${ini(c)}</div><div class="td-txt">${nameBtn(c, c.name)}${kBadge(c)}<small>${why.slice(0, 3).map(w => escapeHtml(w)).join('<br>')}${why.length > 3 ? `<br><i>+ ${why.length - 3} til</i>` : ''}</small></div><div class="fo-btns">${main}<button type="button" class="td-btn" data-fo-done data-c="${escapeHtml(c.id)}" title="Fulgt opp – velg når kunden skal dukke opp igjen">✓ Ferdig</button></div></div>${phRows}</div>`;
+              return `<div class="fo-row${getCustomerGroup(c) === '1:1' ? ' one' : ''}"><div class="td-row fo-head"><div class="td-ic fo-av">${ini(c)}</div><div class="td-txt">${nameBtn(c, c.name)}${kBadge(c)}<small>${why.slice(0, 3).map(w => escapeHtml(w)).join('<br>')}${why.length > 3 ? `<br><i>+ ${why.length - 3} til</i>` : ''}</small></div><div class="fo-btns">${main}${maal ? act('goal', c.id, 'Se målet') : ''}<button type="button" class="td-btn" data-fo-done data-c="${escapeHtml(c.id)}" title="Fulgt opp – velg når kunden skal dukke opp igjen">✓ Ferdig</button></div></div>${phRows}</div>`;
             }).join('');
             // Meldinger fra noen som ikke er en kunde i lista (sjelden) vises som før
             const loose = convOpen.filter(g => !g.c || !list.includes(g.c));
@@ -17155,6 +17187,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       hideToday();
       selectCustomerById(c.id);
       if (what === 'open') { goToTab('kalender'); return; }
+      if (what === 'goal') { setTimeout(() => { if (getSelectedCustomer() === c) glShow(); }, 400); return; }
       if (what === 'photo') { const r = tdPhotos.find(x => x.id === b.dataset.id); goToTab('kalender'); setTimeout(() => { if (r) { dd.mpOpen = r.id; ddOpen(String(r.meal_date).slice(0, 10)); dd.mpOpen = r.id; } }, 800); return; }
       setTimeout(() => { if (getSelectedCustomer() === c && what === 'prep') openTalkPrep(); }, 700);
     });
