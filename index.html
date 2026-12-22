@@ -23712,6 +23712,10 @@ grid.classList.add("dpp-quick-three");
 ["Avtale","",pex(praksisPhotoUrl("40192395",400)),()=>openQuickSimple("event")],
 ["Bursdag","",vkShade(VK_QUICK_PHOTOS.birthday,400,.1,.84),openQuickBirthday]
 ].forEach(([label,sub,bg,go])=>grid.appendChild(quickBigTile(label,sub,bg,go)));
+if(gmAllowed()){
+const mt=quickBigTile("Mål","",pex(gmPhoto({area:Object.keys(gmK().a)[0]},700)),()=>{closeFavoriteWorkoutsModal();mmFont();if(!gmGoals().length)return gmNew();const S=gmS();S.liste=true;S.view="liste";gmPaint();});
+mt.classList.add("dpp-quick-tile-wide");mt.dataset.maal="1";grid.appendChild(mt);
+}
 sheet.appendChild(grid);
 return;
 }
