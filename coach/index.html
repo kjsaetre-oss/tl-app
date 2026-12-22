@@ -7042,10 +7042,12 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
         }
         // Stille: bare mål der kunden har noe å krysse av eller spare til
         const spar = x.area === 'okonomi' && x.spar && Number(x.spar.maal) > 0;
-        if(!(x.steps || []).length && !spar) return;
+        const prog = !!(x.prog && x.prog.type);
+        if(!(x.steps || []).length && !spar && !prog) return;
         const dager = [String(x.accepted).slice(0, 10), String((f && f.at) || '').slice(0, 10)];
         Object.values(x.log || {}).forEach(l => Object.keys(l || {}).forEach(d => { if(l[d]) dager.push(d); }));
         if(spar) (x.spar.inn || []).forEach(i => dager.push(String((i && i.at) || '').slice(0, 10)));
+        if(prog) (x.prog.inn || []).forEach(i => dager.push(String((i && i.at) || '').slice(0, 10)));
         const sist = dager.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today).sort().pop(), n = sist ? fuDaysSince(sist) : 0;
         if(n >= 14) add('stille' + sist, `${navn}: ikke noe nytt på ${n} dager`);
       });
@@ -16364,6 +16366,14 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       const sum = Math.max(0, (Array.isArray(g.spar.inn) ? g.spar.inn : []).reduce((a, x) => a + (Number(x && x.kr) || 0), 0)), p = Math.min(100, Math.floor(sum / m * 100));
       return `<div class="gl-st"><span>Sparemål ${m.toLocaleString('nb-NO')} kr</span><span>${p} % spart</span></div><div class="gl-pr" style="gap:0">${p ? `<i class="on" style="flex:0 0 ${p}%"></i>` : ''}${p < 100 ? '<i></i>' : ''}</div>`;
     }
+    // Fremgang (samme regning som gmProg i helse/mal-app.js)
+    function glProgHtml(g){
+      const p = g.prog; if(!p || !p.type || (g.area === 'okonomi' && g.spar && Number(g.spar.maal) > 0)) return '';
+      const sk = p.type === 'skala', m = sk ? 10 : Number(p.maal) || 0, inn = (Array.isArray(p.inn) ? p.inn : []).filter(x => x && x.y === p.type && isFinite(Number(x.n))).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+      const s = !sk && p.start != null && p.start !== '' ? Number(p.start) : inn.length ? Number(inn[0].n) : null, sist = inn[inn.length - 1], n = sist ? Number(sist.n) : s;
+      const f = n == null ? 0 : Math.max(0, Math.min(1, s > m ? (s - n) / (s - m) : m ? n / m : 0)), pst = Math.floor(f * 100 + 1e-6), t = v => v.toLocaleString('nb-NO', { maximumFractionDigits: 2 }) + (!sk && p.enhet ? ' ' + p.enhet : '');
+      return `<div class="gl-st"><span>${sk ? 'Hvor nær målet (1–10)' : 'Målet er ' + escapeHtml(t(m))}</span><span>${n == null ? 'Ikke fylt ut ennå' : (sk ? n + ' av 10' : 'Nå ' + escapeHtml(t(n))) + (sist ? ` (${glFmt(sist.at)})` : '')}</span></div><div class="gl-pr" style="gap:0">${pst ? `<i class="on" style="flex:0 0 ${pst}%"></i>` : ''}${pst < 100 ? '<i></i>' : ''}</div>`;
+    }
     function glIcon(n){ return `<i class="gl-i" aria-hidden="true">${n}</i>`; }
     function glDays(n){ return n + (n === 1 ? ' dag' : ' dager'); }
     function glFmt(v){ return v ? new Date(String(v).slice(0, 10) + 'T12:00:00').toLocaleDateString('nb-NO', { day:'numeric', month:'long' }) : ''; }
@@ -16384,7 +16394,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       let st = row && row.state_json; if(typeof st === 'string') st = JSON.parse(st);
       const list = st && Array.isArray(st.mainGoals) ? st.mainGoals : [];
       const item = JSON.parse(JSON.stringify(list.find(g => g && g.id === id) || { id }));
-      const felles = g => JSON.stringify([g.text || '', g.area || '', g.targetDate || '', (g.spar && g.spar.maal) || 0]), for_ = felles(item);
+      const felles = g => JSON.stringify([g.text || '', g.area || '', g.targetDate || '', (g.spar && g.spar.maal) || 0, g.prog ? [g.prog.type || '', g.prog.maal || 0, g.prog.enhet || ''] : '']), for_ = felles(item);
       fn(item); item.updatedAt = new Date().toISOString();
       if(item.delt && felles(item) !== for_) item.deltAt = item.updatedAt; // delt mål: endringen går videre til partneren neste gang en av dem åpner appen
       const res = await sb.rpc('upsert_movement_plan_list_item', { p_member_id: mid, p_member_name: (row && row.member_name) || c.name || '', p_field: 'mainGoals', p_item: item });
@@ -16413,7 +16423,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
           ${g.hin && g.plan ? `<div class="gl-sp">${glIcon('alt_route')}<span><small>Plan for tunge dager</small>Når ${escapeHtml(g.hin.charAt(0).toLowerCase() + g.hin.slice(1))}, ${escapeHtml(g.plan)}</span></div>` : ''}
           ${g.targetDate && !nadd ? `<div class="gl-sp">${glIcon('event')}<span><small>Målet skal være nådd</small>${glFmt(g.targetDate)}${g.targetDate <= kbLocal(new Date()) ? ' – datoen er her' : ''}</span></div>` : ''}
           ${g.delt && !g.delt.av && !g.delt.ferdig ? `<div class="gl-sp">${glIcon('group')}<span><small>Delt mål</small>${g.by === 'partner' && !g.accepted ? `${escapeHtml(g.delt.med || 'Partneren')} har spurt ${first}` : g.delt.ja ? `Sammen med ${escapeHtml(g.delt.med || 'partneren')}` : `Venter på ${escapeHtml(g.delt.med || 'partneren')}`}</span></div>` : ''}
-          ${glSparHtml(g)}${steps}${feel}
+          ${glSparHtml(g)}${glProgHtml(g)}${steps}${feel}
           ${g.accepted && !nadd ? `<div class="gl-sv"><input class="input" maxlength="240" data-gl-txt value="${escapeHtml(glTyped[g.id] ?? ((g.coachReply && g.coachReply.text) || ''))}" placeholder="Skriv noen ord til ${first}" aria-label="Skriv til ${first}"><button type="button" data-gl-send>${g.coachReply && g.coachReply.text ? 'Oppdater' : 'Send'}</button></div>` : ''}
           <div class="gl-bunn">${nadd ? '' : `<button type="button" class="gl-endre" data-gl-edit>${glIcon('edit')}Endre målet</button>`}<button type="button" data-gl-del>Fjern</button></div></div></article>`;
       }).join('');
@@ -16464,6 +16474,8 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         if(t.id === 'glText') d.text = t.value;
         if(t.id === 'glHils') d.greeting = t.value;
         if(t.id === 'glSpar') d.spar = t.value;
+        if(t.id === 'glTall') d.ptall = t.value;
+        if(t.id === 'glEnhet') d.penhet = t.value;
         if(t.id === 'glWhy') d.why = t.value;
         if(t.id === 'glHin') d.hin = t.value;
         if(t.id === 'glPlan') d.plan = t.value;
@@ -16475,7 +16487,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       return m;
     }
     function glOpen(c, g){
-      glDraft = g ? { c, id: g.id, by: g.by, area: g.area || (glPt(c) ? 'styrke' : 'kropp'), text: g.text, greeting: g.greeting || '', steps: (g.steps || []).map(s => ({ ...s })), weeks: 0, targetDate: g.targetDate || '', pick: -1, svart: !!g.accepted, spar: g.spar && g.spar.maal ? String(g.spar.maal) : '', why: g.why || '', hin: g.hin || '', plan: g.plan || '' }
+      glDraft = g ? { c, id: g.id, by: g.by, area: g.area || (glPt(c) ? 'styrke' : 'kropp'), text: g.text, greeting: g.greeting || '', steps: (g.steps || []).map(s => ({ ...s })), weeks: 0, targetDate: g.targetDate || '', pick: -1, svart: !!g.accepted, spar: g.spar && g.spar.maal ? String(g.spar.maal) : '', ptall: g.prog && g.prog.type === 'tall' ? String(g.prog.maal).replace('.', ',') : '', penhet: (g.prog && g.prog.enhet) || '', why: g.why || '', hin: g.hin || '', plan: g.plan || '' }
         : { c, id: '', by: 'coach', area: glPt(c) ? 'styrke' : 'kropp', text: '', greeting: '', steps: [], weeks: 12, targetDate: '', pick: -1 };
       const m = glModal(); m.style.display = 'flex'; m.setAttribute('aria-hidden', 'false'); glPaint();
     }
@@ -16486,7 +16498,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       el.innerHTML = `<h3>${d.id ? `Endre målet til ${first}` : `Gi ${first} et mål`}</h3>${d.id ? '' : `<p>Velg et bilde, eller skriv ditt eget mål.</p><div class="gl-valg">${glReady(d.c).map((f, i) => `<button type="button" class="gl-f${d.pick === i ? ' on' : ''}" data-gl-pick="${i}" style="${glPhoto({ area: f[1], photo: f[4] }, 600)}"><span>${f[0]}</span></button>`).join('')}</div>`}
         <label class="gl-lab" for="glText">Målet</label><input class="input" id="glText" maxlength="80" value="${escapeHtml(d.text)}" placeholder="F.eks. Orke å gå tur med barna">
         <span class="gl-lab">Område</span><div class="gl-omr">${(glPt(d.c) ? glK().omrPt : glK().omr).map(a => `<button type="button" data-gl-area="${a[0]}" class="${d.area === a[0] ? 'on' : ''}" style="${glK().area[a[0]].c}">${a[1]}</button>`).join('')}</div>
-        ${d.area === 'okonomi' ? `<label class="gl-lab" for="glSpar">Beløp å spare i kroner (valgfritt)</label><input class="input" id="glSpar" inputmode="numeric" maxlength="11" value="${escapeHtml(d.spar || '')}" placeholder="F.eks. 20 000">` : ''}
+        ${d.area === 'okonomi' ? `<label class="gl-lab" for="glSpar">Beløp å spare i kroner (valgfritt)</label><input class="input" id="glSpar" inputmode="numeric" maxlength="11" value="${escapeHtml(d.spar || '')}" placeholder="F.eks. 20 000">` : `<label class="gl-lab" for="glTall">Målet i tall (valgfritt)</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><input class="input" id="glTall" inputmode="decimal" maxlength="10" value="${escapeHtml(d.ptall || '')}" placeholder="F.eks. 5"><input class="input" id="glEnhet" maxlength="14" value="${escapeHtml(d.penhet || '')}" aria-label="Hva som telles" placeholder="F.eks. km"></div>`}
         ${d.by === 'coach' ? `<label class="gl-lab" for="glHils">Hilsen til ${first} (valgfritt)</label><input class="input" id="glHils" maxlength="160" value="${escapeHtml(d.greeting)}" placeholder="F.eks. Dette får du til. Vi tar det rolig.">` : ''}
         <span class="gl-lab">Dette gjør ${first} hver uke (valgfritt)</span>${d.steps.map((s, i) => `<div class="gl-steg"><input class="input" maxlength="50" data-gl-s="${i}" value="${escapeHtml(s.name)}" aria-label="Steg ${i + 1}" placeholder="F.eks. Gåtur 20 min"><div class="gl-ant"><button type="button" data-gl-d="${i}" data-n="-1" aria-label="Færre dager">−</button><span>${glDays(s.days)}</span><button type="button" data-gl-d="${i}" data-n="1" aria-label="Flere dager">+</button></div><button type="button" class="gl-bort" data-gl-rm="${i}" aria-label="Fjern steget">${glIcon('close')}</button></div>`).join('')}
         ${d.steps.length < 3 ? `<button type="button" class="gl-legg" data-gl-add>${glIcon('add_circle')}Legg til</button>` : ''}
@@ -16524,6 +16536,11 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
           Object.assign(it, { v: 2, area: d.area, text: d.text.trim(), steps, targetDate: target });
           if(d.svart) Object.assign(it, { why: d.why.trim(), hin: d.hin.trim(), plan: d.plan.trim() });
           if(d.area === 'okonomi'){ const kr = Math.min(999999999, Number(String(d.spar || '').replace(/[^0-9]/g, '')) || 0); if(kr || it.spar) it.spar = Object.assign({}, it.spar, { maal: kr, inn: (it.spar && it.spar.inn) || [] }); }
+          else { // fremgang i tall: kunden skriver selv hvor de er
+            const s = String(d.ptall || '').replace(/[\s\u00a0]/g, '').replace(',', '.'), n = /^\d{1,7}(\.\d{1,2})?$/.test(s) ? Number(s) : null, p = it.prog;
+            if(n != null) it.prog = Object.assign({ start: null, inn: [], slettet: [] }, p, { type: 'tall', maal: n, enhet: String(d.penhet || '').trim() });
+            else if(!s && p && p.type === 'tall') it.prog = Object.assign({}, p, { type: '' });
+          }
           if(d.by === 'coach') it.greeting = d.greeting.trim();
           if(!d.id) Object.assign(it, { by: 'coach', status: 'aktiv', accepted: '', why: '', hin: '', plan: '', log: {}, createdAt: now });
         });
