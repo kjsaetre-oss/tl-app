@@ -24152,7 +24152,7 @@ a:{
 kropp:{n:"Kropp",t:"Bevegelse, mat og energi",f:"photo-1790878489625-db6d51077efa",c:"--g:#b04e2b;--gd:#7d3519;--g2:#fbe9df;--o:112,44,20",m:["Gå fem kilometer uten pause","Bli sterkere i hele kroppen","Ha mer energi etter middag"],s:["Gåtur 20 min","Styrkeøkt","Grønnsaker til middag"],h:["Jeg vil være med barna på tur","Jeg vil ta vare på kroppen jeg har fått"],i:[["Jeg er sliten","gjør jeg den lille versjonen"],["Det er dårlig vær","går jeg ti minutter likevel, med god jakke"],["Dagen er full","gjør jeg det rett etter frokost i morgen"]]},
 sjel:{n:"Sjel",t:"Søvn, hvile og ro",f:"photo-1662038271111-5b1c0b4157e8",c:"--g:#2d6386;--gd:#1c4560;--g2:#e2eef5;--o:22,62,90",m:["Sove bedre om natten","Få mer ro i hverdagen","Ha mer tid med familien"],s:["I seng før kl. 23","Legge bort telefonen kl. 21","Ti rolige minutter"],h:["Jeg vil ha overskudd til dem jeg er glad i","Jeg lengter etter å senke skuldrene"],i:[["Jeg blir sittende med telefonen","legger jeg den på kjøkkenet"],["Hodet er fullt av tanker","skriver jeg ned tre ting og lar dem ligge"],["Kvelden blir sen","gjør jeg den lille versjonen"]]},
 aand:{n:"Ånd",t:"Bønn, Bibelen og stillhet",f:"photo-1552838671-4c793a745d03",c:"--g:#7b4778;--gd:#532d51;--g2:#f4e7f2;--o:78,36,76",m:["Ha en fast stund med Gud","Lese gjennom Markus-evangeliet","Be mer sammen hjemme"],s:["Bønn 5 min","Lese i Bibelen","Stille stund"],h:["Jeg vil kjenne Gud bedre","Jeg lengter etter mer ro hos Gud"],i:[["Tankene vandrer","leser jeg ett vers høyt"],["Jeg glemmer det","legger jeg Bibelen ved kaffekoppen"],["Jeg kjenner meg langt unna Gud","ber jeg bare: «Her er jeg, Gud»"]]},
-okonomi:{n:"Økonomi",t:"Oversikt, sparing og ro rundt penger",f:"photo-1579621970563-ebec7560ff3e",c:"--g:#2f6b4a;--gd:#1c4831;--g2:#e4f1e8;--o:20,58,40",m:["Få oversikt over pengene mine","Spare et fast beløp hver måned","Gi mer til andre"],s:["Skrive ned utgiftene","Handle med liste","En dag uten småkjøp"],h:["Jeg vil ha ro rundt pengene","Jeg vil ha mer å gi av"],i:[["Jeg får lyst til å kjøpe noe","venter jeg til dagen etter"],["Det kommer en uventet regning","ser jeg på planen på nytt i ro og mak"],["Jeg glemmer det","gjør jeg det sammen med kveldskaffen"]]}
+okonomi:{n:"Økonomi",t:"Oversikt, sparing og ro rundt penger",f:"photo-1579621970563-ebec7560ff3e",c:"--g:#2f6b4a;--gd:#1c4831;--g2:#e4f1e8;--o:20,58,40",m:["Få oversikt over pengene mine","Spare opp en buffer","Gi mer til andre"],s:["Skrive ned utgiftene","Handle med liste","En dag uten småkjøp"],h:["Jeg vil ha ro rundt pengene","Jeg vil ha mer å gi av"],i:[["Jeg får lyst til å kjøpe noe","venter jeg til dagen etter"],["Det kommer en uventet regning","ser jeg på planen på nytt i ro og mak"],["Jeg glemmer det","gjør jeg det sammen med kveldskaffen"]]}
 },
 li:{"Gåtur 20 min":"Gå fem minutter","Styrkeøkt":"Én øvelse, én runde","Grønnsaker til middag":"Én gulrot","I seng før kl. 23":"Slukk lyset ti minutter før vanlig","Legge bort telefonen kl. 21":"Telefonen bort ti minutter før leggetid","Ti rolige minutter":"Tre rolige pust","Bønn 5 min":"Én setning til Gud","Lese i Bibelen":"Ett vers","Stille stund":"Ett stille minutt","Skrive ned utgiftene":"Bare det største kjøpet","Handle med liste":"Skriv tre ting på lista","En dag uten småkjøp":"Dropp ett småkjøp"},
 tema:[["edit","Ønsket ditt"],["favorite","Grunnen din"],["directions_walk","Uka di"],["alt_route","Plan for tunge dager"],["event","Datoen din"]],
@@ -24178,6 +24178,21 @@ const valg=[[28,"4 uker"],[84,"12 uker"],[182,"6 måneder"]].map(x=>[gmPlus(x[0]
 return`<div class="gm-tid">${valg.map(x=>`<button type="button" data-gm="tid" data-v="${x[0]}" class="${w.targetDate===x[0]?"on":""}"><b>${x[1]}</b><small>${gmLong(x[0])}</small></button>`).join("")}<label class="${egen?"on":""}"><b>Egen dato</b><small>${egen?gmLong(w.targetDate):"Velg selv"}</small><input type="date" data-w="targetDate" aria-label="Egen dato" min="${gmPlus(1)}" value="${egen?w.targetDate:""}"></label></div>`;
 }
 function gmKnapp(){const S=gmS(),w=S.w;return(S.q===1||S.q===5)&&w.text.trim()&&!gmDatoOk(w.targetDate)?"Velg når målet skal være nådd":w.ny?"Lagre målet":"Lagre";}
+function gmTall(v){return Math.min(999999999,Number(String(v==null?"":v).replace(/[^0-9]/g,""))||0);}
+function gmKr(n){return(n<0?"−":"")+String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+$)/g,"\u00a0")+"\u00a0kr";}
+function gmSpar(g){
+const m=g&&g.area==="okonomi"&&g.spar?Number(g.spar.maal)||0:0;if(!m)return null;
+const inn=(Array.isArray(g.spar.inn)?g.spar.inn:[]).filter(x=>x&&x.id&&Number(x.kr)),sum=Math.max(0,inn.reduce((a,x)=>a+Number(x.kr),0));
+return{of:m,done:Math.min(sum,m),sum:sum,inn:inn,t:Math.min(100,Math.floor(sum/m*100))+"\u00a0%"};
+}
+function gmSparKort(g){
+const s=gmSpar(g);if(!s)return"";
+const rest=s.of-s.sum,dager=g.targetDate?Math.round((new Date(g.targetDate+"T12:00:00")-new Date(mmIso(new Date())+"T12:00:00"))/864e5):0;
+const takt=rest<=0?"Du har spart hele beløpet!":dager>45?`${gmKr(Math.ceil(rest/ (dager/30.4)/10)*10)} i måneden, så er du i mål ${gmLong(g.targetDate)}`:dager>0?`${gmKr(rest)} igjen på ${gmDays(dager)}`:`${gmKr(rest)} igjen`;
+return`<div class="gm-boks gm-spar"><div class="gm-spt"><span><small>Spart så langt</small><b>${gmKr(s.sum)}</b><small>av ${gmKr(s.of)}</small></span>${gmRing(s,true)}</div><div class="gm-spb"><i style="width:${s.done/s.of*100}%"></i></div><p>${takt}</p>`
++`<div class="gm-spi"><input class="gm-inp" id="gmBelop" type="text" inputmode="numeric" maxlength="11" aria-label="Beløp i kroner" placeholder="Beløp i kroner"><button type="button" data-gm="spart" data-n="1">Legg til</button></div>${s.sum>0?`<button type="button" class="gm-lys" data-gm="spart" data-n="-1">Trekk fra beløpet</button>`:""}`
++(s.inn.length?`<div class="gm-spl">${s.inn.slice(-4).reverse().map(x=>`<div><span>${gmLong(x.at)}</span><b>${x.kr>0?"+":""}${gmKr(x.kr)}</b><button type="button" data-gm="sparslett" data-v="${mmEsc(x.id)}" aria-label="Slett ${gmKr(x.kr)}">${mmIcon("close")}</button></div>`).join("")}</div>`:"")+`</div>`;
+}
 function gmId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
 function gmAll(){return(data.mainGoals||[]).filter(g=>g&&g.v===2&&g.id);}
 function gmGoals(){
@@ -24310,7 +24325,7 @@ if(!ok)S.timer=setTimeout(gmFlush,20000);
 function gmTell(title,text,ref){try{sendToCoach("message",title,text,ref+"-"+gmId());}catch(e){}}
 function gmRing(sum,lys){
 const c=2*Math.PI*24,p=sum.of?Math.min(1,sum.done/sum.of):1;
-return`<span class="gm-ring${lys?" lys":""}" aria-label="${sum.done} av ${sum.of} denne uka"><svg width="100%" height="100%" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="24" fill="none" stroke="${lys?"#e6e9e2":"rgba(255,255,255,.28)"}" stroke-width="5"/>${p?`<circle cx="29" cy="29" r="24" fill="none" stroke="${lys?"var(--g)":"#e9cd92"}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 29 29)"/>`:""}</svg><b>${sum.of?sum.done+"/"+sum.of:mmIcon("check")}</b></span>`;
+return`<span class="gm-ring${lys?" lys":""}" aria-label="${sum.t?sum.t+" spart":`${sum.done} av ${sum.of} denne uka`}"><svg width="100%" height="100%" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="24" fill="none" stroke="${lys?"#e6e9e2":"rgba(255,255,255,.28)"}" stroke-width="5"/>${p?`<circle cx="29" cy="29" r="24" fill="none" stroke="${lys?"var(--g)":"#e9cd92"}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 29 29)"/>`:""}</svg><b>${sum.t||sum.of?sum.t||sum.done+"/"+sum.of:mmIcon("check")}</b></span>`;
 }
 function gmSeen(g){try{return localStorage.getItem("tl_mal_svar_"+g.id)||"";}catch(e){return"";}}
 function gmCardLabel(g){
@@ -24343,7 +24358,7 @@ if(goals.length){
 const flere=goals.length>1,viktig=goals.filter(g=>gmCardLabel(g)!=="Målet mitt")[0],vis=viktig||goals[0],i=goals.filter(g=>g.accepted&&gmSteps(g).length);
 const sum=i.reduce((a,g)=>{const x=gmSum(g,week);return{done:a.done+x.done,of:a.of+x.of};},{done:0,of:0});
 steg=gmToday(goals.filter(g=>g.cal));steg.sort((a,b)=>!!a.v-!!b.v);
-h=`<div class="gm-mk" style="${gmArea(vis).c}"><button type="button" class="gm-mt" data-gm="${flere?"liste":"apne"}" data-id="${mmEsc(vis.id)}"><span class="gm-bl">${goals.slice(0,3).map(g=>`<i style="background-image:url('${gmPhoto(g,160)}')"></i>`).join("")}</span><span class="gm-mn"><small>${viktig?gmCardLabel(viktig):flere?goals.length+" mål":["Målet mitt",gmIgjen(vis.targetDate)].filter(Boolean).join(" · ")}</small><b>${flere&&!viktig?"Målene mine":mmEsc(vis.text)}</b></span>${i.length?gmRing(sum,true):mmIcon("chevron_right")}</button>`
+h=`<div class="gm-mk" style="${gmArea(vis).c}"><button type="button" class="gm-mt" data-gm="${flere?"liste":"apne"}" data-id="${mmEsc(vis.id)}"><span class="gm-bl">${goals.slice(0,3).map(g=>`<i style="background-image:url('${gmPhoto(g,160)}')"></i>`).join("")}</span><span class="gm-mn"><small>${viktig?gmCardLabel(viktig):flere?goals.length+" mål":["Målet mitt",gmIgjen(vis.targetDate)].filter(Boolean).join(" · ")}</small><b>${flere&&!viktig?"Målene mine":mmEsc(vis.text)}</b></span>${!flere&&vis.accepted&&gmSpar(vis)?gmRing(gmSpar(vis),true):i.length?gmRing(sum,true):mmIcon("chevron_right")}</button>`
 +(steg.length?`<div class="gm-sl">${steg.map(x=>`<button type="button" class="gm-sj${x.v?" ok":""}" style="${gmArea(x.g).c}" data-gm="kryss" data-id="${mmEsc(x.g.id)}" data-s="${mmEsc(x.s.id)}" aria-pressed="${!!x.v}"><span>${mmIcon(x.v==="res"?"event_available":"check")}</span>${mmEsc(x.s.name)}</button>`).join("")}</div>`:"")+`</div>`;
 }
 let skjult=false;try{skjult=Number(localStorage.getItem("tl_mal_ikke_na")||0)>Date.now();}catch(e){}
@@ -24356,7 +24371,7 @@ return box;
 function gmList(){
 const goals=gmGoals(),week=gmWeek(viewedDate),steg=gmToday(goals);
 return`<div class="gm-in"><div class="gm-lh"><h2>Målene mine</h2><button type="button" class="gm-rund" data-gm="lukk" aria-label="Lukk">${mmIcon("close")}</button></div>`
-+goals.map(g=>`<div class="gm-gr"><button type="button" class="gm-f gm-kort" data-gm="apne" data-id="${mmEsc(g.id)}" style="${gmStyle(g,800)}"><span class="gm-kt"><small>${[gmCardLabel(g),g.accepted?gmIgjen(g.targetDate):""].filter(Boolean).join(" · ")}</small><strong>${mmEsc(g.text)}</strong></span>${g.accepted&&gmSteps(g).length?gmRing(gmSum(g,week)):`<span class="gm-rund">${mmIcon("arrow_forward")}</span>`}</button>${steg.filter(x=>x.g===g).map(gmRow).join("")}</div>`).join("")
++goals.map(g=>`<div class="gm-gr"><button type="button" class="gm-f gm-kort" data-gm="apne" data-id="${mmEsc(g.id)}" style="${gmStyle(g,800)}"><span class="gm-kt"><small>${[gmCardLabel(g),g.accepted?gmIgjen(g.targetDate):""].filter(Boolean).join(" · ")}</small><strong>${mmEsc(g.text)}</strong></span>${g.accepted&&gmSpar(g)?gmRing(gmSpar(g)):g.accepted&&gmSteps(g).length?gmRing(gmSum(g,week)):`<span class="gm-rund">${mmIcon("arrow_forward")}</span>`}</button>${steg.filter(x=>x.g===g).map(gmRow).join("")}</div>`).join("")
 +(goals.length<3?`<button type="button" class="gm-ny2" data-gm="ny">${mmIcon("add")}Sett et mål til</button>`:"")+`</div>`;
 }
 function gmDeepLink(){
@@ -24394,10 +24409,10 @@ const S=gmS(),g=gmGet(id);if(!g||g.removedAt)return;
 mmFont();S.fjern=false;S.id=id;S.view="mal";gmPaint();
 if(g.coachReply&&g.coachReply.at){try{localStorage.setItem("tl_mal_svar_"+id,g.coachReply.at);}catch(e){}}
 }
-function gmNew(){const S=gmS();S.w={ny:true,area:Object.keys(gmK().a)[0],text:"",why:"",steps:[],hin:"",plan:"",targetDate:""};S.q=1;S.view="q";gmPaint();}
+function gmNew(){const S=gmS();S.w={ny:true,area:Object.keys(gmK().a)[0],text:"",why:"",steps:[],hin:"",plan:"",targetDate:"",spar:""};S.q=1;S.view="q";gmPaint();}
 function gmEdit(g,start){
 const S=gmS();
-S.w={id:g.id,area:gmK().a[g.area]?g.area:"kropp",text:g.text||"",why:g.why||"",steps:gmSteps(g).map(s=>Object.assign({},s)),hin:g.hin||"",plan:g.plan||"",targetDate:g.targetDate||""};
+S.w={id:g.id,area:gmK().a[g.area]?g.area:"kropp",text:g.text||"",why:g.why||"",steps:gmSteps(g).map(s=>Object.assign({},s)),hin:g.hin||"",plan:g.plan||"",targetDate:g.targetDate||"",spar:g.spar&&g.spar.maal?String(g.spar.maal):""};
 S.w.eget=!!S.w.hin&&!gmArea(S.w).i.some(x=>x[0]===S.w.hin);
 S.q=start;S.view="q";gmPaint();
 }
@@ -24431,7 +24446,7 @@ const neste=`<button type="button" class="gm-send" id="gmNeste" data-gm="q" data
 if(q===1)return`<div class="gm-f gm-hero gm-onske" style="${gmStyle(w,900)}"><button type="button" class="gm-rund" data-gm="q" data-n="-1" aria-label="${w.ny?"Lukk":"Tilbake"}">${mmIcon(w.ny?"close":"arrow_back")}</button><h2>Hva vil du få til?</h2><p>${a.t}</p></div>`
 +`<div class="gm-ark"><div class="gm-fl">${Object.keys(A).map(k=>`<button type="button" data-gm="omr" data-v="${k}" aria-pressed="${w.area===k}" class="${w.area===k?"on":""}" style="${A[k].c}"><i style="background-image:url('${gmPhoto({area:k},240)}')"></i>${A[k].n}</button>`).join("")}</div>`
 +`<textarea class="gm-inp gm-stor" data-w="text" maxlength="80" rows="2" aria-label="Målet mitt" placeholder="Jeg vil …">${mmEsc(w.text)}</textarea>`
-+`<div class="gm-fo">${a.m.map(x=>`<button type="button" data-gm="valg" data-f="text" data-v="${mmEsc(x)}" class="${w.text===x?"on":""}">${mmEsc(x)}</button>`).join("")}</div><h3 class="gm-naar">Når skal målet være nådd?</h3>${gmTid(w)}<div class="gm-fot">${neste}</div></div>`;
++`<div class="gm-fo">${a.m.map(x=>`<button type="button" data-gm="valg" data-f="text" data-v="${mmEsc(x)}" class="${w.text===x?"on":""}">${mmEsc(x)}</button>`).join("")}</div>${w.area==="okonomi"?`<h3 class="gm-naar">Hvor mye vil du spare?</h3><div class="gm-krf"><input class="gm-inp" data-w="spar" type="text" inputmode="numeric" maxlength="11" aria-label="Beløp i kroner, valgfritt" placeholder="Valgfritt, f.eks. 20 000" value="${mmEsc(w.spar)}"><span>kr</span></div>`:""}<h3 class="gm-naar">Når skal målet være nådd?</h3>${gmTid(w)}<div class="gm-fot">${neste}</div></div>`;
 const topp=`<div class="gm-nav"><button type="button" class="gm-rund" data-gm="q" data-n="-1" aria-label="Tilbake">${mmIcon("arrow_back")}</button></div><div class="gm-tema">${mmIcon(t[0])}${t[1]}</div>`;
 const fri=(h,u,f,l,ph,max)=>`<h2>${h}</h2><p class="gm-u">${u}</p><textarea class="gm-inp" data-w="${f}" maxlength="${max}" aria-label="${h}" placeholder="${ph}">${mmEsc(w[f])}</textarea><div class="gm-ch">${l.map(x=>`<button type="button" data-gm="valg" data-f="${f}" data-v="${mmEsc(x)}" class="${w[f]===x?"on":""}">${mmEsc(x)}${w[f]===x?mmIcon("check"):""}</button>`).join("")}</div>`;
 let b="";
@@ -24460,10 +24475,12 @@ const steg=g.accepted?gmToday([g]):[];
 if(steg.length)h+=`<h3>${steg[0].idag?"I dag":gmLong(mmIso(viewedDate))}</h3>${steg.map(gmRow).join("")}<div class="gm-luft"></div>`;
 if(g.greeting)h+=`<p class="gm-hils">«${mmEsc(g.greeting)}»</p><p class="gm-hilsn">Hilsen ${navn}</p>`;
 const ja=!!g.accepted,uke=gmSteps(g).length>0;
+if(ja)h+=gmSparKort(g);
+else if(gmSpar(g))h+=`<div class="gm-boks gm-spar"><div class="gm-spt"><span><small>Målet er å spare</small><b>${gmKr(gmSpar(g).of)}</b></span></div></div>`;
 const inn=gmFacts(ja?{why:g.why,targetDate:g.targetDate,hin:g.hin,plan:g.plan}:g,ja);
 if(uke||inn)h+=`<div class="gm-boks">${gmStepRows(g,ja)}${ja&&uke?`<button type="button" class="gm-uk" data-gm="rett" data-q="3">${mmIcon("edit")}Endre uka</button><button type="button" class="gm-kal" role="switch" aria-checked="${!!g.cal}" data-gm="kal"><span><b>Vis i kalenderen</b><small>Da kan du krysse av på forsiden</small></span><i></i></button>`:""}${inn}</div>`;
 if(!ja)return h+`<button type="button" class="gm-send" data-gm="ja">Ja, dette vil jeg</button>${gmFjern("Nei takk, fjern målet")}</div>`;
-const mer=[[!g.why,2,"favorite","Hvorfor det er viktig for meg"],[!uke,3,"event_repeat","Noe jeg gjør hver uke"],[uke&&!(g.hin&&g.plan),4,"alt_route","En plan for tunge dager"]].filter(x=>x[0]);
+const mer=[[g.area==="okonomi"&&!gmSpar(g),1,"savings","Et beløp jeg vil spare"],[!g.why,2,"favorite","Hvorfor det er viktig for meg"],[!uke,3,"event_repeat","Noe jeg gjør hver uke"],[uke&&!(g.hin&&g.plan),4,"alt_route","En plan for tunge dager"]].filter(x=>x[0]);
 if(!g.targetDate)h+=`<div class="gm-plan"><small>Målet mangler en dato</small><p>Når skal målet være nådd?</p><button type="button" class="gm-send" data-gm="rett" data-q="5">Velg dato</button></div><div class="gm-luft"></div>`;
 if(mer.length&&!(g.targetDate&&g.targetDate<=mmIso(new Date())))h+=`<p class="gm-mer">Legg til, hvis du vil</p><div class="gm-boks gm-mb">${mer.map(x=>`<button type="button" data-gm="rett" data-q="${x[1]}">${mmIcon(x[2])}<span>${x[3]}</span>${mmIcon("add")}</button>`).join("")}</div>`;
 if(g.coachReply&&g.coachReply.text)h+=`<div class="gm-bk gm-fra">${mmIcon("chat_bubble")}<span><b>${navn}:</b> ${mmEsc(g.coachReply.text)}</span></div>`;
@@ -24507,10 +24524,11 @@ el.classList.add("show");
 if(y)el.querySelector(".gm-rull").scrollTop=y;
 }
 function gmStart(){
-const S=gmS(),w=S.w,now=new Date().toISOString(),id=w.id||"mg2-"+gmId(),ny=!!w.ny;
+const S=gmS(),w=S.w,now=new Date().toISOString(),id=w.id||"mg2-"+gmId(),ny=!!w.ny,belop=gmTall(w.spar);
 const felt={v:2,area:w.area,text:w.text.trim(),why:(w.why||w.fra||"").trim().slice(0,160),hin:w.hin.trim(),plan:w.plan.trim(),targetDate:w.targetDate,steps:w.steps.map(s=>({id:s.id||"s"+gmId(),name:s.name,days:s.days,small:s.small||gmK().li[s.name]||""}))};
 gmMutate(id,it=>{
 Object.assign(it,felt);
+if(felt.area==="okonomi"){if(belop||it.spar)it.spar={maal:belop,inn:(it.spar&&it.spar.inn)||[]};}
 if(ny)Object.assign(it,{by:"me",status:"aktiv",accepted:now,createdAt:now,log:it.log||{}});
 },()=>{
 if(ny)gmTell("Nytt mål",`Jeg har satt meg et mål: «${felt.text}».${felt.why?`\nDerfor: ${felt.why}`:""}`,"mal-nytt-"+id);
@@ -24556,6 +24574,13 @@ return;
 }
 const g=gmGet(S.id);if(!g)return;
 if(k==="ja"){gmMutate(g.id,it=>{it.accepted=it.accepted||now;},()=>gmTell("Sa ja til målet",`Ja, jeg vil dette: «${g.text}».`,"mal-ja-"+g.id));gmPaint();return showProgressToast("Målet ditt er i gang");}
+if(k==="spart"){
+const f=gmRoot().querySelector("#gmBelop"),n=gmTall(f&&f.value),minus=b.dataset.n==="-1";if(!n){if(f)f.focus();return;}
+const s=gmSpar(g),kr=minus?-Math.min(n,s?s.sum:n):n,ny={id:"k"+gmId(),kr:kr,at:mmIso(new Date())},naa=s&&s.sum<s.of&&s.sum+kr>=s.of;if(!kr)return;
+gmMutate(g.id,it=>{it.spar=it.spar||{};const l=Array.isArray(it.spar.inn)?it.spar.inn:[];if(!l.some(x=>x.id===ny.id))it.spar.inn=l.concat(ny);});
+gmPaint(true);return showProgressToast(naa?"Du har nådd sparemålet!":minus?"Beløpet er trukket fra":"Bra! "+gmKr(kr)+" nærmere målet");
+}
+if(k==="sparslett"){gmMutate(g.id,it=>{if(it.spar)it.spar.inn=(it.spar.inn||[]).filter(x=>x.id!==v);});return gmPaint(true);}
 if(k==="kal"){const paa=!g.cal;gmMutate(g.id,it=>{it.cal=paa;});return gmPaint(true);}
 if(k==="rett")return gmEdit(g,Number(b.dataset.q));
 if(k==="feel"){
@@ -24628,6 +24653,11 @@ st.textContent=`
 #gmRoot textarea.gm-stor{font-family:var(--ser);font-size:23px;line-height:1.3;padding:17px 18px;min-height:96px;border-radius:22px}
 .gm-fo{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#gmRoot .gm-fo button{border-radius:99px;background:var(--g2);color:var(--gd);font-size:14.5px;font-weight:600;min-height:44px;padding:9px 16px}#gmRoot .gm-fo button.on{box-shadow:inset 0 0 0 2px var(--g)}
 #gmRoot .gm-fot{position:sticky;bottom:0;background:var(--pap);margin:14px -20px 0;padding:8px 20px 10px}#gmRoot .gm-fot .gm-send{margin:0}
+.gm-krf{position:relative}#gmRoot .gm-krf .gm-inp{padding-right:48px;font-weight:600}.gm-krf span{position:absolute;right:17px;top:0;bottom:0;display:flex;align-items:center;color:var(--mut);font-weight:600}
+#gmRoot .gm-spar{padding:16px 17px 17px}.gm-spt{display:flex;justify-content:space-between;align-items:center;gap:12px}.gm-spt small{display:block;font-size:14px;color:var(--mut)}.gm-spt b{font-weight:600}.gm-spt>span:first-child>b{display:block;font-family:var(--ser);font-size:29px;line-height:1.25}#gmRoot .gm-spar .gm-ring{width:64px;height:64px}#gmRoot .gm-spar .gm-ring b{font-size:14px}
+.gm-spb{height:12px;border-radius:12px;background:#e3e9e3;overflow:hidden;margin:13px 0 10px}.gm-spb i{display:block;height:100%;border-radius:12px;background:var(--g)}#gmRoot .gm-spar p{font-size:15px;line-height:1.45;color:var(--mut)}
+.gm-spi{display:flex;gap:8px;margin-top:14px}#gmRoot .gm-spi .gm-inp{flex:1;min-width:0}#gmRoot .gm-spi button{background:var(--g);color:#fff;border-radius:16px;padding:0 18px;min-height:52px;font-weight:600;flex:none}
+.gm-spl{margin-top:8px;border-top:1px solid var(--line)}.gm-spl div{display:flex;align-items:center;gap:10px;font-size:15px;min-height:46px}.gm-spl span{flex:1;color:var(--mut)}.gm-spl b{font-weight:600}#gmRoot .gm-spl button{width:44px;height:44px;margin-right:-12px;display:grid;place-items:center;color:var(--mut)}#gmRoot .gm-spl .material-icons-round{font-size:18px}
 #gmRoot .gm-mer{font-size:14.5px;font-weight:600;color:var(--mut);margin:4px 3px 9px}#gmRoot .gm-mb{padding:4px 17px}#gmRoot .gm-mb button{display:flex;align-items:center;gap:13px;width:100%;min-height:54px;font-size:15.5px;font-weight:600}#gmRoot .gm-mb button+button{border-top:1px solid var(--line)}#gmRoot .gm-mb span{flex:1}#gmRoot .gm-mb .material-icons-round{color:var(--g)}
 #gmRoot .gm-kal{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;border-top:1px solid var(--line);margin-top:4px}.gm-kal span{flex:1}.gm-kal b{display:block;font-size:15px;font-weight:600}.gm-kal small{font-size:13px;color:var(--mut)}.gm-kal i{width:50px;height:30px;border-radius:30px;background:#b7c9bd;flex:none;position:relative;transition:background .2s}.gm-kal i:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}.gm-kal[aria-checked=true] i{background:var(--g)}.gm-kal[aria-checked=true] i:after{transform:translateX(20px)}
 #gmRoot .gm-inp{width:100%;border:1.5px solid var(--line);border-radius:16px;padding:14px 15px;font:inherit;font-size:17px;line-height:1.45;background:#fff;color:#17302a;margin:0;box-shadow:none}#gmRoot .gm-inp:focus{outline:none;border-color:var(--g)}#gmRoot textarea.gm-inp{resize:none;min-height:84px;display:block}
