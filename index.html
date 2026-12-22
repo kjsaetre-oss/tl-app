@@ -24149,7 +24149,7 @@ closeFavoriteWorkoutsModal();renderWeekBar();renderList();
 showProgressToast("Aktiviteten er slettet");
 });
 }
-function GM_FOR_ALLE(){return false;}
+function GM_FOR_ALLE(){return true;}
 function gmK(){
 return gmK.c||(gmK.c={
 a:{
@@ -24330,7 +24330,8 @@ let l=[];try{l=JSON.parse(localStorage.getItem(gmVentNokkel())||"[]");}catch(e){
 if(it.ans&&it.ans.at>=g.ans.at)return;
 Object.assign(it,{tool:g.tool,v:g.v,text:"",removedAt:it.removedAt||g.removedAt,ans:g.ans});
 }));
-(Array.isArray(l)?l:[]).filter(g=>g&&g.id&&!g.tool).forEach(g=>gmMutate(g.id,it=>{
+(Array.isArray(l)?l:[]).filter(g=>g&&g.id&&!g.tool).forEach(g=>{let nytt=false;gmMutate(g.id,it=>{
+nytt=!it.text;
 const c=it.coachReply,borte=it.removedAt,av=it.removedBy;
 if(it.updatedAt&&it.updatedAt>g.updatedAt){
 it.log=it.log||{};
@@ -24347,7 +24348,7 @@ if(!it.accepted&&g.accepted)Object.assign(it,{accepted:g.accepted,why:g.why,hin:
 return;
 }
 Object.assign(it,g);if(c)it.coachReply=c;if(borte){it.removedAt=borte;it.removedBy=av;}
-}));
+},()=>{if(nytt&&g.by==="me"&&!g.removedAt)gmTellNytt(g.id,g.text,g.why);});});
 }
 async function gmFresh(m){
 try{
@@ -24401,6 +24402,7 @@ const d=gmGet(id);if(d&&d.delt&&!d.delt.ferdig&&!(await gmSynk(id))){clearTimeou
 S.run=false;
 if(!ok)S.timer=setTimeout(gmFlush,20000);
 }
+function gmTellNytt(id,text,why){gmTell("Nytt mål",`Jeg har satt meg et mål: «${text}».${why?`\nDerfor: ${why}`:""}`,"mal-nytt-"+id);}
 function gmTell(title,text,ref){try{sendToCoach("message",title,text,ref+"-"+gmId());}catch(e){}}
 function gmRing(sum,lys){
 const c=2*Math.PI*24,p=sum.of?Math.min(1,sum.done/sum.of):1;
@@ -24631,7 +24633,7 @@ if(felt.area==="okonomi"){if(belop||it.spar)it.spar=Object.assign({},it.spar,{ma
 if(prog)it.prog=Object.assign({start:null,inn:[],slettet:[]},it.prog,prog,pstart!=null?{start:pstart}:{});
 if(ny)Object.assign(it,{by:"me",status:"aktiv",accepted:now,createdAt:now,log:it.log||{}});
 },()=>{
-if(ny)gmTell("Nytt mål",`Jeg har satt meg et mål: «${felt.text}».${felt.why?`\nDerfor: ${felt.why}`:""}`,"mal-nytt-"+id);
+if(ny)gmTellNytt(id,felt.text,felt.why);
 });
 S.w=null;
 S.id=id;S.fjern=false;S.del="";S.view="mal";gmPaint();gmDelKlar();
@@ -24818,7 +24820,8 @@ function vdS(){return vdS.s||(vdS.s={w:null,q:0,link:false,rad:false});}
 function vdItem(){return(data.mainGoals||[]).filter(g=>g&&g.id===VD_ID)[0]||null;}
 function vdAns(){const i=vdItem();return i&&i.ans&&(i.ans.topp||[]).length===3?i.ans:null;}
 function vdVenter(){const i=vdItem(),a=vdAns();return!!(i&&i.givenAt&&(!a||a.at<i.givenAt));}
-function vdAllowed(){return!!getMovementMember().id&&(GM_FOR_ALLE()||!!vdItem()||mmInvite());}
+function VD_FOR_ALLE(){return false;}
+function vdAllowed(){return!!getMovementMember().id&&(VD_FOR_ALLE()||!!vdItem()||mmInvite());}
 const vdFarge=n=>gmStyle({area:["aand","sjel","kropp"][n%3]});
 const vdBilde=n=>gmStyle({area:["aand","sjel","kropp"][n%3]},900);
 function vdDay(){
