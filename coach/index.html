@@ -16371,7 +16371,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         return `<article class="gl-kort" data-gl="${escapeHtml(g.id)}" style="${glArea(g).c}"><div class="gl-f" style="${glPhoto(g, 800)}"><span class="gl-merke">${badge}</span><h4>${escapeHtml(g.text)}</h4></div><div class="gl-in">
           ${g.why ? `<div class="gl-sp">${glIcon('favorite')}<span><small>Derfor vil ${first} dette</small>${escapeHtml(g.why)}</span></div>` : ''}
           ${g.hin && g.plan ? `<div class="gl-sp">${glIcon('alt_route')}<span><small>Plan for tunge dager</small>Når ${escapeHtml(g.hin.charAt(0).toLowerCase() + g.hin.slice(1))}, ${escapeHtml(g.plan)}</span></div>` : ''}
-          ${g.targetDate && !nadd ? `<div class="gl-sp">${glIcon('event')}<span><small>Dere ser på det sammen</small>${glFmt(g.targetDate)}${g.targetDate <= kbLocal(new Date()) ? ' – nå er det tid' : ''}</span></div>` : ''}
+          ${g.targetDate && !nadd ? `<div class="gl-sp">${glIcon('event')}<span><small>Målet skal være nådd</small>${glFmt(g.targetDate)}${g.targetDate <= kbLocal(new Date()) ? ' – datoen er her' : ''}</span></div>` : ''}
           ${steps}${feel}
           ${g.accepted && !nadd ? `<div class="gl-sv"><input class="input" maxlength="240" data-gl-txt value="${escapeHtml(glTyped[g.id] ?? ((g.coachReply && g.coachReply.text) || ''))}" placeholder="Skriv noen ord til ${first}" aria-label="Skriv til ${first}"><button type="button" data-gl-send>${g.coachReply && g.coachReply.text ? 'Oppdater' : 'Send'}</button></div>` : ''}
           <div class="gl-bunn">${nadd ? '' : `<button type="button" class="gl-endre" data-gl-edit>${glIcon('edit')}Endre målet</button>`}<button type="button" data-gl-del>Fjern</button></div></div></article>`;
@@ -16425,6 +16425,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         if(t.id === 'glWhy') d.why = t.value;
         if(t.id === 'glHin') d.hin = t.value;
         if(t.id === 'glPlan') d.plan = t.value;
+        if(t.id === 'glDato'){ d.targetDate = t.value; d.weeks = 0; document.querySelectorAll('#glForm [data-gl-w]').forEach(x => x.classList.remove('on')); }
         if(t.dataset.glS) d.steps[t.dataset.glS].name = t.value;
         glCheck();
       });
@@ -16433,7 +16434,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
     }
     function glOpen(c, g){
       glDraft = g ? { c, id: g.id, by: g.by, area: g.area || (glPt(c) ? 'styrke' : 'kropp'), text: g.text, greeting: g.greeting || '', steps: (g.steps || []).map(s => ({ ...s })), weeks: 0, targetDate: g.targetDate || '', pick: -1, svart: !!g.accepted, why: g.why || '', hin: g.hin || '', plan: g.plan || '' }
-        : { c, id: '', by: 'coach', area: glPt(c) ? 'styrke' : 'kropp', text: '', greeting: '', steps: [], weeks: 4, targetDate: '', pick: -1 };
+        : { c, id: '', by: 'coach', area: glPt(c) ? 'styrke' : 'kropp', text: '', greeting: '', steps: [], weeks: 12, targetDate: '', pick: -1 };
       const m = glModal(); m.style.display = 'flex'; m.setAttribute('aria-hidden', 'false'); glPaint();
     }
     function glClose(){ const m = glModal(); m.style.display = 'none'; m.setAttribute('aria-hidden', 'true'); glDraft = null; }
@@ -16446,13 +16447,14 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         ${d.by === 'coach' ? `<label class="gl-lab" for="glHils">Hilsen til ${first} (valgfritt)</label><input class="input" id="glHils" maxlength="160" value="${escapeHtml(d.greeting)}" placeholder="F.eks. Dette får du til. Vi tar det rolig.">` : ''}
         <span class="gl-lab">Dette gjør ${first} hver uke (valgfritt)</span>${d.steps.map((s, i) => `<div class="gl-steg"><input class="input" maxlength="50" data-gl-s="${i}" value="${escapeHtml(s.name)}" aria-label="Steg ${i + 1}" placeholder="F.eks. Gåtur 20 min"><div class="gl-ant"><button type="button" data-gl-d="${i}" data-n="-1" aria-label="Færre dager">−</button><span>${glDays(s.days)}</span><button type="button" data-gl-d="${i}" data-n="1" aria-label="Flere dager">+</button></div><button type="button" class="gl-bort" data-gl-rm="${i}" aria-label="Fjern steget">${glIcon('close')}</button></div>`).join('')}
         ${d.steps.length < 3 ? `<button type="button" class="gl-legg" data-gl-add>${glIcon('add_circle')}Legg til</button>` : ''}
-        <span class="gl-lab">Når skal dere se på det sammen?${d.id && d.targetDate && !d.weeks ? ` <small>Nå: ${glFmt(d.targetDate)}</small>` : ''}</span><div class="gl-omr">${[2,4,8,12].map(n => `<button type="button" data-gl-w="${n}" class="${d.weeks === n ? 'on' : ''}">${n} uker</button>`).join('')}</div>
+        <span class="gl-lab">Når skal målet være nådd?${d.id && d.targetDate && !d.weeks ? ` <small>Nå: ${glFmt(d.targetDate)}</small>` : ''}</span><div class="gl-omr">${[[4,'4 uker'],[12,'12 uker'],[26,'6 måneder']].map(n => `<button type="button" data-gl-w="${n[0]}" class="${d.weeks === n[0] ? 'on' : ''}">${n[1]}</button>`).join('')}</div>
+        <label class="gl-lab" for="glDato">Eller velg en dato</label><input class="input" type="date" id="glDato" min="${kbLocal(kbAddDays(new Date(), 1))}" value="${d.weeks ? '' : escapeHtml(d.targetDate || '')}">
         ${d.svart ? `<label class="gl-lab" for="glWhy">Hvorfor ${first} vil dette</label><input class="input" id="glWhy" maxlength="160" value="${escapeHtml(d.why)}">
         <label class="gl-lab" for="glHin">Plan for tunge dager</label><input class="input" id="glHin" maxlength="80" value="${escapeHtml(d.hin)}" placeholder="Når dette skjer, f.eks. Jeg er sliten"><input class="input" id="glPlan" maxlength="140" style="margin-top:8px;" value="${escapeHtml(d.plan)}" aria-label="Da gjør kunden dette" placeholder="gjør jeg dette, f.eks. gjør jeg den lille versjonen">` : ''}
         <button type="button" class="gl-send" id="glSend">${d.id ? 'Lagre endringen' : `Gi målet til ${first}`}</button><div class="status" id="glFormStatus"></div>`;
       glCheck();
     }
-    function glCheck(){ const b = document.getElementById('glSend'), d = glDraft; if(b && d) b.disabled = glSaving || !d.text.trim(); /* steg er valgfritt */ }
+    function glCheck(){ const b = document.getElementById('glSend'), d = glDraft; if(b && d) b.disabled = glSaving || !d.text.trim() || !(d.weeks || d.targetDate); /* steg er valgfritt, dato er påkrevd */ }
     async function glClick(e){
       if(e.target.closest('[data-gl-x]')) return glClose();
       const b = e.target.closest('button'), d = glDraft; if(!b || !d || b.disabled) return;

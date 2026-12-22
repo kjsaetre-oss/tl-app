@@ -1067,6 +1067,8 @@ for(var ui=0;ui<7;ui++){uke.push(ds(u0));u0.setDate(u0.getDate()+1);}
 var kan=false;try{kan=localStorage.getItem("tl_mal_ok")==="1";}catch(e){}
 var bg=function(a){return"--o:"+a[1]+";background-image:url('https://images.unsplash.com/"+a[0]+"?auto=format&fit=crop&w=800&q=70')";};
 $("msGoalTxt").textContent=akt.length?akt.length+" mål i gang":"";
+var igjen=function(d){if(!d)return"";var a=new Date(now);a.setHours(12,0,0,0);var n=Math.round((new Date(String(d).slice(0,10)+"T12:00:00")-a)/864e5);
+return n<0?"":n===0?" · i dag":n<14?" · "+n+(n===1?" dag":" dager")+" igjen":" · "+Math.round(n/7)+" uker igjen";};
 var gh=nye.map(function(x){
 var done=0,of=0,rows=(x.steps||[]).map(function(q){
 var l=(x.log||{})[q.id]||{},d=uke.filter(function(y){return l[y]&&l[y]!=="res";}).length,z=uke.filter(function(y){return l[y]==="res";}).length,p="";
@@ -1074,7 +1076,7 @@ done+=Math.min(d,q.days);of+=Math.max(0,q.days-z);
 for(var n=0;n<q.days;n++)p+='<i class="'+(n<d?"on":n<d+z?"r":"")+'"></i>';
 return'<div class="mg-st"><span>'+esc(q.name)+"</span><small>"+(x.accepted?d+" av "+q.days:q.days+(q.days===1?" dag":" dager")+" i uka")+'</small></div><div class="mg-pr">'+p+"</div>";}).join("");
 var c=150.8,r=of?Math.min(1,done/of):1;
-return'<a data-nav class="mg-k" style="--o:'+(AR[x.area]||AR.kropp)[1]+'" href="index.html?mal='+encodeURIComponent(x.id)+'"><div class="mg-f" style="'+bg(AR[x.area]||AR.kropp)+'"><span class="mg-t"><small>'+(x.accepted?"Målet mitt":"Kjetil har et mål til deg")+"</small><b>"+esc(x.text)+"</b></span>"
+return'<a data-nav class="mg-k" style="--o:'+(AR[x.area]||AR.kropp)[1]+'" href="index.html?mal='+encodeURIComponent(x.id)+'"><div class="mg-f" style="'+bg(AR[x.area]||AR.kropp)+'"><span class="mg-t"><small>'+(x.accepted?"Målet mitt"+igjen(x.targetDate):"Kjetil har et mål til deg")+"</small><b>"+esc(x.text)+"</b></span>"
 +(x.accepted&&rows?'<span class="mg-r"><svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="24"/>'+(r?'<circle class="p" cx="29" cy="29" r="24" stroke-dasharray="'+c+'" stroke-dashoffset="'+c*(1-r)+'" transform="rotate(-90 29 29)"/>':"")+"</svg><b>"+(of?done+"/"+of:'<span class="ms">check</span>')+"</b></span>":"")
 +'</div><div class="mg-b">'+(x.why?'<p class="mg-w">«'+esc(x.why)+"»</p>":"")+rows+'<span class="mg-se">'+(x.accepted?"Se og endre målet":"Se målet")+'<span class="ms">arrow_forward</span></span></div></a>';}).join("");
 gh+=gml.slice(0,6).map(function(x){return'<a data-nav class="ms-goal" href="index.html?mal='+encodeURIComponent(x.id)+'"><span class="gi"><span class="ms">flag</span></span><span class="gt">'+esc(x.text)+'</span><span class="ms">chevron_right</span></a>';}).join("");
