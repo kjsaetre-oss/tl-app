@@ -16296,13 +16296,14 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
           kropp: { f:'photo-1790878489625-db6d51077efa', c:'--gl:#b04e2b;--gl2:#fbe9df;--glo:112,44,20' },
           sjel: { f:'photo-1662038271111-5b1c0b4157e8', c:'--gl:#2d6386;--gl2:#e2eef5;--glo:22,62,90' },
           aand: { f:'photo-1552838671-4c793a745d03', c:'--gl:#7b4778;--gl2:#f4e7f2;--glo:78,36,76' },
+          okonomi: { f:'photo-1579621970563-ebec7560ff3e', c:'--gl:#2f6b4a;--gl2:#e4f1e8;--glo:20,58,40' },
           // PT-appen (New project 2/pt_mal.py) har egne områder
           styrke: { f:'photo-1517836357463-d25dfeac3438', c:'--gl:#c23f22;--gl2:#ffe9e3;--glo:60,20,10' },
           kondis: { f:'photo-1571008887538-b36bb32f4571', c:'--gl:#1f6fb0;--gl2:#e2eff9;--glo:10,38,64' },
           kost: { f:'photo-1512621776951-a57141f2eefd', c:'--gl:#23795a;--gl2:#e0f2ea;--glo:10,46,34' },
           sovn: { f:'photo-1662038271111-5b1c0b4157e8', c:'--gl:#5c55b8;--gl2:#ebe9fa;--glo:30,26,74' }
         },
-        omr: [['kropp','Kropp'],['sjel','Sjel'],['aand','Ånd']],
+        omr: [['kropp','Kropp'],['sjel','Sjel'],['aand','Ånd'],['okonomi','Økonomi']],
         omrPt: [['styrke','Styrke'],['kondis','Utholdenhet'],['kost','Kosthold'],['sovn','Søvn']],
         readyPt: [
           ['Bli sterkere', 'styrke', 'Bli sterkere i hele kroppen', [['Styrkeøkt', 3]]],
@@ -16314,7 +16315,9 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
           ['Mer energi', 'kropp', 'Ha mer energi i hverdagen', [['Gåtur 20 min', 3], ['Styrkeøkt', 2]]],
           ['Bli sterkere', 'kropp', 'Bli sterkere i hele kroppen', [['Styrkeøkt', 3], ['Gåtur 20 min', 2]], 'photo-1517836357463-d25dfeac3438'],
           ['Sove bedre', 'sjel', 'Sove bedre om natten', [['Legge bort telefonen kl. 21', 5], ['I seng før kl. 23', 5]]],
-          ['Ro hos Gud', 'aand', 'Finne ro hos Gud hver dag', [['Bønn 5 min', 5], ['Lese i Bibelen', 3]]]
+          ['Ro hos Gud', 'aand', 'Finne ro hos Gud hver dag', [['Bønn 5 min', 5], ['Lese i Bibelen', 3]]],
+          ['Bedre oversikt', 'okonomi', 'Få oversikt over pengene mine', [['Skrive ned utgiftene', 3]], 'photo-1450101499163-c8848c66ca85'],
+          ['Spare fast', 'okonomi', 'Spare et fast beløp hver måned', [['Handle med liste', 2], ['En dag uten småkjøp', 1]]]
         ]
       });
     }
@@ -16505,7 +16508,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
 .gl-bunn{display:flex;gap:4px;margin:6px -8px 0}.gl-bunn button{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#5b6d65;padding:0 8px;min-height:40px;cursor:pointer}.gl-bunn .gl-endre{display:flex;align-items:center;gap:7px;color:var(--gl)}.gl-endre .gl-i{font-size:18px}
 .gl-card{width:min(600px,100%);padding:26px}.gl-card h3{font-size:28px;color:#17302a}.gl-valg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gl-valg .gl-f{height:98px;border-radius:17px;padding:13px 14px;font-size:19px;cursor:pointer}.gl-valg .on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--gl)}
 .gl-lab{display:block;font-size:14px;font-weight:600;margin:19px 0 8px;color:#17302a}.gl-lab small{font-weight:500;color:#5b6d65}
-.gl-omr{display:flex;gap:8px;flex-wrap:wrap}.gl-omr button{flex:1;min-width:72px;border:1.5px solid #e2e5dd;background:#fff;border-radius:13px;min-height:44px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;color:#17302a}.gl-omr .on{background:var(--gl2);border-color:var(--gl);color:var(--gl)}
+.gl-omr{display:flex;gap:8px;flex-wrap:wrap}.gl-omr button{flex:1 1 auto;min-width:60px;padding:0 6px;border:1.5px solid #e2e5dd;background:#fff;border-radius:13px;min-height:44px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;color:#17302a}.gl-omr .on{background:var(--gl2);border-color:var(--gl);color:var(--gl)}
 .gl-steg{display:flex;align-items:center;gap:8px;margin-bottom:8px}.gl-steg .input{flex:1;min-width:0}.gl-ant{display:flex;align-items:center;border:1.5px solid #e2e5dd;border-radius:13px;background:#fff}.gl-ant button,.gl-bort{border:0;background:none;width:38px;height:44px;font:inherit;font-size:20px;font-weight:600;color:var(--gl);cursor:pointer}.gl-ant span{min-width:58px;text-align:center;font-size:14px;font-weight:600}.gl-bort{color:#7d8b84}
 .gl-legg{border:0;background:none;color:var(--gl);font:inherit;font-weight:600;display:flex;align-items:center;gap:7px;min-height:44px;cursor:pointer;padding:0}.gl-send{width:100%;min-height:56px;border-radius:17px;font-size:17px;margin-top:22px;background:var(--gl)}.gl-send:disabled{opacity:.35;cursor:default}
 .gl-gammel{border:0;background:none;color:#5b6d65;font:inherit;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;min-height:40px;padding:0}
