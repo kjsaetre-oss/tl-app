@@ -6812,11 +6812,11 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
       const partner = partnerCustomerOf(c);
       if (partner) {
         el.innerHTML = `<div style="${box}"><strong>💞 Partner: ${escapeHtml(partner.name || 'Kunde')}</strong>
-          <small style="color:#6b5a4b;line-height:1.45;">${escapeHtml(c.name || 'Kunden')} og ${escapeHtml(partner.name || 'partneren')} kan dele måltider i vanekalenderen («💞 Del med …» på en rett). Måltidsplaner du lager, sendes til begge hvis du lar partneren stå avkrysset.</small>
+          <small style="color:#6b5a4b;line-height:1.45;">${escapeHtml(c.name || 'Kunden')} og ${escapeHtml(partner.name || 'partneren')} kan dele måltider i vanekalenderen («💞 Del med …» på en rett) og mål i den nye appen («Del målet med …»). Måltidsplaner du lager, sendes til begge hvis du lar partneren stå avkrysset.</small>
           <div><button type="button" class="btn" id="ptUnlinkBtn">Koble fra</button></div>
           <div class="status" id="ptStatus" style="min-height:0;margin-top:0;"></div></div>`;
         document.getElementById('ptUnlinkBtn').addEventListener('click', async () => {
-          if (!confirm(`Koble fra ${c.name} og ${partner.name}? De kan ikke dele måltider lenger. Retter som allerede er delt, blir liggende.`)) return;
+          if (!confirm(`Koble fra ${c.name} og ${partner.name}? De kan ikke dele måltider og mål lenger. Retter og mål som allerede er delt, blir liggende hos begge.`)) return;
           const st = document.getElementById('ptStatus');
           setStatus(st, 'Kobler fra …', false, true);
           const { error } = await sb.rpc('tl_coach_unlink_member', { p_member_id: getMemberId(c) });
@@ -6830,7 +6830,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
         .filter(x => x.id !== c.id && getMemberId(x) && getMemberId(x) !== getMemberId(c) && getCustomerGroup(x) !== 'inaktiv')
         .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'no'));
       el.innerHTML = `<div style="${box}"><strong>💞 Partner</strong>
-        <small style="color:#6b5a4b;line-height:1.45;">Koble ${escapeHtml(c.name || 'kunden')} sammen med en annen kunde (f.eks. ektefelle), så kan de dele måltider i vanekalenderen. Gjør det bare når begge har bedt om det.</small>
+        <small style="color:#6b5a4b;line-height:1.45;">Koble ${escapeHtml(c.name || 'kunden')} sammen med en annen kunde (f.eks. ektefelle), så kan de dele måltider og mål. Gjør det bare når begge har bedt om det.</small>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <select id="ptSelect" style="flex:1;min-width:180px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;">
             <option value="">Velg kunde …</option>
@@ -16352,7 +16352,9 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       let st = row && row.state_json; if(typeof st === 'string') st = JSON.parse(st);
       const list = st && Array.isArray(st.mainGoals) ? st.mainGoals : [];
       const item = JSON.parse(JSON.stringify(list.find(g => g && g.id === id) || { id }));
+      const felles = g => JSON.stringify([g.text || '', g.area || '', g.targetDate || '', (g.spar && g.spar.maal) || 0]), for_ = felles(item);
       fn(item); item.updatedAt = new Date().toISOString();
+      if(item.delt && felles(item) !== for_) item.deltAt = item.updatedAt; // delt mål: endringen går videre til partneren neste gang en av dem åpner appen
       const res = await sb.rpc('upsert_movement_plan_list_item', { p_member_id: mid, p_member_name: (row && row.member_name) || c.name || '', p_field: 'mainGoals', p_item: item });
       if(res.error) throw res.error;
       const next = list.some(g => g && g.id === id) ? list.map(g => g && g.id === id ? item : g) : list.concat(item);
@@ -16368,7 +16370,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       const cards = list.map(g => {
         const nadd = g.status === 'nådd';
         const badge = nadd ? glIcon('star') + 'Målet er nådd' : !g.accepted ? (g.talk ? glIcon('forum') + `${first} vil snakke om det først` : glIcon('schedule') + `Venter på ${first}`)
-          : g.by === 'coach' ? glIcon('check_circle') + `${first} har sagt ja` : glIcon('person') + `${first} har satt målet selv`;
+          : g.by === 'coach' || g.by === 'partner' ? glIcon('check_circle') + `${first} har sagt ja` : glIcon('person') + `${first} har satt målet selv`;
         const steps = (g.steps || []).map(s => {
           const l = (g.log && g.log[s.id]) || {}, done = week.filter(d => l[d] && l[d] !== 'res').length, res = week.filter(d => l[d] === 'res').length, lit = week.filter(d => l[d] === 'lit').length;
           return `<div class="gl-st"><span>${escapeHtml(s.name)}</span><span>${g.accepted && !nadd ? `${done} av ${s.days} denne uka${lit ? ` (${lit} liten)` : ''}` : glDays(s.days) + ' i uka'}</span></div>${g.accepted && !nadd ? `<div class="gl-pr">${Array.from({ length: s.days }, (_, n) => `<i class="${n < done ? 'on' : n < done + res ? 'r' : ''}"></i>`).join('')}</div>` : ''}`;
@@ -16378,6 +16380,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
           ${g.why ? `<div class="gl-sp">${glIcon('favorite')}<span><small>Derfor vil ${first} dette</small>${escapeHtml(g.why)}</span></div>` : ''}
           ${g.hin && g.plan ? `<div class="gl-sp">${glIcon('alt_route')}<span><small>Plan for tunge dager</small>Når ${escapeHtml(g.hin.charAt(0).toLowerCase() + g.hin.slice(1))}, ${escapeHtml(g.plan)}</span></div>` : ''}
           ${g.targetDate && !nadd ? `<div class="gl-sp">${glIcon('event')}<span><small>Målet skal være nådd</small>${glFmt(g.targetDate)}${g.targetDate <= kbLocal(new Date()) ? ' – datoen er her' : ''}</span></div>` : ''}
+          ${g.delt && !g.delt.av && !g.delt.ferdig ? `<div class="gl-sp">${glIcon('group')}<span><small>Delt mål</small>${g.by === 'partner' && !g.accepted ? `${escapeHtml(g.delt.med || 'Partneren')} har spurt ${first}` : g.delt.ja ? `Sammen med ${escapeHtml(g.delt.med || 'partneren')}` : `Venter på ${escapeHtml(g.delt.med || 'partneren')}`}</span></div>` : ''}
           ${glSparHtml(g)}${steps}${feel}
           ${g.accepted && !nadd ? `<div class="gl-sv"><input class="input" maxlength="240" data-gl-txt value="${escapeHtml(glTyped[g.id] ?? ((g.coachReply && g.coachReply.text) || ''))}" placeholder="Skriv noen ord til ${first}" aria-label="Skriv til ${first}"><button type="button" data-gl-send>${g.coachReply && g.coachReply.text ? 'Oppdater' : 'Send'}</button></div>` : ''}
           <div class="gl-bunn">${nadd ? '' : `<button type="button" class="gl-endre" data-gl-edit>${glIcon('edit')}Endre målet</button>`}<button type="button" data-gl-del>Fjern</button></div></div></article>`;
@@ -16488,7 +16491,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         await glMutate(d.c, d.id || 'mg2-' + rnd(), it => {
           Object.assign(it, { v: 2, area: d.area, text: d.text.trim(), steps, targetDate: target });
           if(d.svart) Object.assign(it, { why: d.why.trim(), hin: d.hin.trim(), plan: d.plan.trim() });
-          if(d.area === 'okonomi'){ const kr = Math.min(999999999, Number(String(d.spar || '').replace(/[^0-9]/g, '')) || 0); if(kr || it.spar) it.spar = { maal: kr, inn: (it.spar && it.spar.inn) || [] }; }
+          if(d.area === 'okonomi'){ const kr = Math.min(999999999, Number(String(d.spar || '').replace(/[^0-9]/g, '')) || 0); if(kr || it.spar) it.spar = Object.assign({}, it.spar, { maal: kr, inn: (it.spar && it.spar.inn) || [] }); }
           if(d.by === 'coach') it.greeting = d.greeting.trim();
           if(!d.id) Object.assign(it, { by: 'coach', status: 'aktiv', accepted: '', why: '', hin: '', plan: '', log: {}, createdAt: now });
         });
