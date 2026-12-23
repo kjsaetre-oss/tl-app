@@ -967,7 +967,8 @@ body.tl-own { background: #f6f5f1; }
 .va-alle[aria-checked=true] i { background: #2f5d46; } .va-alle[aria-checked=true] i::after { left: 23px; }
 .va-k li .ms { width: 42px; flex: none; text-align: center; font-size: 20px; color: #2f5d46; } .va-k li.gjort .ms { color: #2f8a5b; }
 .va-k li span.t { flex: 1; min-width: 0; overflow-wrap: anywhere; } .va-k li small { flex: none; font-size: 13px; line-height: 21px; color: #76827b; }
-.va-s { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-top: 1px solid #eef0ec; color: #2f5d46; font: 600 15px Inter, sans-serif; text-decoration: none; } .va-s .ms { font-size: 19px; }
+.va-bunn { display: flex; border-top: 1px solid #eef0ec; } .va-s { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 8px; border: 0; background: none; color: #2f5d46; font: 600 15px Inter, sans-serif; text-decoration: none; cursor: pointer; } .va-s + .va-s { border-left: 1px solid #eef0ec; } .va-s .ms { font-size: 19px; }
+.va-lalle { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: 10px 0 -44px auto; padding: 0 8px; border: 0; background: none; color: #2f5d46; font: 600 14.5px Inter, sans-serif; cursor: pointer; position: relative; } .va-lalle .ms { font-size: 19px; }
 .va-tom { text-align: center; padding: 44px 20px; color: #5d6b63; font: 400 15.5px/1.5 Inter, sans-serif; } .va-tom .ms { display: block; font-size: 40px; color: #a9bcb1; margin-bottom: 10px; }
 .va-fot { margin: 18px 6px 90px; font: 400 14px/1.5 Inter, sans-serif; color: #5d6b63; text-align: center; } .va-fot a { color: #2f5d46; font-weight: 600; }
 </style><!-- tl-zoom-av: ingen zoom i appen (2026-12-16) -->
@@ -1012,12 +1013,14 @@ if(n<=0)return"I dag";if(n===1)return"I går";
 var s=b.toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"});return s.charAt(0).toUpperCase()+s.slice(1);
 }
 function tegn(){
-ch.innerHTML=[["alle","Alle"],["gjort","Gjort"],["annet","Skrevet"]].map(function(c){return'<button type="button" data-f="'+c[0]+'" aria-pressed="'+(filter===c[0])+'">'+c[1]+"</button>";}).join("");
+ch.innerHTML=[["alle","Alle"],["gjort","Gjort"],["annet","Skrevet"],["lukket","Lukket"]].map(function(c){return'<button type="button" data-f="'+c[0]+'" aria-pressed="'+(filter===c[0])+'">'+c[1]+"</button>";}).join("");
 var dager=[],D={};
-L.filter(function(x){return filter==="alle"||(filter==="gjort")===(x.kind==="gjort");}).forEach(function(x){
+var lk=lukket();
+L.filter(function(x){return!!lk[x.id]===(filter==="lukket");}).filter(function(x){return filter==="alle"||filter==="lukket"||(filter==="gjort")===(x.kind==="gjort");}).forEach(function(x){
 var d=new Date(x.at),dk=d.toDateString(),gr=D[dk];if(!gr){gr=D[dk]={d:d,k:[],m:{}};dager.push(gr);}
 var felles=x.kind==="ny"||x.kind==="fellesskap"||x.kind==="annet",navn=x.kind==="ny"?"Ny kunde":(x.name||"Varsel"),kk=navn.toLowerCase(),g=gr.m[kk];
-if(!g){g=gr.m[kk]={navn:navn,felles:felles,r:[],ny:0,har:{}};gr.k.push(g);}
+if(!g){g=gr.m[kk]={navn:navn,felles:felles,r:[],ny:0,har:{},ids:[]};gr.k.push(g);}
+g.ids.push(x.id);
 if(x.id>sett&&!x.uten_tid)g.ny++;
 (x.kind==="gjort"?String(x.body).split(" · "):[x.body||"Ny melding"]).forEach(function(t){
 if(x.kind==="gjort"){if(g.har[t])return;g.har[t]=1;}
@@ -1026,13 +1029,14 @@ var inn='<span class="ms">'+(IK[x.kind]||IK.annet)+'</span><span class="t">'+esc
 g.r.push('<li class="'+esc(x.kind)+'">'+(felles?"<div>"+inn+"</div>":'<a href="index.html?samtaler='+kode(navn)+(x.kind==="gjort"?"&amp;svar="+kode(t):"")+esc(hx)+'" aria-label="Svar på '+esc(t)+'">'+inn+'<span class="ms sv">reply</span></a>')+"</li>");
 });
 });
-box.innerHTML=dager.length?dager.map(function(gr){
+box.innerHTML=dager.length?(filter==="lukket"?"":'<button type="button" class="va-lalle" data-lukkalle><span class="ms">done_all</span>Lukk alle</button>')+dager.map(function(gr){
 return'<h2 class="va-dag">'+dagNavn(gr.d)+"</h2>"+gr.k.map(function(g){
 var u=g.felles?(g.navn==="Fellesskap"?"forum.html"+hx:""):"index.html?samtaler="+kode(g.navn)+hx;
-return'<section class="va-k"><div class="va-h"><span class="av" style="background:'+(window.tlAvBg?window.tlAvBg(g.navn):"")+'">'+esc(ini(g.navn))+"</span><b>"+esc(g.navn)+"</b>"+(g.ny?'<span class="ny">Nytt</span>':"")+"</div><ul>"+g.r.join("")+"</ul>"+
-(u?'<a class="va-s" href="'+esc(u)+'"><span class="ms">'+(g.felles?"groups":"chat_bubble_outline")+"</span>"+(g.felles?"Åpne Fellesskap":"Skriv til "+esc(g.navn.split(" ")[0]))+"</a>":"")+"</section>";
+return'<section class="va-k"><div class="va-h"><span class="av" style="background:'+(window.tlAvBg?window.tlAvBg(g.navn):"")+'">'+esc(ini(g.navn))+"</span><b>"+esc(g.navn)+"</b>"+(g.ny?'<span class="ny">Nytt</span>':"")+"</div><ul>"+g.r.join("")+"</ul>"+'<div class="va-bunn">'+
+(u?'<a class="va-s" href="'+esc(u)+'"><span class="ms">'+(g.felles?"groups":"chat_bubble_outline")+"</span>"+(g.felles?"Åpne Fellesskap":"Skriv til "+esc(g.navn.split(" ")[0]))+"</a>":"")+
+'<button type="button" class="va-s" data-lukk="'+g.ids.join(",")+'"><span class="ms">'+(filter==="lukket"?"undo":"done")+"</span>"+(filter==="lukket"?"Hent tilbake":"Lukk")+"</button></div></section>";
 }).join("");
-}).join(""):'<p class="va-tom"><span class="ms">notifications_none</span>'+(ferdig?(L.length?"Ingenting her de siste 30 dagene.":"Ingen varsler ennå. Alt du får varsel om, blir liggende her."):"Får ikke hentet varslene nå. Prøver igjen …")+"</p>";
+}).join(""):'<p class="va-tom"><span class="ms">notifications_none</span>'+(ferdig?(filter==="lukket"?"Du har ikke lukket noe.":L.length?"Ingenting nytt her.":"Ingen varsler ennå. Alt du får varsel om, blir liggende her."):"Får ikke hentet varslene nå. Prøver igjen …")+"</p>";
 }
 function hent(){
 if(document.hidden)return;
@@ -1043,6 +1047,16 @@ L=Array.isArray(l)?l:[];ferdig=true;tegn();
 var m=L.reduce(function(a,x){return Math.max(a,x.id);},0);try{if(m>(+localStorage.getItem("tl_varsler_sett")||0))localStorage.setItem("tl_varsler_sett",String(m));}catch(e){}
 }).catch(function(){if(!ferdig)tegn();});
 }
+function lukket(){try{return JSON.parse(localStorage.getItem("tl_varsler_lukket")||"{}")||{};}catch(e){return{};}}
+box.addEventListener("click",function(e){
+var b=e.target.closest("[data-lukk],[data-lukkalle]");if(!b)return;
+var lk=lukket(),ids=[],min=L.reduce(function(a,x){return Math.min(a,x.id);},Infinity);
+(b.hasAttribute("data-lukkalle")?box.querySelectorAll("[data-lukk]"):[b]).forEach(function(k){ids=ids.concat(k.getAttribute("data-lukk").split(","));});
+ids.forEach(function(i){if(filter==="lukket")delete lk[i];else lk[i]=1;});
+Object.keys(lk).forEach(function(i){if(+i<min)delete lk[i];});
+try{localStorage.setItem("tl_varsler_lukket",JSON.stringify(lk));}catch(x){}
+tegn();
+});
 ch.addEventListener("click",function(e){var b=e.target.closest("[data-f]");if(b){filter=b.getAttribute("data-f");tegn();}});
 var al=document.getElementById("vaAlle"),alPaa=false;
 function alle(on){
