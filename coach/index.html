@@ -16327,7 +16327,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
     function glK(){
       return glK.c || (glK.c = {
         area: {
-          kropp: { f:'photo-1790878489625-db6d51077efa', c:'--gl:#b04e2b;--gl2:#fbe9df;--glo:112,44,20' },
+          kropp: { f:'photo-1790878489625-db6d51077efa', c:'--gl:#a26100;--gl2:#fef0d2;--glo:104,62,4' },
           sjel: { f:'photo-1662038271111-5b1c0b4157e8', c:'--gl:#2d6386;--gl2:#e2eef5;--glo:22,62,90' },
           aand: { f:'photo-1552838671-4c793a745d03', c:'--gl:#7b4778;--gl2:#f4e7f2;--glo:78,36,76' },
           okonomi: { f:'photo-1579621970563-ebec7560ff3e', c:'--gl:#2f6b4a;--gl2:#e4f1e8;--glo:20,58,40' },
@@ -16373,6 +16373,21 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       const s = !sk && p.start != null && p.start !== '' ? Number(p.start) : inn.length ? Number(inn[0].n) : null, sist = inn[inn.length - 1], n = sist ? Number(sist.n) : s;
       const f = n == null ? 0 : Math.max(0, Math.min(1, s > m ? (s - n) / (s - m) : m ? n / m : 0)), pst = Math.floor(f * 100 + 1e-6), t = v => v.toLocaleString('nb-NO', { maximumFractionDigits: 2 }) + (!sk && p.enhet ? ' ' + p.enhet : '');
       return `<div class="gl-st"><span>${sk ? 'Hvor nær målet (1–10)' : 'Målet er ' + escapeHtml(t(m))}</span><span>${n == null ? 'Ikke fylt ut ennå' : (sk ? n + ' av 10' : 'Nå ' + escapeHtml(t(n))) + (sist ? ` (${glFmt(sist.at)})` : '')}</span></div><div class="gl-pr" style="gap:0">${pst ? `<i class="on" style="flex:0 0 ${pst}%"></i>` : ''}${pst < 100 ? '<i></i>' : ''}</div>`;
+    }
+    // Tempoet (samme regning som gmTakt i helse/mal-app.js): når kunden er framme om det går som de siste åtte ukene
+    function glTaktHtml(g){
+      if(!g.accepted || g.status === 'nådd') return '';
+      const D = 864e5, iso = v => { v = String(v || ''); return v.length > 10 ? kbLocal(new Date(v)) : v.slice(0, 10); }, T = v => new Date(iso(v) + 'T12:00:00').getTime(), idag = T(kbLocal(new Date()));
+      const spar = g.area === 'okonomi' && g.spar && Number(g.spar.maal) > 0, p = g.prog, ut = {}; let M, sum = 0;
+      if(spar){ M = Number(g.spar.maal); (g.spar.inn || []).filter(x => x && Number(x.kr)).sort((a, b) => String(a.at).localeCompare(String(b.at))).forEach(x => { sum += Number(x.kr); ut[T(x.at)] = Math.max(0, sum); }); }
+      else if(p && p.type === 'tall'){ M = Number(p.maal) || 0; if(p.start != null && p.start !== '') ut[T(g.accepted)] = Number(p.start); (p.inn || []).filter(x => x && x.y === 'tall' && isFinite(Number(x.n))).sort((a, b) => String(a.at).localeCompare(String(b.at))).forEach(x => { ut[T(x.at)] = Number(x.n); }); }
+      else return '';
+      const P = Object.keys(ut).map(k => ({ t: Number(k), v: ut[k] })).filter(x => x.t > 0).sort((a, b) => a.t - b.t); if(!P.length) return '';
+      const siste = spar ? { t: idag, v: P[P.length - 1].v } : P[P.length - 1], for_ = P.filter(x => x.t < siste.t), p0 = for_.filter(x => x.t >= siste.t - 56 * D)[0] || for_[for_.length - 1];
+      if(!p0 || idag - siste.t > 21 * D) return '';
+      const dager = Math.round((siste.t - p0.t) / D), fart = (siste.v - p0.v) / dager; if(dager < (spar ? 14 : 7) || !(fart * (M - siste.v) > 0)) return '';
+      const n = Math.ceil((M - siste.v) / fart - 1e-9), t = siste.t + n * D; if(n > 730 || t <= idag) return '';
+      return `<div class="gl-sp">${glIcon('trending_up')}<span><small>I dette tempoet</small>Framme rundt ${glFmt(kbLocal(new Date(t)))}${g.targetDate && t > T(g.targetDate) + 7 * D ? ' – etter datoen' : ''}</span></div>`;
     }
     function glIcon(n){ return `<i class="gl-i" aria-hidden="true">${n}</i>`; }
     function glDays(n){ return n + (n === 1 ? ' dag' : ' dager'); }
@@ -16423,7 +16438,8 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
           ${g.hin && g.plan ? `<div class="gl-sp">${glIcon('alt_route')}<span><small>Plan for tunge dager</small>Når ${escapeHtml(g.hin.charAt(0).toLowerCase() + g.hin.slice(1))}, ${escapeHtml(g.plan)}</span></div>` : ''}
           ${g.targetDate && !nadd ? `<div class="gl-sp">${glIcon('event')}<span><small>Målet skal være nådd</small>${glFmt(g.targetDate)}${g.targetDate <= kbLocal(new Date()) ? ' – datoen er her' : ''}</span></div>` : ''}
           ${g.delt && !g.delt.av && !g.delt.ferdig ? `<div class="gl-sp">${glIcon('group')}<span><small>Delt mål</small>${g.by === 'partner' && !g.accepted ? `${escapeHtml(g.delt.med || 'Partneren')} har spurt ${first}` : g.delt.ja ? `Sammen med ${escapeHtml(g.delt.med || 'partneren')}` : `Venter på ${escapeHtml(g.delt.med || 'partneren')}`}</span></div>` : ''}
-          ${glSparHtml(g)}${glProgHtml(g)}${steps}${feel}
+          ${nadd && g.reachedAt ? `<div class="gl-sp">${glIcon('star')}<span><small>Nådd</small>${glFmt(g.reachedAt)}</span></div>` : ''}${nadd && g.bak && g.bak.hjalp ? `<div class="gl-sp">${glIcon('lightbulb')}<span><small>Dette hjalp ${first} mest</small>${escapeHtml(g.bak.hjalp)}</span></div>` : ''}
+          ${glSparHtml(g)}${glProgHtml(g)}${glTaktHtml(g)}${steps}${feel}
           ${g.accepted && !nadd ? `<div class="gl-sv"><input class="input" maxlength="240" data-gl-txt value="${escapeHtml(glTyped[g.id] ?? ((g.coachReply && g.coachReply.text) || ''))}" placeholder="Skriv noen ord til ${first}" aria-label="Skriv til ${first}"><button type="button" data-gl-send>${g.coachReply && g.coachReply.text ? 'Oppdater' : 'Send'}</button></div>` : ''}
           <div class="gl-bunn">${nadd ? '' : `<button type="button" class="gl-endre" data-gl-edit>${glIcon('edit')}Endre målet</button>`}<button type="button" data-gl-del>Fjern</button></div></div></article>`;
       }).join('');
@@ -16532,7 +16548,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       const target = d.weeks ? kbLocal(kbAddDays(new Date(), d.weeks * 7)) : d.targetDate;
       glSaving = true; glCheck(); setStatus(document.getElementById('glFormStatus'), 'Lagrer ...');
       try{
-        await glMutate(d.c, d.id || 'mg2-' + rnd(), it => {
+        const lagret = await glMutate(d.c, d.id || 'mg2-' + rnd(), it => {
           Object.assign(it, { v: 2, area: d.area, text: d.text.trim(), steps, targetDate: target });
           if(d.svart) Object.assign(it, { why: d.why.trim(), hin: d.hin.trim(), plan: d.plan.trim() });
           if(d.area === 'okonomi'){ const kr = Math.min(999999999, Number(String(d.spar || '').replace(/[^0-9]/g, '')) || 0); if(kr || it.spar) it.spar = Object.assign({}, it.spar, { maal: kr, inn: (it.spar && it.spar.inn) || [] }); }
@@ -16545,6 +16561,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
           if(!d.id) Object.assign(it, { by: 'coach', status: 'aktiv', accepted: '', why: '', hin: '', plan: '', log: {}, createdAt: now });
         });
         glSaving = false; const c = d.c, ny = !d.id;
+        if(ny) Promise.resolve(sb.rpc('tl_goal_notify', { p_member_id: getMemberId(c), p_goal_id: lagret.id })).catch(() => {}); // varsel på telefonen, når kunden har slått det på (maal-varsler.sql)
         if(glDraft === d) glClose();
         if(getSelectedCustomer() === c){ renderKundebilde(); showSaved(document.getElementById('glStatus'), ny ? `✓ Målet er gitt til ${c.name}` : '✓ Lagret'); }
       }catch(err){ glSaving = false; glCheck(); setStatus(document.getElementById('glFormStatus'), 'Kunne ikke lagre: ' + (err?.message || err), true); }
