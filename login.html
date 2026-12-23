@@ -18,6 +18,13 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tro &amp; Livsstil">
+<meta property="og:title" content="Tro &amp; Livsstil – appen">
+<meta property="og:description" content="Inspirasjon til tro, helse og gode vaner i hverdagen.">
+<meta property="og:url" content="https://app.tro-og-livsstil.no/">
+<meta property="og:image" content="https://tro-og-livsstil.no/bilder/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <style>
@@ -76,7 +83,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 </script>
 </head>
 <body style="background-image:linear-gradient(180deg,rgba(10,22,16,.30),rgba(10,22,16,.80)),url('bilder/m-c313f9cd4d0f.jpg')">
-<header class="lg-top"><div class="lg-mark">✝</div><h1>Tro &amp; Livsstil</h1><p>Et målrettet liv</p></header><main class="lg-box"><section id="lgMail" hidden><h2 id="lgMailH">Velkommen</h2><p id="lgMailP">Logg inn med e-posten din. Du får en kode – ingen passord å huske.</p><label for="lgEmail">E-post</label><input id="lgEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="navn@eksempel.no"><button class="lg-btn" id="lgSend" type="button">Fortsett</button></section><section id="lgCode" hidden><h2>Sjekk e-posten din</h2><p>Vi sendte en kode til <b id="lgTo"></b>. Finner du den ikke, se i søppelposten.</p><label for="lgCodeIn">Kode</label><input id="lgCodeIn" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······"><button class="lg-btn" id="lgGo" type="button">Logg inn</button><div class="lg-row"><button class="lg-link" id="lgBack" type="button">← Bytt e-post</button><button class="lg-link" id="lgAgain" type="button">Send ny kode</button></div></section><section id="lgName" hidden><h2>Hyggelig å se deg 🌿</h2><p>Fortell litt om deg selv, så er du i gang.</p><div class="lg-two"><div><label for="lgFirst">Fornavn</label><input id="lgFirst" autocomplete="given-name" autocapitalize="words" maxlength="60"></div><div><label for="lgLast">Etternavn</label><input id="lgLast" autocomplete="family-name" autocapitalize="words" maxlength="60"></div></div><label for="lgPhone" style="margin-top:14px">Telefonnummer</label><input id="lgPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="000 00 000"><button class="lg-btn" id="lgNameGo" type="button">Kom i gang</button></section><section id="lgOff" hidden><h2>Velkommen</h2><p>Appen åpnes med lenken du har fått fra Kjetil. Spør ham om å få lenken på nytt.</p></section><div class="lg-msg" id="lgMsg" role="status"></div></main>
+<header class="lg-top"><div class="lg-mark">✝</div><h1>Tro &amp; Livsstil</h1><p>Et målrettet liv</p></header><main class="lg-box"><section id="lgMail" hidden><h2 id="lgMailH">Velkommen</h2><p id="lgMailP">Skriv inn e-posten din, også om du er ny her. Du får en kode – ingen passord å huske.</p><label for="lgEmail">E-post</label><input id="lgEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="navn@eksempel.no"><button class="lg-btn" id="lgSend" type="button">Fortsett</button></section><section id="lgCode" hidden><h2>Sjekk e-posten din</h2><p>Vi sendte en kode til <b id="lgTo"></b>. Finner du den ikke, se i søppelposten.</p><label for="lgCodeIn">Kode</label><input id="lgCodeIn" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······"><button class="lg-btn" id="lgGo" type="button">Logg inn</button><div class="lg-row"><button class="lg-link" id="lgBack" type="button">← Bytt e-post</button><button class="lg-link" id="lgAgain" type="button">Send ny kode</button></div></section><section id="lgName" hidden><h2>Hyggelig å se deg 🌿</h2><p>Fortell litt om deg selv, så er du i gang.</p><div class="lg-two"><div><label for="lgFirst">Fornavn</label><input id="lgFirst" autocomplete="given-name" autocapitalize="words" maxlength="60"></div><div><label for="lgLast">Etternavn</label><input id="lgLast" autocomplete="family-name" autocapitalize="words" maxlength="60"></div></div><label for="lgPhone" style="margin-top:14px">Telefonnummer</label><input id="lgPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="000 00 000"><button class="lg-btn" id="lgNameGo" type="button">Kom i gang</button></section><section id="lgOff" hidden><h2>Velkommen</h2><p>Appen åpnes med lenken du har fått fra Kjetil. Spør ham om å få lenken på nytt.</p></section><div class="lg-msg" id="lgMsg" role="status"></div></main>
 <script>
 (function(){
 var U="https://cpqbdorxilssxylkqdkt.supabase.co",K="sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd",$=function(id){return document.getElementById(id);};
@@ -147,6 +154,112 @@ $("lgCodeIn").onkeydown=function(e){if(e.key==="Enter")verify();};
 $("lgAgain").onclick=function(){$("lgEmail").value=email;msg("");sendCode();};
 $("lgBack").onclick=function(){msg("");show("lgMail");};
 $("lgNameGo").onclick=saveName;$("lgPhone").onkeydown=function(e){if(e.key==="Enter")saveName();};
+})();
+</script><style>
+.tl-inst { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 84px); z-index: 8900; background: #fff; color: #1d1a22;
+border-radius: 14px; padding: 16px 16px 14px; box-shadow: 0 18px 48px -14px rgba(20,30,24,.45), 0 0 0 1px rgba(31,58,46,.08);
+font-family: Inter, -apple-system, sans-serif; transform: translateY(130%); opacity: 0; transition: transform .35s cubic-bezier(.2,.9,.3,1.1), opacity .25s; }
+.tl-inst.show { transform: none; opacity: 1; }
+.tl-inst-top { display: flex; align-items: center; gap: 12px; }
+.tl-inst-top img { width: 46px; height: 46px; border-radius: 11px; flex: none; }
+.tl-inst-top b { display: block; font-size: 16px; } .tl-inst-top small { color: #5d6b63; font-size: 13.5px; }
+.tl-inst-x { margin-left: auto; align-self: flex-start; border: 0; background: none; font-size: 20px; color: #7b8580; width: 34px; height: 34px; cursor: pointer; }
+.tl-inst ol { margin: 12px 0 2px; padding: 0; list-style: none; counter-reset: s; }
+.tl-inst li { counter-increment: s; display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.35; padding: 6px 0; }
+.tl-inst li::before { content: counter(s); flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1f3a2e; color: #fff; font: 700 13px/24px Inter, sans-serif; text-align: center; }
+.tl-inst .ic { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #eef3f0; vertical-align: middle; }
+.tl-arrow { position: fixed; z-index: 8950; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 4px;
+font: 800 13px/1.2 Inter, sans-serif; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6); opacity: 0; transition: opacity .3s; }
+.tl-arrow.show { opacity: 1; }
+.tl-arrow svg { width: 50px; height: 50px; padding: 10px; box-sizing: border-box; background: #1f3a2e; border-radius: 50%; box-shadow: 0 0 0 3px #fff, 0 6px 16px rgba(0,0,0,.4); }
+.tl-arrow span { background: #1f3a2e; padding: 5px 10px; border-radius: 99px; text-shadow: none; box-shadow: 0 4px 12px rgba(0,0,0,.3); white-space: nowrap; }
+.tl-arrow.up { top: calc(env(safe-area-inset-top) + 4px); right: 10px; align-items: flex-end; }
+.tl-arrow.up svg { animation: tlArUp 1s ease-in-out infinite; margin-right: 4px; }
+.tl-arrow.down { bottom: calc(env(safe-area-inset-bottom) + 4px); left: 50%; transform: translateX(-50%); flex-direction: column-reverse; }
+.tl-arrow.down.right { left: auto; right: 10px; transform: none; align-items: flex-end; }
+.tl-arrow.down svg { animation: tlArDown 1s ease-in-out infinite; }
+@keyframes tlArUp { 50% { transform: translateY(-8px); } }
+@keyframes tlArDown { 50% { transform: translateY(8px); } }
+.tl-inst .go { width: 100%; margin-top: 12px; border: 0; border-radius: 10px; background: #1f3a2e; color: #fff; font: 700 16px Inter, sans-serif; padding: 13px; cursor: pointer; }
+.tl-inst{bottom:calc(env(safe-area-inset-bottom) + 12px)}
+</style><script>
+(function(){
+var nav=window.navigator||{},ua=nav.userAgent||"";
+var standalone=nav.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+var mobile=/iPhone|iPad|iPod|Android/i.test(ua)||(nav.maxTouchPoints>1&&/Macintosh/.test(ua));
+if(standalone)try{
+var mid=localStorage.getItem("tl_app_member")||"",dag=new Date().toISOString().slice(0,10);
+if(/^[0-9a-f-]{36}$/i.test(mid)&&localStorage.getItem("tl_hjem_dag")!==dag){
+fetch("https://cpqbdorxilssxylkqdkt.supabase.co/rest/v1/rpc/tl_app_hjemskjerm",{method:"POST",headers:{apikey:"sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd",Authorization:"Bearer sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd","Content-Type":"application/json"},
+body:JSON.stringify({p_member_id:mid,p_platform:/Android/i.test(ua)?"android":/iPhone|iPad|iPod|Macintosh/i.test(ua)?"ios":"annet"})})
+.then(function(r){if(r.ok)localStorage.setItem("tl_hjem_dag",dag);}).catch(function(){});
+}
+}catch(e){}
+if(standalone||!mobile)return;
+var arrow=null;
+function pil(cls,label){
+if(arrow)arrow.remove();
+arrow=document.createElement("div");arrow.className="tl-arrow "+cls;arrow.setAttribute("aria-hidden","true");
+var up=cls.indexOf("up")>-1;
+arrow.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+
+(up?'<path d="M12 21V4"/><path d="M5 11l7-7 7 7"/>':'<path d="M12 3v17"/><path d="M5 13l7 7 7-7"/>')+'</svg><span>'+label+'</span>';
+document.body.appendChild(arrow);setTimeout(function(){arrow&&arrow.classList.add("show");},60);
+}
+var inApp=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|LinkedInApp|Snapchat|musical_ly|TikTok|Pinterest|Line\//i.test(ua);
+var K=inApp?"tl_install_inapp_hidden_until":"tl_install_hidden_until";try{if(+localStorage.getItem(K)>Date.now())return;}catch(e){}
+var ios=/iPhone|iPad|iPod/i.test(ua)||(nav.maxTouchPoints>1&&/Macintosh/.test(ua));
+var deferred=null,box=null;
+var SHARE='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1f3a2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+var PLUS='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1f3a2e" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>';
+function hide(days){try{localStorage.setItem(K,String(Date.now()+days*864e5));}catch(e){}if(box){box.classList.remove("show");setTimeout(function(){box&&box.remove();},400);}if(arrow){arrow.remove();arrow=null;}}
+function show(body){
+if(box)return;
+box=document.createElement("div");box.className="tl-inst";box.setAttribute("role","dialog");box.setAttribute("aria-label","Last ned appen");
+box.innerHTML='<div class="tl-inst-top"><img src="ikon-192.png" alt=""><div><b>Last ned appen</b><small>Raskere å åpne, og du får varsel når Kjetil skriver.</small></div><button type="button" class="tl-inst-x" aria-label="Ikke nå">✕</button></div>'+body;
+document.body.appendChild(box);
+box.querySelector(".tl-inst-x").addEventListener("click",function(){hide(4);});
+var go=box.querySelector(".go:not(.cp):not(.op)");if(go)go.addEventListener("click",function(){
+if(!deferred)return;deferred.prompt();
+deferred.userChoice.then(function(c){hide(c&&c.outcome==="accepted"?3650:4);}).catch(function(){});deferred=null;
+});
+setTimeout(function(){box&&box.classList.add("show");},50);
+}
+if(!inApp)return;
+if(inApp){
+var andr=/Android/i.test(ua),br=andr?"Chrome":"Safari";
+var app=/Instagram/i.test(ua)?"Instagram":/FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(ua)?"Facebook":"appen du er i";
+var iosV=(ua.match(/OS (\d+)_/)||[])[1]|0;
+var jump=andr?"intent://"+location.host+location.pathname+location.search+"#Intent;scheme=https;package=com.android.chrome;end"
+:(iosV>=17?"x-safari-"+location.href:"");
+var go=function(){if(jump)try{location.href=jump;}catch(e){}};
+try{if(jump&&!sessionStorage.getItem("tl_hopp")){sessionStorage.setItem("tl_hopp","1");setTimeout(go,400);}}catch(e){}
+setTimeout(function(){
+show((jump?'<button type="button" class="go op">Åpne i '+br+'</button><p style="margin:12px 0 0;font-size:13.5px;color:#5d6b63">Virker ikke knappen? Gjør slik:</p>':'')+
+'<ol><li><span>Du er inne i '+app+'. Trykk på <span class="ic"><b style="font:800 14px/1 Inter,sans-serif;color:#1f3a2e">•••</b></span> øverst til høyre</span></li>'+
+'<li><span>Velg «Åpne i '+br+'» eller «Åpne i ekstern nettleser»</span></li>'+
+'<li><span>I '+br+': trykk <span class="ic">'+SHARE+'</span> og velg «Legg til på Hjem-skjerm»</span></li></ol>'+
+'<button type="button" class="go cp"'+(jump?' style="background:#eef3f0;color:#1f3a2e"':'')+'>Kopier adressen</button>');
+pil("up","Trykk ••• her");
+var op=box&&box.querySelector(".op");if(op)op.addEventListener("click",go);
+var cp=box&&box.querySelector(".cp");if(cp)cp.addEventListener("click",function(){
+var u=location.origin+"/";
+var done=function(){cp.textContent="Kopiert – lim inn i "+br;};
+try{navigator.clipboard.writeText(u).then(done,function(){prompt("Kopier adressen:",u);});}catch(e){prompt("Kopier adressen:",u);}
+});
+},2500);
+return;
+}
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;setTimeout(function(){show('<button type="button" class="go">Installer appen</button>');},2500);});
+window.addEventListener("appinstalled",function(){hide(3650);});
+if(ios)setTimeout(function(){
+var safari=/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua);
+var v=(ua.match(/OS (\d+)_/)||[])[1]|0,ipad=/iPad|Macintosh/.test(ua);
+if(safari&&!ipad){if(v>=26)pil("down right","Trykk ••• og så Del");else pil("down","Del-knappen er her nede");}
+else if(safari&&ipad)pil("up","Trykk Del her");
+show('<ol><li><span>Trykk på <span class="ic">'+SHARE+'</span> '+(safari?(v>=26&&!ipad?"(Del) – den ligger under ••• nede til høyre i Safari":ipad?"(Del) øverst til høyre i Safari":"nederst i Safari"):"(Del) i nettleseren")+'</span></li>'+
+'<li><span>Velg <span class="ic">'+PLUS+'</span> «Legg til på Hjem-skjerm»</span></li>'+
+'<li><span>Trykk «Legg til» – så ligger appen sammen med de andre appene dine</span></li></ol>');
+},2500);
 })();
 </script>
 </body>
