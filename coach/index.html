@@ -6888,6 +6888,11 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
       const until = rows.map(w => String(w.until_date || '')).sort().pop() || '';
       const on = until && until >= today;
       const first = escapeHtml(String(c.name || 'kunden').split(' ')[0]);
+      // «Følg alle» (coach-folg-alle.sql, 2026-12-23): slås av/på under Varsler i appen
+      if (watchList.some(w => String(w.member_id) === '*')) {
+        el.innerHTML = `<div style="${box}">${title}<small style="color:#6b5a4b;line-height:1.45;"><b style="color:#2f6b4a;">På for alle kundene.</b> Du får varsel når ${first} huker av noe. Du slår det av nederst på Varsler i Tro & Livsstil-appen.</small></div>`;
+        return;
+      }
       const in4w = wnDateStr(Date.now() + 28 * 864e5);
       const dateVal = on ? until : in4w;
       const maxVal = wnDateStr(Date.now() + 365 * 864e5);
