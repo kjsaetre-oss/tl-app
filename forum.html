@@ -470,6 +470,10 @@ box-shadow: 0 6px 20px -10px rgba(29,26,34,.35); }
 .ptc-light img { max-width: 100%; max-height: 100%; border-radius: 10px; }
 .tlm-media { display: block; margin: 6px 0; } .tlm-media img { max-width: 220px; max-height: 260px; border-radius: 12px; display: block; } .tlm-media audio { width: 240px; max-width: 100%; }
 .tl-chat-fab.tl-coach-fab[hidden]{display:grid!important}
+.tl-bjelle { position: fixed; right: 21px; bottom: calc(156px + env(safe-area-inset-bottom)); z-index: 8050; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #24503b; text-decoration: none; box-shadow: 0 0 0 1px rgba(31,58,46,.08), 0 12px 26px -10px rgba(22,19,26,.45); }
+.tl-bjelle .ms { font-size: 25px; }
+.tl-bjelle i { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: #e5352b; color: #fff; font: 700 12px/20px Inter, sans-serif; text-align: center; box-shadow: 0 0 0 2px #fff; }
+.tl-bjelle i[hidden] { display: none; }
 .tcl { position: fixed; inset: 0; z-index: 99000; background: #fff; display: flex; flex-direction: column; font: 16px/1.4 Inter, -apple-system, sans-serif; color: #15201b;
 transform: translateX(100%); transition: transform .24s cubic-bezier(.2,.8,.2,1); }
 .tcl.show { transform: none; }
@@ -1657,6 +1661,23 @@ var dn=document.querySelector("#tlDrawer nav");
 if(dn&&!dn.querySelector("[data-coach-dash]"))dn.insertAdjacentHTML("beforeend",'<a href="coach/index.html" data-coach-dash style="margin-top:10px;border-top:1px solid #ece6dc;padding-top:16px"><span class="ms" style="width:24px;font-size:24px">dashboard</span>Dashbordet</a>');
 var b=document.getElementById("ptChat");if(!b)return;
 b.hidden=false;b.classList.add("tl-coach-fab");b.setAttribute("aria-label","Alle samtaler");
+var hx=window.TL_PT_HASH||"",cid=(window.MVT_memberData||{}).id||"";
+if(dn&&!dn.querySelector("[data-coach-varsler]"))dn.querySelector("[data-coach-dash]").insertAdjacentHTML("afterend",'<a href="varsler.html'+hx+'" data-coach-varsler><span class="ms" style="width:24px;font-size:24px">notifications</span>Varsler</a>');
+if(cid&&!/varsler\.html/.test(location.pathname)){
+b.insertAdjacentHTML("beforebegin",'<a class="tl-bjelle" href="varsler.html'+hx+'" aria-label="Varsler"><span class="ms">notifications</span><i hidden></i></a>');
+var bj=b.previousElementSibling,sist=0;
+var tell=function(){
+if(document.hidden||Date.now()-sist<20000)return;sist=Date.now();
+fetch("https://cpqbdorxilssxylkqdkt.supabase.co/rest/v1/rpc/tl_coach_log_get",{method:"POST",headers:{apikey:"sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd",Authorization:"Bearer sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd","Content-Type":"application/json"},body:JSON.stringify({p_member_id:cid,p_days:14})})
+.then(function(r){return r.ok?r.json():[];}).then(function(l){
+var s=0;try{s=+localStorage.getItem("tl_varsler_sett")||0;}catch(e){}
+var n=(l||[]).filter(function(x){return x.id>s;}).length,i=bj.querySelector("i");
+i.hidden=!n;i.textContent=n>99?"99+":n;bj.setAttribute("aria-label",n?"Varsler, "+n+" nye":"Varsler");
+}).catch(function(){});
+};
+setTimeout(tell,900);document.addEventListener("visibilitychange",tell);window.addEventListener("pageshow",function(e){if(e.persisted){sist=0;tell();}});
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.type==="tl-push"){sist=0;setTimeout(tell,1500);}});
+}
 if(!b.querySelector(".dot"))b.insertAdjacentHTML("beforeend",'<span class="dot"></span>');
 document.addEventListener("click",function(e){
 if(!(e.target.closest&&e.target.closest("#ptChat")))return;
@@ -1751,6 +1772,7 @@ var g=(window.tlCoachConversations()||[]).filter(function(x){return String(x.nam
 if(g)setTimeout(function(){window.tlOpenConversations(g.key);},60);
 };
 window.ptOpenChat=function(url){
+if(/\/varsler\.html/.test(typeof url==="string"?url:"")){location.href=url;return;}
 var m=/[?&]samtaler=([A-Za-z0-9_-]+)/.exec(typeof url==="string"?url:""),code=m?m[1]:"1";
 if(window.tlCoachConversations)window.tlOpenConvFor(code);
 else location.href="index.html?samtaler="+code+(window.TL_PT_HASH||location.hash||"");
