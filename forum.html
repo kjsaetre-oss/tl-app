@@ -63,7 +63,7 @@ var ok=function(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9
 var raw=String(location.hash||"").replace(/^#\/?/,"").trim(),parts=raw.split("/"),id=parts[0],hashName="";
 try{hashName=decodeURIComponent(parts[1]||"").trim().slice(0,40);}catch(e){}
 try{
-if(ok(id)){localStorage.setItem("tl_app_member",id);if(hashName)localStorage.setItem("tl_app_name:"+id,hashName);}
+if(ok(id)){localStorage.setItem("tl_app_member",id);var had=localStorage.getItem("tl_app_name:"+id)||"";if(hashName&&had.indexOf(hashName+" ")!==0)localStorage.setItem("tl_app_name:"+id,hashName);}
 else id=localStorage.getItem("tl_app_member")||"";
 }catch(e){}
 window.TL_APP={brand:"tl"};

@@ -56,6 +56,7 @@ cursor: pointer; display: flex; align-items: center; justify-content: center; ga
 .lg-btn:active { transform: scale(.98); } .lg-btn:hover { background: #224a3a; }
 .lg-btn[disabled] { opacity: .6; } .lg-btn[disabled]::after { content: ""; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: lgSpin .7s linear infinite; }
 @keyframes lgSpin { to { transform: rotate(360deg); } }
+.lg-box input.feil { background: #fff; box-shadow: inset 0 0 0 2px #a0522d; }
 .lg-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .lg-row { display: flex; justify-content: space-between; margin-top: 14px; }
 .lg-link { background: none; border: 0; padding: 6px 0; color: #386d58; font: 600 14.5px Inter, sans-serif; cursor: pointer; }
@@ -83,7 +84,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 </script>
 </head>
 <body style="background-image:linear-gradient(180deg,rgba(10,22,16,.30),rgba(10,22,16,.80)),url('bilder/m-c313f9cd4d0f.jpg')">
-<header class="lg-top"><div class="lg-mark">✝</div><h1>Tro &amp; Livsstil</h1><p>Et målrettet liv</p></header><main class="lg-box"><section id="lgMail" hidden><h2 id="lgMailH">Velkommen</h2><p id="lgMailP">Skriv inn e-posten din, også om du er ny her. Du får en kode – ingen passord å huske.</p><label for="lgEmail">E-post</label><input id="lgEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="navn@eksempel.no"><button class="lg-btn" id="lgSend" type="button">Fortsett</button></section><section id="lgCode" hidden><h2>Sjekk e-posten din</h2><p>Vi sendte en kode til <b id="lgTo"></b>. Finner du den ikke, se i søppelposten.</p><label for="lgCodeIn">Kode</label><input id="lgCodeIn" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······"><button class="lg-btn" id="lgGo" type="button">Logg inn</button><div class="lg-row"><button class="lg-link" id="lgBack" type="button">← Bytt e-post</button><button class="lg-link" id="lgAgain" type="button">Send ny kode</button></div></section><section id="lgName" hidden><h2>Hyggelig å se deg 🌿</h2><p>Fortell litt om deg selv, så er du i gang.</p><div class="lg-two"><div><label for="lgFirst">Fornavn</label><input id="lgFirst" autocomplete="given-name" autocapitalize="words" maxlength="60"></div><div><label for="lgLast">Etternavn</label><input id="lgLast" autocomplete="family-name" autocapitalize="words" maxlength="60"></div></div><label for="lgPhone" style="margin-top:14px">Telefonnummer</label><input id="lgPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="000 00 000"><button class="lg-btn" id="lgNameGo" type="button">Kom i gang</button></section><section id="lgOff" hidden><h2>Velkommen</h2><p>Appen åpnes med lenken du har fått fra Kjetil. Spør ham om å få lenken på nytt.</p></section><div class="lg-msg" id="lgMsg" role="status"></div></main>
+<header class="lg-top"><div class="lg-mark">✝</div><h1>Tro &amp; Livsstil</h1><p>Et målrettet liv</p></header><main class="lg-box"><section id="lgMail" hidden><h2 id="lgMailH">Velkommen</h2><p id="lgMailP">Skriv inn e-posten din, også om du er ny her. Du får en kode – ingen passord å huske.</p><label for="lgEmail">E-post</label><input id="lgEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="navn@eksempel.no"><button class="lg-btn" id="lgSend" type="button">Fortsett</button></section><section id="lgCode" hidden><h2>Sjekk e-posten din</h2><p>Vi sendte en kode til <b id="lgTo"></b>. Finner du den ikke, se i søppelposten.</p><label for="lgCodeIn">Kode</label><input id="lgCodeIn" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······"><button class="lg-btn" id="lgGo" type="button">Logg inn</button><div class="lg-row"><button class="lg-link" id="lgBack" type="button">← Bytt e-post</button><button class="lg-link" id="lgAgain" type="button">Send ny kode</button></div></section><section id="lgName" hidden><h2>Hyggelig å se deg 🌿</h2><p>Skriv fornavn, etternavn og telefonnummer, så er du i gang.</p><div class="lg-two"><div><label for="lgFirst">Fornavn</label><input id="lgFirst" required autocomplete="given-name" autocapitalize="words" maxlength="60"></div><div><label for="lgLast">Etternavn</label><input id="lgLast" required autocomplete="family-name" autocapitalize="words" maxlength="60"></div></div><label for="lgPhone" style="margin-top:14px">Telefonnummer</label><input id="lgPhone" required type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="000 00 000"><button class="lg-btn" id="lgNameGo" type="button">Kom i gang</button></section><section id="lgOff" hidden><h2>Velkommen</h2><p>Appen åpnes med lenken du har fått fra Kjetil. Spør ham om å få lenken på nytt.</p></section><div class="lg-msg" id="lgMsg" role="status"></div></main>
 <script>
 (function(){
 var U="https://cpqbdorxilssxylkqdkt.supabase.co",K="sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd",$=function(id){return document.getElementById(id);};
@@ -112,13 +113,13 @@ msg(r.status===429?"Vent litt før du ber om en ny kode.":"Vi fikk ikke sendt ko
 }).catch(function(){busy=false;$("lgSend").disabled=false;msg("Ingen nettforbindelse. Prøv igjen.");});
 }
 function done(me){
-var first=String(me.name||"").trim().split(/\s+/)[0]||"";
+var full=String(me.name||"").trim().replace(/\s+/g," ").slice(0,40).trim();
 try{
 localStorage.setItem("tl_app_member",me.member_id);
-if(first)localStorage.setItem("tl_app_name:"+me.member_id,first);
+if(full)localStorage.setItem("tl_app_name:"+me.member_id,full);
 localStorage.setItem("tl_app_email",email);
 }catch(e){}
-location.replace("index.html#"+me.member_id+(first?"/"+encodeURIComponent(first):""));
+location.replace("index.html#"+me.member_id+(full?"/"+encodeURIComponent(full):""));
 }
 var token="",me=null;
 function verify(){
@@ -133,20 +134,42 @@ return api("/rest/v1/rpc/tl_app_me",{p_member_id:koble&&ok(mine)?mine:null},toke
 }).then(function(r){
 if(!r.ok||!r.data||!ok(r.data.member_id))throw{code:2};
 me=r.data;busy=false;$("lgGo").disabled=false;
-if(me.new){show("lgName");return;}
+if(me.new&&!/\S\s+\S/.test(String(me.name||"").trim())){show("lgName");return;}
 done(me);
 }).catch(function(e){
 busy=false;$("lgGo").disabled=false;
 msg(e&&e.code===1?"Koden stemte ikke, eller den er for gammel. Prøv igjen, eller be om en ny kode.":"Det tok litt lang tid. Prøv igjen om litt.");
 });
 }
+function navn(id){return String($(id).value||"").trim().replace(/\s+/g," ");}
+function navnOk(s){return!/[0-9@]/.test(s)&&s.replace(/[^\p{L}]/gu,"").length>=2;}
+function mangler(id,t){$(id).classList.add("feil");$(id).setAttribute("aria-invalid","true");$(id).focus();msg(t);}
+function forny(){
+var a={};try{a=JSON.parse(localStorage.getItem("tl_app_auth")||"{}")||{};}catch(e){}
+return api("/auth/v1/token?grant_type=refresh_token",{refresh_token:a.refresh_token}).then(function(r){
+if(!r.ok||!r.data||!r.data.access_token)return;
+token=r.data.access_token;
+try{localStorage.setItem("tl_app_auth",JSON.stringify({refresh_token:r.data.refresh_token,email:email}));}catch(e){}
+});
+}
 function saveName(){
-var f=String($("lgFirst").value||"").trim(),l=String($("lgLast").value||"").trim(),t=String($("lgPhone").value||"").replace(/[^0-9+]/g,"");
-if(!f||!l){msg("Skriv fornavn og etternavn.");return;}
-if(!/^\+?[0-9]{8,15}$/.test(t)){msg("Skriv telefonnummeret ditt (8 siffer).");return;}
-msg("");$("lgNameGo").disabled=true;
-var go=function(){me.name=f+" "+l;done(me);};
-api("/rest/v1/rpc/tl_app_set_profile",{p_first:f,p_last:l,p_phone:t},token).then(go,go);
+if(busy)return;
+var f=navn("lgFirst"),l=navn("lgLast"),t=String($("lgPhone").value||"").replace(/[^0-9+]/g,"");
+["lgFirst","lgLast","lgPhone"].forEach(function(x){$(x).classList.remove("feil");$(x).removeAttribute("aria-invalid");});
+if(!navnOk(f)){mangler("lgFirst","Skriv fornavnet ditt.");return;}
+if(!navnOk(l)){mangler("lgLast","Skriv etternavnet ditt.");return;}
+if(!/^\+?[0-9]{8,15}$/.test(t)){mangler("lgPhone","Skriv telefonnummeret ditt (8 siffer).");return;}
+msg("");busy=true;$("lgNameGo").disabled=true;
+var send=function(igjen){
+var neste=function(r){
+if(!igjen)throw 0;
+return Promise.resolve(r&&r.status===401?forny():null).catch(function(){}).then(function(){return new Promise(function(ok){setTimeout(ok,1200);});}).then(function(){return send(igjen-1);});
+};
+return api("/rest/v1/rpc/tl_app_set_profile",{p_first:f,p_last:l,p_phone:t},token).then(function(r){return r.ok?r:neste(r);},function(){return neste();});
+};
+send(2).then(function(){me.name=f+" "+l;done(me);}).catch(function(){
+busy=false;$("lgNameGo").disabled=false;msg("Det tok litt lang tid. Prøv igjen om litt.");
+});
 }
 $("lgSend").onclick=sendCode;$("lgEmail").onkeydown=function(e){if(e.key==="Enter")sendCode();};
 $("lgGo").onclick=verify;
