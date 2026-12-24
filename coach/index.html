@@ -2640,7 +2640,10 @@ body.view-msg #msgView{ display:block; }
 .skel{ border-radius:10px; background:linear-gradient(90deg,#efebe1 25%,#f8f5ee 50%,#efebe1 75%); background-size:200% 100%; animation:skel 1.2s infinite; margin:8px 0; height:14px; }
 .skel.w40{ width:40%; height:18px; } .skel.row{ height:48px; }
 @keyframes skel{ from{ background-position:200% 0 } to{ background-position:-200% 0 } }
-@media (max-width:760px){ #cmdkBtn kbd{ display:none; } }
+@media (max-width:760px){ #cmdkBtn kbd{ display:none; } .top .meta .dash-oppd{ display:none; } }
+.dash-oppd i{ font-style:normal; display:inline-block; } .dash-oppd.spin i{ animation:dashSpin .8s linear infinite; } .dash-oppd[disabled]{ opacity:.7; }
+@media (max-width:430px){ .m-bar{ gap:5px !important; padding:8px !important; } .m-bar button.m-step{ min-width:34px !important; } }
+@keyframes dashSpin{ to{ transform:rotate(360deg); } }
 </style>
 
 <style id="tl-zoom-av">
@@ -2686,6 +2689,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
           <button type="button" class="fu-bell" id="weekSummaryBtn" hidden>📊 Uka</button>
           <button type="button" class="fu-bell" id="topSidenSistBtn" onclick="window.__goTab && window.__goTab('sidensist')">📰 Siden sist</button>
           <button type="button" class="fu-bell" id="topPopupsBtn" onclick="window.__goTab && window.__goTab('allepopuper')">💌 Popuper</button>
+          <button type="button" class="btn dash-oppd" data-dash-oppdater title="Hent det nyeste fra kundene" style="min-height:36px;padding:0 12px;font-size:.8rem;"><i>↻</i> <span>Oppdater</span></button>
           <div class="pill" id="topCustomerCount">0 kunder</div>
           <div class="pill" id="sessionPill">Ikke innlogget</div>
           <button class="btn coach-me-btn" id="coachMeBtn" type="button" hidden><span class="coach-me-avatar" id="coachMeAvatar">📷</span> Mitt bilde</button>
@@ -2726,7 +2730,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
       </section>
 
       <section id="appView" class="hidden">
-        <div class="m-bar"><button type="button" id="mOpenCustomers">☰</button><button type="button" class="m-step" id="mPrevCustomer" aria-label="Forrige kunde">‹</button><strong id="mCustomerName">Velg en kunde</strong><button type="button" class="m-step" id="mNextCustomer" aria-label="Neste kunde">›</button><button type="button" class="m-step" id="mMore" aria-label="Meny">⋯</button></div>
+        <div class="m-bar"><button type="button" id="mOpenCustomers">☰</button><button type="button" class="m-step" id="mPrevCustomer" aria-label="Forrige kunde">‹</button><strong id="mCustomerName">Velg en kunde</strong><button type="button" class="m-step" id="mNextCustomer" aria-label="Neste kunde">›</button><button type="button" class="m-step dash-oppd" data-dash-oppdater aria-label="Oppdater"><i>↻</i></button><button type="button" class="m-step" id="mMore" aria-label="Meny">⋯</button></div>
         <div class="m-sheet" id="mMoreSheet" hidden>
           <div class="m-sheet-card">
             <strong>Meny</strong>
@@ -4391,7 +4395,11 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
     }
 
     let customers = [];
-    let selectedCustomerId = null;
+    // «↻ Oppdater» (2026-12-24): etter oppdateringen er du tilbake hos samme kunde og i samme fane
+    let dashTilbake = null;
+    try { dashTilbake = JSON.parse(sessionStorage.getItem('dash_tilbake') || 'null'); sessionStorage.removeItem('dash_tilbake'); } catch (e) {}
+    if (dashTilbake && Date.now() - dashTilbake.t > 60000) dashTilbake = null;
+    let selectedCustomerId = (dashTilbake && dashTilbake.kunde) || null;
     let currentUser = null;
     let customerLoadSeq = 0;
     let currentRegistrationEntries = [];
@@ -18197,7 +18205,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
 
         setStatus(leftStatus, usedFallbackCustomerQuery ? `Fant ${customers.length} kunder via reserveoppslag` : '');
         renderAll();
-        if (!tdShownOnce) { tdShownOnce = true; setTimeout(showToday, 0); }
+        if (!tdShownOnce) { tdShownOnce = true; setTimeout(() => { const s = dashTilbake && dashTilbake.side; if (s === 'meldinger') showMessages(dashTilbake.samtale || undefined); else if (s === 'verktoy') vtShow(); else if (s !== 'kunde') showToday(); }, 0); }
         loadHabitPlansForCustomers().then(() => renderCustomerList()).catch(err => console.error('HABIT BULK LOAD ERROR:', err));
         loadActivityDatesForCustomers().catch(err => console.error('ACTIVITY LOAD ERROR:', err));
         loadAppInstalls().catch(() => {});
@@ -18418,6 +18426,42 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       syncNav();
     })();
 
+    // «↻ Oppdater»: henter nyeste utgave av dashbordet og ferske tall fra alle kundene
+    (function(){
+      const skrevet = new Set();
+      document.addEventListener('input', e => { if (e.target && e.target.tagName === 'TEXTAREA') skrevet.add(e.target); }, true);
+      const usendt = () => [...skrevet].some(x => x.isConnected && x.offsetParent && x.value.trim() && !/^journal/i.test(x.id));
+      const knapper = () => document.querySelectorAll('[data-dash-oppdater]');
+      let igang = false;
+      const oppdater = async () => {
+        if (igang) return;
+        if (usendt() && !confirm('Du har skrevet noe som kanskje ikke er lagret. Vil du oppdatere likevel?')) return;
+        const kl = document.body.classList, side = kl.contains('view-today') ? 'idag' : kl.contains('view-msg') ? 'meldinger' : kl.contains('view-tools') ? 'verktoy' : 'kunde';
+        igang = true; knapper().forEach(b => { b.disabled = true; b.classList.add('spin'); });
+        try {
+          const r = await withTimeout(() => fetch(location.pathname + '?r=' + Date.now(), { cache: 'reload' }).then(async x => { await x.text(); return x; }), 15000, 'Tok for lang tid');
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          await new Promise(ok => setTimeout(ok, 250));
+          try { sessionStorage.setItem('dash_tilbake', JSON.stringify({ t: Date.now(), side, samtale: side === 'meldinger' ? msg.sel : null, kunde: selectedCustomerId, fane: document.querySelector('.tab.active')?.dataset.tab || '', y: window.scrollY })); } catch (e) {}
+          location.reload();
+        } catch (e) {
+          igang = false; knapper().forEach(b => { b.disabled = false; b.classList.remove('spin'); });
+          alert('Fikk ikke oppdatert. Sjekk nettet og prøv igjen.');
+        }
+      };
+      window.__dashOppdater = oppdater;
+      knapper().forEach(b => b.addEventListener('click', oppdater));
+      if (!dashTilbake) return;
+      let n = 0;
+      const iv = setInterval(() => {
+        if (++n > 60) return clearInterval(iv);
+        if (!currentUser || !customers.length) return;
+        clearInterval(iv);
+        if (dashTilbake.fane) goToTab(dashTilbake.fane);
+        setTimeout(() => window.scrollTo(0, dashTilbake.y || 0), 500);
+      }, 250);
+    })();
+
     // Mobil: ⋯-meny (erstatter toppteksten) og «Siden sist» som startfane
     (function(){
       const isMobile = () => window.matchMedia('(max-width:760px)').matches;
@@ -18433,10 +18477,10 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         if (a === 'fu') document.getElementById('fuBellBtn')?.click();
         else if (a === 'uka') document.getElementById('weekSummaryBtn')?.click();
         else if (a === 'bilde') document.getElementById('coachMeBtn')?.click();
-        else if (a === 'oppdater') location.reload();
+        else if (a === 'oppdater') window.__dashOppdater();
         else if (a === 'ut') document.getElementById('logoutBtnApp')?.click();
       }));
-      let started = false;
+      let started = !!(dashTilbake && dashTilbake.fane);
       const startOnSidenSist = () => {
         if (started || !isMobile() || !currentUser || !customers.length) return;
         started = true;

@@ -979,7 +979,7 @@ var go=function(){var p=pages.shift();if(!p)return;if(location.pathname.slice(-p
 (window.requestIdleCallback||function(f){setTimeout(f,2500);})(go);
 });
 var hiddenAt=0;
-document.addEventListener("visibilitychange",function(){if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>15*60*1000)location.replace(location.pathname+"?r="+Date.now()+location.hash);});
+document.addEventListener("visibilitychange",function(){if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>15*60*1000&&!(window.vkTimerActive&&window.vkTimerActive()))location.replace(location.pathname+"?r="+Date.now()+location.hash);});
 })();
 </script><script>
 (function(){

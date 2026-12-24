@@ -8946,6 +8946,43 @@ try{if(navigator.vibrate)navigator.vibrate([200,90,200,90,350]);}catch(e){}
 if(!vkSoundOn())return;
 try{vkBeep(880,0,0.16,0.45);vkBeep(880,0.22,0.16,0.45);vkBeep(1320,0.44,0.42,0.5);}catch(e){}
 }
+let vkWakeLock=null,vkWakeBusy=false,vkLastTouch=Date.now();
+const vkAwakeWhy=new Set(),vkRunning=new Set();
+function vkAwakeWanted(){
+if(document.visibilityState!=="visible")return false;
+for(const w of vkAwakeWhy)if(w!=="okt")return true;
+return vkAwakeWhy.has("okt")&&Date.now()-vkLastTouch<10*60*1000;
+}
+async function vkAwakeSync(){
+if(vkWakeBusy||!navigator.wakeLock)return;
+const want=vkAwakeWanted();
+if(want===!!vkWakeLock)return;
+vkWakeBusy=true;
+let ok=true;
+try{
+if(want){
+const w=await navigator.wakeLock.request("screen");
+vkWakeLock=w;
+w.addEventListener("release",()=>{if(vkWakeLock===w)vkWakeLock=null;});
+}else{const w=vkWakeLock;vkWakeLock=null;await w.release();}
+}catch(e){ok=false;}
+vkWakeBusy=false;
+if(ok&&vkAwakeWanted()!==want)vkAwakeSync();
+}
+function vkAwake(why,on){if(on)vkAwakeWhy.add(why);else vkAwakeWhy.delete(why);vkAwakeSync();}
+function vkRunTimer(tick){
+const r={tick,iv:setInterval(tick,250)};
+vkRunning.add(r);vkAwake(r,true);
+return r;
+}
+function vkStopTimer(r){if(!r)return;clearInterval(r.iv);vkRunning.delete(r);vkAwake(r,false);}
+window.vkTimerActive=()=>vkRunning.size>0||document.documentElement.classList.contains("vkf-open");
+document.addEventListener("visibilitychange",()=>{
+if(document.visibilityState!=="visible")return;
+vkLastTouch=Date.now();vkAwakeSync();
+Array.from(vkRunning).forEach(r=>{if(vkRunning.has(r))r.tick();});
+});
+document.addEventListener("pointerdown",()=>{vkLastTouch=Date.now();if(vkAwakeWhy.size){vkAwakeSync();if(vkRunning.size)vkAudioUnlock();}},{passive:true,capture:true});
 function playPling(){
 if(vkQuietTicks)return;
 try{
@@ -22238,19 +22275,22 @@ vkDoneSignal();
 function startRestTimer(timerId,totalSeconds,btn,labels){
 const cfg=labels||{start:"\u23f1 Start pause",done:"\u2713 Pause ferdig"};
 if(activeRestTimers[timerId]){
-clearInterval(activeRestTimers[timerId]);
+vkStopTimer(activeRestTimers[timerId]);
 delete activeRestTimers[timerId];
 }
+const endAt=Date.now()+totalSeconds*1000;
 let remaining=totalSeconds;
 btn.classList.add("running");
 btn.classList.remove("done");
 btn.textContent=`\u23f1 ${formatTimerSeconds(remaining)}`;
 vkAudioUnlock();
-activeRestTimers[timerId]=setInterval(()=>{
-remaining-=1;
+activeRestTimers[timerId]=vkRunTimer(()=>{
+const left=Math.max(0,Math.ceil((endAt-Date.now())/1000));
+if(left===remaining)return;
+remaining=left;
 if(remaining>0&&remaining<=3)vkTick();
 if(remaining<=0){
-clearInterval(activeRestTimers[timerId]);
+vkStopTimer(activeRestTimers[timerId]);
 delete activeRestTimers[timerId];
 btn.classList.remove("running");
 btn.classList.add("done");
@@ -22263,27 +22303,26 @@ btn.textContent=`${cfg.start} (${formatTimerSeconds(totalSeconds)})`;
 return;
 }
 btn.textContent=`\u23f1 ${formatTimerSeconds(remaining)}`;
-},1000);
+});
 }
 const activeStopwatches={};
 function toggleStopwatch(timerId,btn,onStop){
 if(activeStopwatches[timerId]){
-clearInterval(activeStopwatches[timerId].interval);
-const elapsed=activeStopwatches[timerId].elapsed;
+vkStopTimer(activeStopwatches[timerId].interval);
+const elapsed=Math.floor((Date.now()-activeStopwatches[timerId].startAt)/1000);
 delete activeStopwatches[timerId];
 btn.classList.remove("running");
 btn.textContent=`\u23f1 Ta tiden (siste: ${formatTimerSeconds(elapsed)})`;
 if(onStop)onStop(elapsed);
 return;
 }
-const state={interval:null,elapsed:0};
+const state={interval:null,startAt:Date.now()};
 activeStopwatches[timerId]=state;
 btn.classList.add("running");
 btn.textContent="\u23f1 0s (trykk for \u00e5 stoppe)";
-state.interval=setInterval(()=>{
-state.elapsed+=1;
-btn.textContent=`\u23f1 ${formatTimerSeconds(state.elapsed)} (trykk for \u00e5 stoppe)`;
-},1000);
+state.interval=vkRunTimer(()=>{
+btn.textContent=`\u23f1 ${formatTimerSeconds(Math.floor((Date.now()-state.startAt)/1000))} (trykk for \u00e5 stoppe)`;
+});
 }
 function exerciseProgressKey(item,date){
 return item.id+"__"+toDateValue(date);
@@ -22741,13 +22780,14 @@ return`\u25b6 Start ${formatHoldTime(holdTarget)}`+(setCount>1?` (sett ${next+1}
 countdownBtn.textContent=idleLabel();
 let cd=null;
 const stopCountdown=()=>{
-if(cd&&cd.timer)clearInterval(cd.timer);
+if(cd&&cd.timer)vkStopTimer(cd.timer);
 cd=null;
 countdownBtn.classList.remove("running","resting");
 countdownBtn.textContent=idleLabel();
 };
 const runPhase=(phase,seconds,setIdx)=>{
-cd={phase,left:seconds,set:setIdx,timer:null};
+cd={phase,left:seconds,endAt:Date.now()+seconds*1000,set:setIdx,timer:null};
+const me=cd;
 countdownBtn.classList.toggle("running",phase==="hold");
 countdownBtn.classList.toggle("resting",phase==="pause");
 const paint=()=>{
@@ -22756,11 +22796,12 @@ countdownBtn.textContent=phase==="hold"
 :`Pause \u2013 ${/per side/i.test(ex.tip||"")||perSideLabel(ex.name)?"bytt side":"neste sett"} ${formatTimerSeconds(cd.left)}`;
 };
 paint();
-cd.timer=setInterval(async()=>{
-if(!countdownBtn.isConnected){clearInterval(cd.timer);cd=null;return;}
-cd.left-=1;
-if(cd.left>0){paint();return;}
-clearInterval(cd.timer);
+cd.timer=vkRunTimer(()=>{
+if(cd!==me){vkStopTimer(me.timer);return;}
+if(!countdownBtn.isConnected){vkStopTimer(cd.timer);cd=null;return;}
+const left=Math.max(0,Math.ceil((cd.endAt-Date.now())/1000));
+if(left>0){if(left!==cd.left){cd.left=left;paint();}return;}
+vkStopTimer(cd.timer);
 if(phase==="hold"){
 playPling();
 try{if(navigator.vibrate)navigator.vibrate(200);}catch(e){}
@@ -27058,21 +27099,23 @@ document.documentElement.classList.add("vkf-open");
 const started=exercises.some((ex,i)=>getSetDoneSet(item,viewedDate,i).size>0);
 if(isVid)vkfRenderVideo();else if(started||isItemDoneOnDate(item,viewedDate))vkfRenderWorkout();else vkfRenderIntro();
 clearInterval(vkf.clock);
+vkLastTouch=Date.now();vkAwake("okt",true);
 vkf.clock=setInterval(()=>{
+vkAwakeSync();
 const c=document.getElementById("vkfClock");
 if(!c||!vkf)return;
 const s=Math.floor((Date.now()-vkf.start)/1000);
 c.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 },1000);
 }
-let vkfWakeLock=null;
 function closeFocusWorkout(){
 if(!vkf)return;
 const st=vkf;
 (async()=>{for(let i=0;i<st.exercises.length;i++)await vkfSavePartial(st,i);})();
 vkfTimerStop();
 clearInterval(vkf.clock);
-clearInterval(vkf.restT);
+vkStopTimer(vkf.restT);
+vkAwake("okt",false);
 vkf=null;
 const root=vkfRoot();
 root.classList.remove("show");
@@ -27598,36 +27641,31 @@ vkfTimerStop();
 vkDoneSignal();
 if(vkfSetsDone(vkf.cur).has(set))vkfRenderWorkout();else vkfCompleteSet(set);
 }
-async function vkfKeepAwake(on){
-try{
-if(on&&navigator.wakeLock&&!vkfWakeLock)vkfWakeLock=await navigator.wakeLock.request("screen");
-else if(!on&&vkfWakeLock){const w=vkfWakeLock;vkfWakeLock=null;await w.release();}
-}catch(e){vkfWakeLock=null;}
-}
 function vkfTimerStart(){
 const v=vkf.vals[vkf.cur][vkf.active];
 const total=Number(v&&v.reps)||0;
 if(!total)return;
 vkAudioUnlock();
-vkf.timer={ex:vkf.cur,set:vkf.active,total,endAt:Date.now()+total*1000,pausedLeft:null,t:setInterval(vkfTimerTick,250)};
-vkfKeepAwake(true);
+vkf.timer={ex:vkf.cur,set:vkf.active,total,endAt:Date.now()+total*1000,pausedLeft:null,t:vkRunTimer(vkfTimerTick)};
 vkfRenderWorkout();
 }
 function vkfTimerStop(){
 if(!vkf||!vkf.timer)return;
-clearInterval(vkf.timer.t);
+vkStopTimer(vkf.timer.t);
 vkf.timer=null;
-vkfKeepAwake(false);
 }
 function vkfStartRest(sec,nextHtml,after){
-clearInterval(vkf.restT);
+vkStopTimer(vkf.restT);
 vkf.restLeft=vkf.restTotal=Math.max(5,sec);
+vkf.restEnd=Date.now()+vkf.restTotal*1000;
 vkf.afterRest=after||null;
 vkf.restNext=nextHtml;
 vkfPaintRest(true);
-vkf.restT=setInterval(()=>{
+vkf.restT=vkRunTimer(()=>{
 if(!vkf)return;
-vkf.restLeft--;
+const left=Math.max(0,Math.ceil((vkf.restEnd-Date.now())/1000));
+if(left===vkf.restLeft)return;
+vkf.restLeft=left;
 if(vkf.restLeft>0&&vkf.restLeft<=3)vkTick();
 if(vkf.restLeft<=0){
 vkDoneSignal();
@@ -27635,7 +27673,7 @@ vkfEndRest();
 return;
 }
 vkfPaintRest(false);
-},1000);
+});
 }
 function vkfPaintRest(open){
 const rest=document.getElementById("vkfRest");
@@ -27648,7 +27686,7 @@ document.getElementById("vkfRing").classList.toggle("soon",l<=5);
 }
 function vkfStopRest(){
 if(!vkf)return;
-clearInterval(vkf.restT);vkf.restT=null;vkf.afterRest=null;
+vkStopTimer(vkf.restT);vkf.restT=null;vkf.afterRest=null;
 const rest=document.getElementById("vkfRest");
 if(rest)rest.classList.remove("show");
 }
@@ -28012,8 +28050,8 @@ if(a==="timer-stop"){vkfTimerStop();vkfRenderWorkout();return;}
 if(a==="timer-pause"){
 const tm=vkf.timer;
 if(!tm)return;
-if(tm.pausedLeft!=null){tm.endAt=Date.now()+tm.pausedLeft*1000;tm.pausedLeft=null;vkfKeepAwake(true);}
-else{tm.pausedLeft=vkfTimerLeft();vkfKeepAwake(false);}
+if(tm.pausedLeft!=null){tm.endAt=Date.now()+tm.pausedLeft*1000;tm.pausedLeft=null;vkAwake(tm.t,true);}
+else{tm.pausedLeft=vkfTimerLeft();vkAwake(tm.t,false);}
 vkfRenderWorkout();
 return;
 }
@@ -28042,8 +28080,8 @@ act.disabled=true;
 await vkfFinish();
 return;
 }
-if(a==="rest-plus"){vkf.restLeft+=15;vkf.restTotal=Math.max(vkf.restTotal,vkf.restLeft);vkfPaintRest(false);return;}
-if(a==="rest-minus"){vkf.restLeft=Math.max(1,vkf.restLeft-15);vkfPaintRest(false);return;}
+if(a==="rest-plus"){vkf.restLeft+=15;vkf.restEnd+=15000;vkf.restTotal=Math.max(vkf.restTotal,vkf.restLeft);vkfPaintRest(false);return;}
+if(a==="rest-minus"){vkf.restLeft=Math.max(1,vkf.restLeft-15);vkf.restEnd=Date.now()+vkf.restLeft*1000;vkfPaintRest(false);return;}
 if(a==="rest-skip"){vkfEndRest();return;}
 }
 (function wireWorkoutView(){
@@ -28275,6 +28313,7 @@ showProgressToast._t=setTimeout(()=>toast.classList.remove('show'),4000);
 let refreshBusy=false;
 let lastRefreshAt=Date.now();
 function isUserBusy(){
+if(vkRunning.size)return true;
 const a=document.activeElement;
 if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;
 return[...document.querySelectorAll(".show")].some(el=>/modal|sheet|edit|menu|popup/i.test(String(el.className)));
@@ -30405,7 +30444,7 @@ var go=function(){var p=pages.shift();if(!p)return;if(location.pathname.slice(-p
 (window.requestIdleCallback||function(f){setTimeout(f,2500);})(go);
 });
 var hiddenAt=0;
-document.addEventListener("visibilitychange",function(){if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>15*60*1000)location.replace(location.pathname+"?r="+Date.now()+location.hash);});
+document.addEventListener("visibilitychange",function(){if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>15*60*1000&&!(window.vkTimerActive&&window.vkTimerActive()))location.replace(location.pathname+"?r="+Date.now()+location.hash);});
 })();
 </script><script>
 (function(){
