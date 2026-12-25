@@ -25283,7 +25283,7 @@ S.view="ny";S.feil=false;fpTegn();
 }
 function fpEndre(id){
 const S=fpS(),x=fpFasts().find(q=>q.id===id);if(!x)return;const p=fpNeste(x)[0];if(!p)return;
-S.w={id:id,what:x.what,text:x.text||"",how:x.how||"kveld",meal:x.meal||"lunsj",eat:x.eat||"18:00",lege:!!x.lege,why:x.why||"",rep:x.rep||"",f:p.f,len:fpLen(p),mnd:p.f.slice(0,7),anl:"",min:p.f<fpIdag()?p.f:fpIdag(),orig:JSON.stringify([p.f,fpLen(p),x.rep||""])};
+S.w={id:id,what:x.what,text:x.text||"",how:x.how||"kveld",meal:x.meal||"lunsj",eat:x.eat||"18:00",why:x.why||"",rep:x.rep||"",f:p.f,len:fpLen(p),mnd:p.f.slice(0,7),anl:"",min:p.f<fpIdag()?p.f:fpIdag(),orig:JSON.stringify([p.f,fpLen(p),x.rep||""])};
 S.view="ny";S.feil=false;fpTegn();
 }
 function fpPerioder(w){
@@ -25297,10 +25297,10 @@ if(f>slutt)break;ut.push({f:f,t:fpAdd(f,w.len-1)});
 return ut;
 }
 function fpRepOk(w,r){return!r||(r==="uke"?w.len<=6:r==="mnd"?w.len<=21:true);}
-function fpKlar(w){return!!w.what&&(w.what!=="annet"||!!w.text.trim())&&(!fpLege(w)||!!w.lege);}
+function fpKlar(w){return!!w.what&&(w.what!=="annet"||!!w.text.trim());}
 function fpKnapp(w){
 const S=fpS();if(S.lagrer)return"Lagrer …";if(S.feil)return"Prøv igjen";
-if(!w.what)return"Velg hva du vil faste fra";if(w.what==="annet"&&!w.text.trim())return"Skriv hva du vil faste fra";if(!fpKlar(w))return"Kryss av for legen først";
+if(!w.what)return"Velg hva du vil faste fra";if(!fpKlar(w))return"Skriv hva du vil faste fra";
 return w.id?"Lagre endringene":"Legg i kalenderen";
 }
 function fpOppsum(w){
@@ -25332,11 +25332,11 @@ return`<div class="fp-in"><div class="fp-nav"><button type="button" class="fp-ru
       ${w.what==="mat"?`<div class="fp-boks"><small>Hvordan?</small><div class="fp-ch">${chip("how","maaltid","Ett måltid",w.how==="maaltid")}${chip("how","kveld","Til kvelden",w.how==="kveld")}${chip("how","dogn","Hele døgnet",w.how==="dogn")}</div>
         ${w.how==="maaltid"?`<small>Hvilket måltid hopper du over?</small><div class="fp-ch">${Object.keys(K.maal).map(k=>chip("meal",k,fpStor(K.maal[k]),w.meal===k)).join("")}</div>`:""}
         ${w.how==="kveld"?`<label class="fp-kl"><span>Du spiser igjen klokka</span><input type="time" data-w="eat" value="${mmEsc(w.eat)}"></label>`:""}
-        <div class="fp-obs">${mmIcon("health_and_safety")}<p>${w.how==="dogn"?"Du velger selv hvor mange døgn, men vær frisk når du begynner. Skal du faste mer enn ett døgn, snakk med legen din først. ":""}Drikk godt med vann. Er du gravid, ammer, er under 18, bruker faste medisiner, har diabetes eller har hatt en spiseforstyrrelse, velg noe annet enn mat. Kjenner du deg uvel, spis.</p></div></div>`:""}
+        <div class="fp-obs">${mmIcon("health_and_safety")}<p>${w.how==="dogn"?"Du velger selv hvor mange døgn, men vær frisk når du begynner. Skal du faste mer enn ett døgn, anbefaler vi at du snakker med legen din først. ":""}Drikk godt med vann. Er du gravid, ammer, er under 18, bruker faste medisiner, har diabetes eller har hatt en spiseforstyrrelse, velg noe annet enn mat. Kjenner du deg uvel, spis.</p></div></div>`:""}
       <h2>Hvor lenge?</h2>
       <div class="fp-ch fp-len">${[1,3,7,14,21,40].map(n=>chip("len",n,fpDager(n),w.len===n,n>mk)).join("")}</div>
       <div class="fp-steg"><button type="button" data-fp="pm" data-v="-1" aria-label="En dag mindre" ${w.len<=1?"disabled":""}>${mmIcon("remove")}</button><span aria-live="polite"><b>${w.len}</b>${w.len===1?"dag":"dager"}</span><button type="button" data-fp="pm" data-v="1" aria-label="En dag mer" ${w.len>=mk?"disabled":""}>${mmIcon("add")}</button></div>
-      ${fpLege(w)?`<div class="fp-boks"><button type="button" class="fp-lege${w.lege?" on":""}" data-fp="lege" data-v="" role="checkbox" aria-checked="${!!w.lege}"><span class="k">${mmIcon("check")}</span><span>Jeg har snakket med legen min om å faste i ${w.len} døgn</span></button><p class="fp-u">Så mange døgn uten mat kan være farlig uten oppfølging. Avbryt og kontakt lege hvis du blir svimmel, forvirret, svært slapp eller får hjertebank. Begynn å spise igjen forsiktig, med små måltider.</p></div>`:""}
+      ${fpLege(w)?`<div class="fp-boks fp-rad fp-notis">${mmIcon("health_and_safety")}<span><b>Vi anbefaler at du snakker med legen din først</b>Mange døgn uten mat kan være farlig. Avbryt og kontakt lege hvis du blir svimmel, forvirret, svært slapp eller får hjertebank. Begynn å spise igjen forsiktig, med små måltider.</span></div>`:""}
       <h2>Når begynner du?</h2>
       ${fpKalender(w)}
       <h3>Gjentas?</h3><div class="fp-ch">${K.rep.map(r=>chip("rep",r[0],r[1],w.rep===r[0],!fpRepOk(w,r[0]))).join("")}</div>
@@ -25440,20 +25440,17 @@ if(k==="fjernja")return fpGjor(l=>l.map(x=>{if(x.id===w.id)x.p=x.p.filter(p=>p.f
 if(k==="bortp")return fpGjor(l=>l.map(x=>{if(x.id===w.id)x.p=x.p.filter(p=>p.f!==v);return x;}).filter(x=>x.p.length),()=>{const x=fpFasts().find(q=>q.id===w.id);if(!x||!fpNeste(x).length)return fpOpen();const p=fpNeste(x)[0];if(v===w.f){w.f=p.f;w.len=fpLen(p);w.mnd=p.f.slice(0,7);}w.orig=JSON.stringify([p.f,fpLen(p),x.rep||""]);fpTegn(true);});
 if(k==="lagre"){
 if(!fpKlar(w))return;const id=w.id||"f"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ny=!w.id,sammeTid=w.orig===JSON.stringify([w.f,w.len,w.rep]);
-const felt={what:w.what,text:w.what==="annet"?w.text.trim():"",how:w.what==="mat"?w.how:"",meal:w.what==="mat"&&w.how==="maaltid"?w.meal:"",eat:w.what==="mat"&&w.how==="kveld"?w.eat:"",why:w.why.trim(),rep:w.rep,lege:fpLege(w)&&!!w.lege},p=fpPerioder(w);
+const felt={what:w.what,text:w.what==="annet"?w.text.trim():"",how:w.what==="mat"?w.how:"",meal:w.what==="mat"&&w.how==="maaltid"?w.meal:"",eat:w.what==="mat"&&w.how==="kveld"?w.eat:"",why:w.why.trim(),rep:w.rep},p=fpPerioder(w);
 return fpGjor(l=>{
 const g=l.find(x=>x.id===id);if(!g)return l.concat(Object.assign({id:id,p:p,createdAt:new Date().toISOString()},felt));
 Object.assign(g,felt);if(!sammeTid)g.p=g.p.filter(q=>q.t<idag&&q.f!==w.f).concat(p);return l;
 },()=>{fpOpen();showProgressToast(ny?"Fasten ligger i kalenderen":"Fasten er oppdatert");});
 }
-const lenFor=w.len;
 if(k==="hva"){w.what=v;w.len=Math.min(w.len,fpMaks(w));}
 if(k==="how"){w.how=v;w.len=Math.min(w.len,fpMaks(w));}
 if(k==="meal")w.meal=v;
 if(k==="len")w.len=Math.min(+v,fpMaks(w));
 if(k==="pm")w.len=Math.max(1,Math.min(fpMaks(w),w.len+ +v));
-if(w.len>lenFor)w.lege=false;
-if(k==="lege")w.lege=!w.lege;
 if(k==="rep")w.rep=v;
 if(k==="dag")w.f=v;
 if(k==="mnd"){const d=fpD(w.mnd+"-01");d.setMonth(d.getMonth()+ +v);w.mnd=mmIso(d).slice(0,7);}
@@ -25502,7 +25499,7 @@ st.textContent=`
 .fp-boks{background:#fff;border:1px solid var(--line);border-radius:20px;padding:15px 16px;margin-top:12px}.fp-boks small{display:block;font-size:14px;font-weight:600;color:var(--mut);margin-bottom:8px}.fp-boks .fp-ch+small{margin-top:15px}
 .fp-kl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0;font-size:15.5px;font-weight:600}#fpRoot .fp-kl input{font:inherit;font-size:17px;border:1.5px solid var(--line);border-radius:14px;padding:9px 12px;min-height:46px;background:#fff;color:#17302a;margin:0;width:auto}
 .fp-obs{display:flex;gap:10px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}.fp-obs .material-icons-round{color:#9a5b00}#fpRoot .fp-obs p{font-size:14px;line-height:1.5;color:#4d5a53}
-#fpRoot .fp-lege{display:flex;align-items:center;gap:13px;width:100%;min-height:48px;font-weight:600;line-height:1.35}.fp-lege .k{width:30px;height:30px;border-radius:10px;border:2px solid var(--g);display:grid;place-items:center;flex:none;color:transparent}.fp-lege.on .k{background:var(--g);color:#fff}
+.fp-notis b{display:block;font-weight:600;margin-bottom:3px}
 .fp-steg{display:flex;align-items:center;justify-content:space-between;margin-top:11px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:7px}#fpRoot .fp-steg button{width:52px;height:52px;border-radius:15px;background:var(--g2);color:var(--g);display:grid;place-items:center}#fpRoot .fp-steg button:disabled{opacity:.4}.fp-steg span{font-size:16px;color:var(--mut);font-weight:600}#fpRoot .fp-steg .material-icons-round{color:var(--g)}.fp-steg b{font-family:var(--ser);font-size:30px;font-weight:600;color:#17302a;margin-right:7px}
 .fp-kal{background:#fff;border:1px solid var(--line);border-radius:22px;padding:12px 12px 14px}.fp-kh{display:flex;align-items:center;justify-content:space-between}.fp-kh b{font-family:var(--ser);font-size:18px;font-weight:600}.fp-uk,.fp-dg{display:grid;grid-template-columns:repeat(7,1fr)}.fp-uk{margin:10px 0 3px;font-size:13px;font-weight:600;color:var(--mut);text-align:center}
 #fpRoot .fp-dg button{position:relative;height:44px;display:grid;place-items:center;font-size:16px;font-weight:500}.fp-dg span{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center}#fpRoot .fp-dg button:disabled{color:#a9b3ad}.fp-dg .idag span{box-shadow:inset 0 0 0 1.5px var(--g)}.fp-dg .gj span{background:var(--g2)}
