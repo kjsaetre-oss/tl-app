@@ -904,6 +904,7 @@ background: linear-gradient(135deg, #2f6b4f, #1f3a2e); color: #fff; font: 700 15
 body.tl-own { background: #f6f5f1; }
 .ms-hero.ms-clean-top { background: #f6f5f1 !important; color: #15201b; padding: calc(env(safe-area-inset-top) + 74px) 20px 22px !important; justify-items: stretch !important; text-align: left !important; }
 .ms-clean-top::before, .ms-clean-top::after { display: none !important; }
+.ms-del { position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: 16px; z-index: 2; display: flex; align-items: center; gap: 7px; min-height: 44px; box-sizing: border-box; padding: 0 16px 0 13px; border-radius: 22px; background: #2f5d46; color: #fff; font: 600 15px Inter, sans-serif; text-decoration: none; } .ms-del .ms { font-size: 19px; }
 .ms-prof { display: flex; align-items: center; gap: 16px; max-width: 588px; width: 100%; margin: 0 auto; }
 .ms-clean-top .ms-avw { width: 64px; height: 64px; margin: 0; padding: 0; flex: none; background: none; box-shadow: none; }
 .ms-clean-top .ms-av { border: 0; background: #2f5d46; font: 400 25px/1 "DM Serif Display", Georgia, serif; }
@@ -1026,7 +1027,7 @@ if(x.id>sett&&!x.uten_tid)g.ny++;
 (x.kind==="gjort"?String(x.body).split(" · "):[x.body||"Ny melding"]).forEach(function(t){
 if(x.kind==="gjort"){if(g.har[t])return;g.har[t]=1;}
 t=t.replace(/^[\s\u200d\ufe0f\p{Extended_Pictographic}]+/u,"")||t;
-var inn='<span class="ms">'+(IK[x.kind]||IK.annet)+'</span><span class="t">'+esc(t)+"</span><small>"+(x.uten_tid?"":d.toLocaleTimeString("nb-NO",{hour:"2-digit",minute:"2-digit"}))+"</small>";
+var inn='<span class="ms">'+(/^(Delte appen|Kopierte lenken til appen)/.test(t)?"ios_share":IK[x.kind]||IK.annet)+'</span><span class="t">'+esc(t)+"</span><small>"+(x.uten_tid?"":d.toLocaleTimeString("nb-NO",{hour:"2-digit",minute:"2-digit"}))+"</small>";
 g.r.push('<li class="'+esc(x.kind)+'">'+(felles?"<div>"+inn+"</div>":'<a href="index.html?samtaler='+kode(navn)+(x.kind==="gjort"?"&amp;svar="+kode(t):"")+esc(hx)+'" aria-label="Svar på '+esc(t)+'">'+inn+'<span class="ms sv">reply</span></a>')+"</li>");
 });
 });

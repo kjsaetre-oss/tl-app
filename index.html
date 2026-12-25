@@ -754,10 +754,14 @@ transform: translateX(100%); transition: transform .24s cubic-bezier(.2,.8,.2,1)
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
 <style>
-.tl-delrad { display: flex; align-items: center; gap: 14px; margin: 12px 16px 0; padding: 14px 16px; background: #fff; border: 1px solid #e7e8e3; border-radius: 16px; text-decoration: none; color: #15201b; font-family: Inter, -apple-system, sans-serif; }
-.tl-delrad .ms { width: 42px; height: 42px; flex: none; border-radius: 12px; display: grid; place-items: center; background: #f1f4f1; color: #2f5d46; font-size: 22px; }
-.tl-delrad .ms.p { margin-left: auto; width: auto; background: none; color: #8a938d; }
-.tl-delrad b { display: block; font-size: 15.5px; } .tl-delrad small { display: block; margin-top: 2px; font-size: 13.5px; color: #5d6b63; }
+.tl-del { margin: 22px 16px 0; padding: 22px 20px 18px; border-radius: 22px; background: linear-gradient(150deg, #3a6f55, #1f3a2e); color: #fff; font-family: Inter, -apple-system, sans-serif; text-align: center; }
+.tl-del .i { font-size: 30px; color: #ffd685; } .tl-del h3 { margin: 8px 0 4px; font: 400 24px/1.2 "DM Serif Display", Georgia, serif; color: #fff; }
+.tl-del p { margin: 0 0 16px; font-size: 15px; line-height: 1.45; color: #e3eee7; }
+.tl-del div { display: flex; gap: 10px; }
+.tl-del button, .tl-del a { flex: 1; min-height: 50px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; font: 700 16px Inter, sans-serif; text-decoration: none; cursor: pointer; }
+.tl-del button { flex: 1.5; border: 0; background: #fff; color: #1f3a2e; } .tl-del a { border: 1px solid rgba(255,255,255,.45); color: #fff; font-weight: 600; font-size: 15px; }
+.tl-del button:active { background: #e7f2eb; } .tl-del div .ms { font-size: 20px; }
+.tl-del small { display: block; margin-top: 14px; font-size: 13px; line-height: 1.4; color: #cfe0d6; }
 .tl-more { margin: 26px 0 0; }
 .tl-more h3 { margin: 0 16px 12px; font: 700 20px/1.2 Inter, -apple-system, sans-serif; color: #15201b; }
 .tl-share { position: fixed; left: 14px; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 84px); z-index: 9000; display: flex; align-items: center; gap: 12px;
@@ -1949,7 +1953,8 @@ var PAGES=[
 {title:"Lunsj",url:"lunsj.html",cat:"h",keywords:"lunsj lunsjoppskrifter matpakke"},
 {title:"Tro & Bevegelse",url:"bevegelse.html",cat:"t",keywords:"trening bevegelse økter program"},
 {title:"Tro & Disippelskap",url:"disippelskap.html",cat:"a",keywords:"tro disippelskap gud jesus"},
-{title:"Åndelige praksiser",url:"praksiser.html",cat:"a",keywords:"praksis praksiser bønn bibel bibelen takknemlighet stillhet faste"},
+{title:"Åndelige praksiser",url:"praksiser.html",cat:"a",keywords:"praksis praksiser bønn bibel bibelen takknemlighet stillhet"},
+{title:"Faste",url:"index.html?faste=1",cat:"a",keywords:"faste fasten fasteplan fasteperiode fastetiden advent askeonsdag bønn"},
 {title:"Lovsang",url:"lovsang.html",cat:"a",keywords:"lovsang sang musikk tilbedelse"},
 {title:"Verd å vite",url:"verd.html",cat:"vv",keywords:"verd å vite artikler fakta kunnskap"},
 {title:"Min helse",url:"helse.html",cat:"h",keywords:"helse målinger vekt blodtrykk søvn puls fremgang"},
@@ -10224,6 +10229,7 @@ const shiftBanner=window.TL_STANDALONE?null:vkShiftBanner();
 if(shiftBanner)list.appendChild(shiftBanner);
 try{const vdd=vdDay();if(vdd)list.appendChild(vdd);vdDeepLink();}catch(e){console.warn("Verdier:",e);}
 try{const gmd=gmDay();if(gmd)list.appendChild(gmd);gmDeepLink();}catch(e){console.warn("Mål:",e);}
+try{const fpf=fpForhaand();if(fpf)list.appendChild(fpf);fpDeepLink();}catch(e){console.warn("Faste:",e);}
 try{const inv=vkCourseInvite();if(inv)list.appendChild(inv);const goalCard=vkGoalCard();if(goalCard)list.appendChild(goalCard);}catch(e){console.warn("Mine mål:",e);}
 if(!data.items.length&&!vkActivitiesForViewedDate().length){
 if(root.classList.contains("dpp-syncing"))return;
@@ -10434,6 +10440,7 @@ const podProgram=(item.id==="praksis-skriften"||item.id==="praksis-vitnesbyrd")?
 const openHint=isBibelPod(podProgram)
 ?"🎧 Lytt · "+(podSource(podProgram).unit||"Dag")+" "+bibelPodDay(podProgram,viewedDate)+" · Trykk for å lytte"
 :item.id==="praksis-himmelglimt"?hgHint()
+:item.id==="praksis-faste"?fpHint(viewedDate)
 :item.id==="praksis-skriften"?"📖 Les · Trykk for å lese dagens tekst"
 :(sessionLabel?sessionLabel+" · ":"")+"Trykk for å se mer";
 timeInline.textContent=timeText
@@ -20971,6 +20978,7 @@ if(k==="del"){try{navigator.share({text:g.body+"\n\n🌅 Himmelglimt"}).catch(()
 }
 function openPraksisModal(item){
 if(item&&item.id==="praksis-himmelglimt"){openHimmelglimt();return;}
+if(item&&item.id==="praksis-faste"){fpOpenDag(viewedDate);return;}
 if(!praksisModalRefs.modal)return;
 activePraksisItem=item;
 renderPraksisModal();
@@ -24025,6 +24033,7 @@ sheet.appendChild(list);
 quickBack(sheet);
 }
 function openQuickPraksisSetup(pid){
+if(pid==="faste"){closeFavoriteWorkoutsModal();return fpOpen();}
 const p=VK_PRAKSIS.find(x=>x.id===pid);
 if(!p)return;
 const existing=(data.assignedPrograms||[]).find(x=>x&&x.id==="praksis-"+pid);
@@ -25149,6 +25158,360 @@ st.textContent=`
 #gmRoot textarea.vd-steg{margin-top:16px}
 .vd-res{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;margin-bottom:14px}#gmRoot .vd-res .vd-kort{border-radius:0;min-height:112px}.vd-rb{padding:14px 18px 16px}#gmRoot .vd-rb p{font-family:var(--ser);font-size:18px;line-height:1.4;overflow-wrap:anywhere}.vd-pl{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--mut)}#gmRoot .vd-rb p+.vd-pl{margin-top:12px}.vd-pr{display:flex;gap:5px}.vd-pr i{width:20px;height:9px;border-radius:9px;background:#e3e9e3}.vd-pr i.on{background:var(--g)}
 #gmRoot .vd-stg p{margin:0}
+`;
+document.head.appendChild(st);
+}
+function fpK(){
+return fpK.c||(fpK.c={
+foto:"12310576",
+hva:{
+mat:{n:"Mat",t:"uten mat",i:"restaurant",c:"#9a5b00"},
+enkel:{n:"Enkel mat",t:"med enkel mat",i:"eco",c:"#2f7048"},
+sott:{n:"Søtt og snacks",t:"uten søtt og snacks",i:"cookie",c:"#a2496b"},
+skjerm:{n:"Skjerm",t:"uten skjerm",i:"tv_off",c:"#2d6386"},
+some:{n:"Sosiale medier",t:"uten sosiale medier",i:"phonelink_erase",c:"#6b4a8a"},
+annet:{n:"Noe annet",t:"",i:"edit",c:"#4b5b63"}
+},
+maal:{frokost:"frokost",lunsj:"lunsj",middag:"middag"},
+rep:[["","Bare denne gangen"],["uke","Hver uke"],["mnd","Hver måned"],["kvartal","Hver tredje måned"]],
+ord:[
+["Matteus 6,16–18","Faste er først og fremst mellom deg og Gud, ikke noe du viser fram.","Hva vil du si til Gud i dag, som ingen andre hører?"],
+["Jesaja 58,6–7","Fasten Gud ønsker seg, gjør godt for andre også.","Hvem kan få noe av det du har til overs i dag?"],
+["Matteus 4,1–4","Jesus fastet i ørkenen, og holdt fast ved det Gud hadde sagt.","Hva lever du av når det tynnes ut rundt deg?"],
+["Salme 63,2","David lengtet etter Gud slik en tørst lengter etter vann.","Når lengselen kommer i dag, la den bli en kort bønn."],
+["Joel 2,12–13","Gud ber om hjertet, ikke om en fin fasade.","Er det noe du vil vende om fra?"],
+["Esra 8,21–23","Folket fastet og ba før en reise de var urolige for.","Hva er du urolig for? Legg det fram for Gud."],
+["Lukas 18,9–14","Faste gir ingen poeng hos Gud. Du er elsket før du begynner.","Kan du hvile i det i dag, også hvis det butter?"],
+["Johannes 6,35","Jesus kaller seg livets brød.","Hva er det du egentlig er sulten på?"],
+["Apostlenes gjerninger 13,2–3","De første kristne fastet sammen da de trengte retning.","Er det et valg du trenger Guds hjelp til?"],
+["Nehemja 1,4","Nehemja fastet og ba da han fikk høre om andres nød.","Hvem trenger at du ber for dem i dag?"],
+["Daniel 10,2–3","Daniel spiste enkelt i tre uker mens han søkte Gud.","Hva har blitt tydeligere siden du begynte?"],
+["Matteus 11,28","Jesus inviterer den som er sliten, til å komme og hvile.","Ta fem stille minutter. Du trenger ikke prestere noe."]
+]
+});
+}
+function fpS(){return fpS.s||(fpS.s={view:"",w:null,id:"",dag:"",spor:"",fra:"",link:false,lagrer:false,feil:false});}
+function fpD(iso){return new Date(iso+"T12:00:00");}
+function fpAdd(iso,n){const d=fpD(iso);d.setDate(d.getDate()+n);return mmIso(d);}
+function fpIdag(){return mmIso(new Date());}
+function fpLen(p){return Math.round((fpD(p.t)-fpD(p.f))/864e5)+1;}
+function fpDager(n){return n+(n===1?" dag":" dager");}
+function fpDato(iso,kort){const d=fpD(iso),i=new Date();return d.toLocaleDateString("nb-NO",{day:"numeric",month:kort?"short":"long"})+(d.getFullYear()!==i.getFullYear()&&Math.abs(d-i)>330*864e5?" "+d.getFullYear():"");}
+function fpSpenn(p){
+if(p.f===p.t)return fpD(p.f).toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"});
+return p.f.slice(0,7)===p.t.slice(0,7)?fpD(p.f).getDate()+".–"+fpDato(p.t):(p.f.slice(0,4)===p.t.slice(0,4)?fpDato(p.f).replace(/ \d{4}$/,""):fpDato(p.f))+" – "+fpDato(p.t);
+}
+function fpStor(s){s=String(s||"");return s.charAt(0).toUpperCase()+s.slice(1);}
+function fpKl(v){return String(v||"18:00").replace(":",".");}
+function fpHva(x){return fpK().hva[x&&x.what]||fpK().hva.annet;}
+function fpNavn(x){
+if(x.what==="annet")return"Uten "+(String(x.text||"").trim()||"noe jeg er glad i");
+if(x.what==="mat")return x.how==="maaltid"?"Uten "+(fpK().maal[x.meal]||"lunsj"):x.how==="kveld"?"Uten mat til kl. "+fpKl(x.eat):"Uten mat";
+return fpStor(fpHva(x).t);
+}
+function fpProg(){return(data.assignedPrograms||[]).find(x=>x&&x.id==="praksis-faste")||null;}
+function fpFasts(pr){
+pr=pr===undefined?fpProg():pr;const l=pr&&Array.isArray(pr.fasts)?pr.fasts.filter(x=>x&&x.id&&Array.isArray(x.p)):[],st=pr&&pr.stoppedFromDate;
+return st?l.map(x=>Object.assign({},x,{p:x.p.filter(p=>p.f<st).map(p=>({f:p.f,t:p.t<st?p.t:fpAdd(st,-1)}))})).filter(x=>x.p.length):l;
+}
+function fpDates(list){const ut=new Set();list.forEach(x=>x.p.forEach(p=>{for(let d=p.f,n=0;d<=p.t&&n<90;d=fpAdd(d,1),n++)ut.add(d);}));return ut;}
+function fpNeste(x){const i=fpIdag();return x.p.filter(p=>p.t>=i).sort((a,b)=>a.f<b.f?-1:1);}
+function fpPaa(iso){
+const ut=[];fpFasts().forEach(x=>x.p.forEach(p=>{if(p.f<=iso&&iso<=p.t)ut.push({x:x,p:p,nr:fpLen({f:p.f,t:iso}),av:fpLen(p)});}));return ut;
+}
+function fpHint(date){
+const l=fpPaa(mmIso(date||new Date()));if(!l.length)return"Trykk for å se mer";
+return l.map(a=>(a.av>1?"Dag "+a.nr+" av "+a.av+" · ":"")+fpNavn(a.x)).join(" + ");
+}
+function fpPaaske(y){
+const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;
+return y+"-"+String(Math.floor(n/31)).padStart(2,"0")+"-"+String(n%31+1).padStart(2,"0");
+}
+function fpKirke(){
+const y=new Date().getFullYear(),ut=[],i=fpIdag();
+[y,y+1].forEach(a=>{
+const p=fpPaaske(a),jul=fpD(a+"-12-24"),adv=fpAdd(a+"-12-24",-jul.getDay()-21);
+ut.push({n:"Nyttårsfasten",s:"En stille start på året",f:a+"-01-04",t:a+"-01-10"},
+{n:"Fastetiden",s:"Fra askeonsdag til påskeaften",f:fpAdd(p,-46),t:fpAdd(p,-1)},
+{n:"Den stille uken",s:"De siste dagene før påske",f:fpAdd(p,-6),t:fpAdd(p,-1)},
+{n:"Før pinse",s:"Mens disiplene ventet på Ånden",f:fpAdd(p,40),t:fpAdd(p,48)},
+{n:"Advent",s:"Tiden før Jesus ble født",f:adv,t:a+"-12-24"});
+});
+return ut.filter(x=>x.f>=i).sort((a,b)=>a.f<b.f?-1:1).slice(0,5);
+}
+function fpBygg(prog,fasts,fjernDager){
+const i=fpIdag(),pr=prog&&!(prog.stoppedFromDate&&prog.stoppedFromDate<=i)?prog:Object.assign({},prog||{},{days:[]});
+const p=VK_PRAKSIS.find(x=>x.id==="faste"),gml=fpDates(((prog&&prog.fasts)||[]).filter(x=>x&&Array.isArray(x.p))),ny=fpDates(fasts),arr=v=>Array.isArray(v)?v:[];
+const ut=Object.assign({},pr,{
+id:"praksis-faste",programType:"praksis",title:p.emoji+" "+p.title,programUrl:pr.programUrl||"",frequency:pr.frequency&&!fjernDager?pr.frequency:"weekly",
+days:fjernDager?[]:arr(pr.days),startDate:pr.startDate&&pr.startDate<i?pr.startDate:i,totalWeeks:null,autoProgress:false,intro:p.desc,photo:p.photo,entries:arr(pr.entries),fasts:fasts,
+movedToDates:[...new Set(arr(pr.movedToDates).filter(d=>!gml.has(d)&&!(pr.stoppedFromDate&&d>=pr.stoppedFromDate)).concat([...ny]))].sort(),
+deletedDates:arr(pr.deletedDates).filter(d=>!ny.has(d)||gml.has(d))
+});
+delete ut.stoppedFromDate;
+return ut;
+}
+async function fpLagre(endre,fjernDager){
+const m=getMovementMember();if(!m.id)return false;
+for(let n=0;n<3;n++){
+try{
+if(window.tlPlanGlem)window.tlPlanGlem();
+const client=await getSupabaseClient(),r=await client.rpc("tl_plan_get",{p_member_id:m.id});
+if(r.error)throw r.error;
+const row=Array.isArray(r.data)?r.data[0]:r.data;let st=row&&row.state_json;if(typeof st==="string")st=JSON.parse(st);
+const cur=((st&&st.assignedPrograms)||[]).find(x=>x&&x.id==="praksis-faste")||null;
+const item=fpBygg(cur,endre(JSON.parse(JSON.stringify(fpFasts(cur)))),fjernDager);
+const w=await client.rpc("upsert_movement_plan_list_item",{p_member_id:m.id,p_member_name:m.name||"",p_field:"assignedPrograms",p_item:item});
+if(w.error)throw w.error;
+const had=(data.assignedPrograms||[]).some(x=>x&&x.id===item.id);
+data.assignedPrograms=had?data.assignedPrograms.map(x=>x&&x.id===item.id?item:x):(data.assignedPrograms||[]).concat(item);
+try{const o=JSON.parse(lastKnownGoodStateString);const l=(o.assignedPrograms||[]).filter(x=>x&&x.id!==item.id);o.assignedPrograms=l.concat(JSON.parse(JSON.stringify(item)));lastKnownGoodStateString=JSON.stringify(o);}catch(e){}
+rebuildVirtualProgramItemsFromState();renderWeekBar();renderList();renderPlanList();renderHabitStats();
+return true;
+}catch(e){console.warn("Faste: lagring feilet",e);}
+if(n<2)await new Promise(r=>setTimeout(r,n?4000:1500));
+}
+return false;
+}
+function fpMaks(w){return w.what==="mat"&&w.how==="dogn"?3:60;}
+function fpNy(forslag){
+const S=fpS(),f=(forslag&&forslag.f)||fpIdag();
+S.w={what:"",text:"",how:"kveld",meal:"lunsj",eat:"18:00",why:"",rep:"",f:f,len:forslag&&forslag.t?fpLen(forslag):1,mnd:f.slice(0,7),anl:(forslag&&forslag.n)||"",min:fpIdag()};
+S.view="ny";S.feil=false;fpTegn();
+}
+function fpEndre(id){
+const S=fpS(),x=fpFasts().find(q=>q.id===id);if(!x)return;const p=fpNeste(x)[0];if(!p)return;
+S.w={id:id,what:x.what,text:x.text||"",how:x.how||"kveld",meal:x.meal||"lunsj",eat:x.eat||"18:00",why:x.why||"",rep:x.rep||"",f:p.f,len:fpLen(p),mnd:p.f.slice(0,7),anl:"",min:p.f<fpIdag()?p.f:fpIdag(),orig:JSON.stringify([p.f,fpLen(p),x.rep||""])};
+S.view="ny";S.feil=false;fpTegn();
+}
+function fpPerioder(w){
+const ut=[{f:w.f,t:fpAdd(w.f,w.len-1)}],slutt=fpAdd(w.f,364),d0=fpD(w.f);if(!w.rep)return ut;
+for(let n=1;n<60;n++){
+let f;
+if(w.rep==="uke")f=fpAdd(w.f,7*n);
+else{const d=new Date(d0.getFullYear(),d0.getMonth()+n*(w.rep==="mnd"?1:3),1,12),sist=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(d0.getDate(),sist));f=mmIso(d);}
+if(f>slutt)break;ut.push({f:f,t:fpAdd(f,w.len-1)});
+}
+return ut;
+}
+function fpRepOk(w,r){return!r||(r==="uke"?w.len<=6:r==="mnd"?w.len<=21:true);}
+function fpKlar(w){return!!w.what&&(w.what!=="annet"||!!w.text.trim());}
+function fpKnapp(w){
+const S=fpS();if(S.lagrer)return"Lagrer …";if(S.feil)return"Prøv igjen";
+if(!w.what)return"Velg hva du vil faste fra";if(!fpKlar(w))return"Skriv hva du vil faste fra";
+return w.id?"Lagre endringene":"Legg i kalenderen";
+}
+function fpOppsum(w){
+const l=fpPerioder(w),p=l[0];
+return`<b>${fpDager(w.len)}</b><span>${fpStor(fpSpenn(p))}${l.length>1?`<br>${l.length} ganger, siste ${fpDato(l[l.length-1].f)}`:""}</span>`;
+}
+function fpKalender(w){
+const y=+w.mnd.slice(0,4),m=+w.mnd.slice(5)-1,d1=new Date(y,m,1,12),tom=(d1.getDay()+6)%7,ant=new Date(y,m+1,0).getDate(),t=fpAdd(w.f,w.len-1),idag=fpIdag();
+const andre={};fpFasts().filter(x=>x.id!==w.id).forEach(x=>fpDates([x]).forEach(d=>{andre[d]=fpHva(x).c;}));
+const gj=fpDates([{p:fpPerioder(w).slice(1)}]);
+let c="";for(let i=0;i<tom;i++)c+="<i></i>";
+for(let n=1;n<=ant;n++){
+const d=w.mnd+"-"+String(n).padStart(2,"0"),inn=d>=w.f&&d<=t,kl=[inn?"inn":gj.has(d)?"gj":"",d===w.f?"f":"",d===t?"t":"",d===idag?"idag":""].join(" ");
+c+=`<button type="button" data-fp="dag" data-v="${d}" class="${kl}" ${d<w.min?"disabled":""} aria-pressed="${inn}" aria-label="${fpD(d).toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"})}"><span>${n}</span>${andre[d]?`<em style="background:${andre[d]}"></em>`:""}</button>`;
+}
+return`<div class="fp-kal"><div class="fp-kh"><button type="button" class="fp-rund" data-fp="mnd" data-v="-1" aria-label="Forrige måned" ${w.mnd<=w.min.slice(0,7)?"disabled":""}>${mmIcon("chevron_left")}</button><b aria-live="polite">${fpStor(d1.toLocaleDateString("nb-NO",{month:"long",year:"numeric"}))}</b><button type="button" class="fp-rund" data-fp="mnd" data-v="1" aria-label="Neste måned">${mmIcon("chevron_right")}</button></div>
+      <div class="fp-uk" aria-hidden="true">${["M","T","O","T","F","L","S"].map(x=>`<span>${x}</span>`).join("")}</div><div class="fp-dg">${c}</div></div>`;
+}
+function fpSkjema(){
+const S=fpS(),w=S.w,K=fpK(),t=fpAdd(w.f,w.len-1),mk=fpMaks(w);
+const opp=fpFasts().some(x=>x.id!==w.id&&x.p.some(p=>p.f<=t&&p.t>=w.f));
+const chip=(k,v,n,on,av)=>`<button type="button" data-fp="${k}" data-v="${v}" class="${on?"on":""}" aria-pressed="${!!on}" ${av?"disabled":""}>${n}</button>`;
+const x=w.id&&fpFasts().find(q=>q.id===w.id),per=x?fpNeste(x):[];
+return`<div class="fp-in"><div class="fp-nav"><button type="button" class="fp-rund" data-fp="plan" aria-label="Tilbake">${mmIcon("arrow_back")}</button><span>${w.anl?mmEsc(w.anl):w.id?"Endre fasten":"Ny faste"}</span></div>
+      <h2>Hva vil du faste fra?</h2>
+      <div class="fp-hva">${Object.keys(K.hva).map(k=>`<button type="button" data-fp="hva" data-v="${k}" class="${w.what===k?"on":""}" aria-pressed="${w.what===k}" style="--f:${K.hva[k].c}"><em class="fp-i">${mmIcon(K.hva[k].i)}</em>${K.hva[k].n}</button>`).join("")}</div>
+      ${w.what==="annet"?`<input class="fp-inp" data-w="text" maxlength="60" placeholder="For eksempel kaffe, alkohol eller nyheter" aria-label="Hva vil du faste fra?" value="${mmEsc(w.text)}">`:""}
+      ${w.what==="enkel"?`<p class="fp-u">Mange lar seg inspirere av Daniel: grønnsaker, frukt, korn og vann, uten kjøtt og søtt.</p>`:""}
+      ${w.what==="mat"?`<div class="fp-boks"><small>Hvordan?</small><div class="fp-ch">${chip("how","maaltid","Ett måltid",w.how==="maaltid")}${chip("how","kveld","Til kvelden",w.how==="kveld")}${chip("how","dogn","Hele døgnet",w.how==="dogn")}</div>
+        ${w.how==="maaltid"?`<small>Hvilket måltid hopper du over?</small><div class="fp-ch">${Object.keys(K.maal).map(k=>chip("meal",k,fpStor(K.maal[k]),w.meal===k)).join("")}</div>`:""}
+        ${w.how==="kveld"?`<label class="fp-kl"><span>Du spiser igjen klokka</span><input type="time" data-w="eat" value="${mmEsc(w.eat)}"></label>`:""}
+        <div class="fp-obs">${mmIcon("health_and_safety")}<p>${w.how==="dogn"?"Velg hele døgnet bare når du er frisk, og høyst tre dager. Skal du faste mer enn ett døgn, snakk med legen din først. ":""}Drikk godt med vann. Er du gravid, ammer, er under 18, bruker faste medisiner, har diabetes eller har hatt en spiseforstyrrelse, velg noe annet enn mat. Kjenner du deg uvel, spis.</p></div></div>`:""}
+      <h2>Hvor lenge?</h2>
+      <div class="fp-ch fp-len">${[1,3,7,14,21,40].map(n=>chip("len",n,fpDager(n),w.len===n,n>mk)).join("")}</div>
+      <div class="fp-steg"><button type="button" data-fp="pm" data-v="-1" aria-label="En dag mindre" ${w.len<=1?"disabled":""}>${mmIcon("remove")}</button><span aria-live="polite"><b>${w.len}</b>${w.len===1?"dag":"dager"}</span><button type="button" data-fp="pm" data-v="1" aria-label="En dag mer" ${w.len>=mk?"disabled":""}>${mmIcon("add")}</button></div>
+      <h2>Når begynner du?</h2>
+      ${fpKalender(w)}
+      <h3>Gjentas?</h3><div class="fp-ch">${K.rep.map(r=>chip("rep",r[0],r[1],w.rep===r[0],!fpRepOk(w,r[0]))).join("")}</div>
+      ${opp?`<p class="fp-u">Du har en annen faste i de samme dagene. Det går fint, begge vises.</p>`:""}
+      <h2>Hvorfor faster du?</h2>
+      <textarea class="fp-inp" data-w="why" rows="2" maxlength="200" aria-label="Hvorfor faster du?" placeholder="Valgfritt. Du ser det igjen hver fastedag.">${mmEsc(w.why)}</textarea>
+      ${per.length>1?`<h3>Periodene dine</h3><div class="fp-boks fp-per">${per.map(p=>`<div><span>${fpStor(fpSpenn(p))}</span><button type="button" data-fp="bortp" data-v="${p.f}" aria-label="Fjern ${fpSpenn(p)}">${mmIcon("close")}</button></div>`).join("")}</div>`:""}
+      ${w.id?(S.spor==="fjern"?`<div class="fp-boks fp-sp"><p>Vil du fjerne denne fasten fra kalenderen? Dagene du har fastet, blir stående.</p><div><button type="button" data-fp="spornei">Behold</button><button type="button" class="ja" data-fp="fjernja">Fjern</button></div></div>`:`<button type="button" class="fp-lys" data-fp="fjern">Fjern fasten</button>`):""}
+      <div class="fp-fot"><div class="fp-sum">${fpOppsum(w)}</div><button type="button" class="fp-send" id="fpLagre" data-fp="lagre" ${fpKlar(w)&&!S.lagrer?"":"disabled"}>${fpKnapp(w)}</button></div></div>`;
+}
+function fpAar(){
+const n=new Date(),farge={},idag=fpIdag(),done=new Set(((fpProg()||{}).completedDates||[]));let h="";
+fpFasts().forEach(x=>fpDates([x]).forEach(d=>{farge[d]=fpHva(x).c;}));
+for(let k=0;k<12;k++){
+const d1=new Date(n.getFullYear(),n.getMonth()+k,1,12),iso=mmIso(d1).slice(0,7),ant=new Date(d1.getFullYear(),d1.getMonth()+1,0).getDate(),tom=(d1.getDay()+6)%7;let c="",tall=0;
+for(let i=0;i<tom;i++)c+="<i class='t'></i>";
+for(let q=1;q<=ant;q++){const d=iso+"-"+String(q).padStart(2,"0"),f=farge[d];if(f)tall++;c+=`<i class="${d===idag?"n":""}${done.has(d)?" ok":""}"${f?` style="background:${f}"`:""}></i>`;}
+h+=`<button type="button" data-fp="mndny" data-v="${iso}" aria-label="${d1.toLocaleDateString("nb-NO",{month:"long",year:"numeric"})}, ${tall?fpDager(tall)+" med faste":"ingen faste"}. Planlegg en faste her"><b>${fpStor(d1.toLocaleDateString("nb-NO",{month:"short"}).replace(".",""))}${k&&d1.getMonth()===0?" "+d1.getFullYear():""}</b><span>${c}</span></button>`;
+}
+return`<div class="fp-aar">${h}</div>`;
+}
+function fpPlan(){
+const pr=fpProg(),i=fpIdag(),l=fpFasts().map(x=>({x:x,n:fpNeste(x)})).filter(a=>a.n.length).sort((a,b)=>a.n[0].f<b.n[0].f?-1:1);
+const stopp=pr&&pr.stoppedFromDate&&pr.stoppedFromDate<=i,uke=pr&&!stopp&&(pr.days||[]).length?pr.days:[],gml=pr&&!stopp&&["monthly","yearly"].includes(pr.frequency);
+const aar=String(new Date().getFullYear()),gjort=((pr&&pr.completedDates)||[]).filter(d=>String(d).indexOf(aar)>=0).length;
+const forst=l[0],naa=forst&&forst.n[0].f<=i,om=forst?Math.round((fpD(forst.n[0].f)-fpD(i))/864e5):0;
+const navn={mon:"mandag",tue:"tirsdag",wed:"onsdag",thu:"torsdag",fri:"fredag",sat:"lørdag",sun:"søndag"};
+const brukt=new Set(l.map(a=>a.n.map(p=>p.f+p.t)).flat());
+return`<div class="fp-hero" style="background-image:url('${praksisPhotoUrl(fpK().foto,900)}')"><button type="button" class="fp-rund" data-fp="lukk" aria-label="Lukk">${mmIcon("close")}</button><p>${forst?(naa?"Du faster nå":om===1?"Begynner i morgen":"Begynner om "+om+" dager"):"Faste"}</p><h2>${forst?mmEsc(fpNavn(forst.x)):"Gi slipp på noe godt, for å søke noe enda bedre"}</h2>${gjort?`<small>${fpDager(gjort)} med faste i år</small>`:""}</div>
+      <div class="fp-ark">
+      ${l.length||uke.length||gml?`<h3>Planen din</h3><div class="fp-liste">${l.map(a=>{const p=a.n[0],r=fpK().rep.find(q=>q[0]===(a.x.rep||""));return`<button type="button" data-fp="endre" data-v="${mmEsc(a.x.id)}" style="--f:${fpHva(a.x).c}"><em class="fp-i">${mmIcon(fpHva(a.x).i)}</em><span><b>${mmEsc(fpNavn(a.x))}</b><small>${fpStor(fpSpenn(p))} · ${fpDager(fpLen(p))}${a.n.length>1?`<br>${a.x.rep?r[1]+", ":""}${a.n.length} ganger`:""}</small></span>${mmIcon("chevron_right")}</button>`;}).join("")}
+        ${uke.length||gml?`<div style="--f:#4b5b63"><em class="fp-i">${mmIcon("event_repeat")}</em><span><b>${uke.length?"Hver "+uke.map(d=>navn[d]||"").filter(Boolean).join(", "):pr.frequency==="monthly"?"Hver måned":"Hvert år"}</b><small>Den faste rytmen din</small></span><button type="button" class="fp-av" data-fp="ukeav">Fjern</button></div>`:""}</div>`:`<p class="fp-u fp-forst">Velg hva du vil faste fra og hvor lenge. Det kan være ett måltid eller mange dager, og du kan planlegge flere perioder gjennom året.</p>`}
+      <button type="button" class="fp-send" data-fp="ny">${mmIcon("add")}${l.length?"Planlegg en faste til":"Planlegg en faste"}</button>
+      <h3>Året ditt</h3><p class="fp-u">Trykk på en måned for å legge inn en faste.</p>${fpAar()}
+      <h3>Følg kirkeåret</h3><div class="fp-liste">${fpKirke().map((k,n)=>{const har=brukt.has(k.f+k.t);return`<button type="button" data-fp="kirke" data-v="${n}" style="--f:#2f5d46" ${har?"disabled":""}><em class="fp-i">${mmIcon(har?"check":"church")}</em><span><b>${k.n}</b><small>${k.s}<br>${fpStor(fpSpenn(k))} · ${fpDager(fpLen(k))}</small></span>${har?"":mmIcon("add")}</button>`;}).join("")}</div></div>`;
+}
+function fpDagen(){
+const S=fpS(),l=fpPaa(S.dag),it=data.items.find(x=>x.id==="praksis-faste"),done=!!it&&isItemDoneOnDate(it,fpD(S.dag)),alle=new Set(((fpProg()||{}).completedDates||[]));
+const a=l.slice().sort((x,y)=>y.av-x.av)[0],fram=S.dag>fpIdag(),O=fpK().ord,o=O[(a?a.nr-1:fpD(S.dag).getDate())%O.length],idag=S.dag===fpIdag();
+const ferdig=a&&done&&a.nr===a.av&&a.av>1;
+let prikk="";if(a&&a.av>1)for(let n=0;n<a.av;n++){const d=fpAdd(a.p.f,n);prikk+=`<i class="${alle.has(d)?"ok":""}${d===S.dag?" n":""}"></i>`;}
+return`<div class="fp-hero dag" style="background-image:url('${praksisPhotoUrl(fpK().foto,900)}')"><button type="button" class="fp-rund" data-fp="lukk" aria-label="Lukk">${mmIcon("close")}</button><p>${a&&a.av>1?`Dag ${a.nr} av ${a.av}`:idag?"Fastedag i dag":"Fastedag "+fpDato(S.dag)}</p><h2>${l.length?l.map(x=>mmEsc(fpNavn(x.x))).join("<br>"):"Fastedag"}</h2>${prikk?`<div class="fp-pr${a.av>21?" mange":""}" role="img" aria-label="Dag ${a.nr} av ${a.av}">${prikk}</div>`:""}</div>
+      <div class="fp-ark">
+      ${ferdig?`<div class="fp-boks fp-ferdig">${mmIcon("wb_sunny")}<h3>Fasten er fullført</h3><p>Takk Gud for dagene, også dem som var tunge. Bryt fasten rolig, og kjenn etter hva du vil ta med deg videre.</p></div>`:""}
+      ${l.filter(x=>x.x.why).map(x=>`<div class="fp-boks fp-why"><small>Derfor faster du</small><p>${mmEsc(x.x.why)}</p></div>`).join("")}
+      ${l.filter(x=>x.x.what==="mat"&&x.x.how==="kveld").map(x=>`<div class="fp-boks fp-rad">${mmIcon("schedule")}<span>Du spiser igjen kl. ${fpKl(x.x.eat)}. Drikk godt med vann, og spis hvis du kjenner deg uvel.</span></div>`).join("")}
+      ${l.some(x=>x.x.what==="mat"&&x.x.how==="dogn")?`<div class="fp-boks fp-rad">${mmIcon("water_drop")}<span>Drikk godt med vann. Kjenner du deg uvel, spis. Det er helt greit.</span></div>`:""}
+      <div class="fp-boks fp-ord"><small>Les ${o[0]}</small><p>${o[1]}</p><span>${o[2]}</span></div>
+      <button type="button" class="fp-send${done?" ok":""}" data-fp="gjort" aria-pressed="${done}" ${fram?"disabled":""}>${mmIcon(done?"check_circle":"check")}${fram?"Kan hukes av på dagen":done?"Du har fastet"+(idag?" i dag":""):"Jeg har fastet"+(idag?" i dag":"")}</button>
+      <div class="fp-to"><button type="button" class="fp-lys" data-fp="plan">Se fasteplanen</button>${a&&idag&&a.av>1&&a.nr<a.av?`<button type="button" class="fp-lys" data-fp="stopp">Avslutt tidligere</button>`:""}</div>
+      ${S.spor==="stopp"?`<div class="fp-boks fp-sp"><p>Du kan avslutte når du vil. Dagene du har gitt, teller like mye.</p><div><button type="button" data-fp="spornei">Fortsett</button><button type="button" class="ja" data-fp="stoppja" ${S.lagrer?"disabled":""}>${S.lagrer?"Lagrer …":S.feil?"Prøv igjen":"Avslutt i dag"}</button></div></div>`:""}</div>`;
+}
+function fpRoot(){
+let el=document.getElementById("fpRoot");if(el)return el;
+fpCss();el=document.createElement("div");el.id="fpRoot";
+const sib=document.getElementById("dppRecipeModal");
+if(sib&&sib.parentNode)sib.parentNode.insertBefore(el,sib.nextSibling);else document.body.appendChild(el);
+el.addEventListener("click",e=>{if(e.target===el)fpLukk();else fpTrykk(e);});
+el.addEventListener("input",e=>{
+const f=e.target.dataset&&e.target.dataset.w,w=fpS().w;if(!f||!w)return;
+w[f]=e.target.value||(f==="eat"?"18:00":"");const b=el.querySelector("#fpLagre");if(b){b.disabled=!fpKlar(w);b.textContent=fpKnapp(w);}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el.classList.contains("show"))fpLukk();});
+return el;
+}
+function fpLukk(){const S=fpS(),el=fpRoot();S.view="";S.w=null;S.spor="";S.feil=false;el.classList.remove("show");el.innerHTML="";}
+function fpOpen(){const S=fpS();mmFont();S.view="plan";S.spor="";S.feil=false;fpTegn();}
+function fpOpenDag(date){const S=fpS();mmFont();S.view="dag";S.dag=mmIso(date||new Date());S.spor="";S.feil=false;fpTegn();}
+function fpTegn(behold){
+const S=fpS(),el=fpRoot(),g=el.querySelector(".fp-rull"),y=behold&&g?g.scrollTop:0,a=behold&&document.activeElement&&el.contains(document.activeElement)?document.activeElement:null,k=a&&a.dataset.fp?`[data-fp="${a.dataset.fp}"][data-v="${a.dataset.v||""}"]`:"";
+const h=S.view==="ny"?fpSkjema():S.view==="dag"?fpDagen():S.view==="plan"?fpPlan():"";if(!h)return fpLukk();
+el.innerHTML=`<div class="fp-sheet" role="dialog" aria-modal="true" aria-label="Faste"><div class="fp-rull" tabindex="-1">${h}</div></div>`;el.classList.add("show");
+const r=el.querySelector(".fp-rull");r.scrollTop=y;let f=null;try{f=k&&el.querySelector(k);}catch(e){}(f&&!f.disabled?f:r).focus({preventScroll:true});
+}
+async function fpGjor(endre,etter,fjernDager){
+const S=fpS();if(S.lagrer)return;S.lagrer=true;S.feil=false;fpTegn(true);
+const ok=await fpLagre(endre,fjernDager);S.lagrer=false;if(!S.view)return;
+if(!ok){S.feil=true;return fpTegn(true);}
+S.spor="";etter();
+}
+function fpTrykk(e){
+const b=e.target.closest("[data-fp]");if(!b||b.disabled)return;e.stopPropagation();
+const S=fpS(),w=S.w,k=b.dataset.fp,v=b.dataset.v,idag=fpIdag();if(S.lagrer&&k!=="lukk")return;
+if(k!=="lagre")S.feil=false;
+if(k==="lukk")return fpLukk();
+if(k==="plan"){S.w=null;S.spor="";S.view="plan";return fpTegn();}
+if(k==="ny")return fpNy();
+if(k==="mndny")return fpNy({f:v+"-01"<idag?idag:v+"-01"});
+if(k==="kirke")return fpNy(fpKirke()[+v]);
+if(k==="endre"){S.spor="";return fpEndre(v);}
+if(k==="ukeav")return fpGjor(l=>l,()=>{S.view="plan";fpTegn(true);showProgressToast("Den faste rytmen er fjernet");},true);
+if(k==="stopp"||k==="fjern"){S.spor=k;fpTegn(true);const s=fpRoot().querySelector(".fp-sp");if(s)s.scrollIntoView({block:"center",behavior:"smooth"});return;}
+if(k==="spornei"){S.spor="";return fpTegn(true);}
+if(k==="gjort"){const it=data.items.find(x=>x.id==="praksis-faste");if(!it||mmIso(viewedDate||new Date())!==S.dag)return;toggleProgramDayDone(it,{target:b});return fpTegn(true);}
+if(k==="stoppja"){
+const a=fpPaa(S.dag).sort((x,y)=>y.av-x.av)[0];if(!a)return;const gjort=((fpProg()||{}).completedDates||[]).includes(idag),slutt=gjort?idag:fpAdd(idag,-1);
+return fpGjor(l=>l.map(x=>{if(x.id===a.x.id)x.p=x.p.map(p=>p.f===a.p.f?(slutt<p.f?null:{f:p.f,t:slutt}):p).filter(Boolean);return x;}).filter(x=>x.p.length),()=>{fpOpen();showProgressToast("Fasten er avsluttet");});
+}
+if(!w)return;
+if(k==="fjernja")return fpGjor(l=>l.map(x=>{if(x.id===w.id)x.p=x.p.filter(p=>p.f<idag).map(p=>({f:p.f,t:p.t<idag?p.t:fpAdd(idag,-1)}));return x;}).filter(x=>x.p.length),()=>{fpOpen();showProgressToast("Fasten er fjernet");});
+if(k==="bortp")return fpGjor(l=>l.map(x=>{if(x.id===w.id)x.p=x.p.filter(p=>p.f!==v);return x;}).filter(x=>x.p.length),()=>{const x=fpFasts().find(q=>q.id===w.id);if(!x||!fpNeste(x).length)return fpOpen();const p=fpNeste(x)[0];if(v===w.f){w.f=p.f;w.len=fpLen(p);w.mnd=p.f.slice(0,7);}w.orig=JSON.stringify([p.f,fpLen(p),x.rep||""]);fpTegn(true);});
+if(k==="lagre"){
+if(!fpKlar(w))return;const id=w.id||"f"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ny=!w.id,sammeTid=w.orig===JSON.stringify([w.f,w.len,w.rep]);
+const felt={what:w.what,text:w.what==="annet"?w.text.trim():"",how:w.what==="mat"?w.how:"",meal:w.what==="mat"&&w.how==="maaltid"?w.meal:"",eat:w.what==="mat"&&w.how==="kveld"?w.eat:"",why:w.why.trim(),rep:w.rep},p=fpPerioder(w);
+return fpGjor(l=>{
+const g=l.find(x=>x.id===id);if(!g)return l.concat(Object.assign({id:id,p:p,createdAt:new Date().toISOString()},felt));
+Object.assign(g,felt);if(!sammeTid)g.p=g.p.filter(q=>q.t<idag&&q.f!==w.f).concat(p);return l;
+},()=>{fpOpen();showProgressToast(ny?"Fasten ligger i kalenderen":"Fasten er oppdatert");});
+}
+if(k==="hva"){w.what=v;w.len=Math.min(w.len,fpMaks(w));}
+if(k==="how"){w.how=v;w.len=Math.min(w.len,fpMaks(w));}
+if(k==="meal")w.meal=v;
+if(k==="len")w.len=Math.min(+v,fpMaks(w));
+if(k==="pm")w.len=Math.max(1,Math.min(fpMaks(w),w.len+ +v));
+if(k==="rep")w.rep=v;
+if(k==="dag")w.f=v;
+if(k==="mnd"){const d=fpD(w.mnd+"-01");d.setMonth(d.getMonth()+ +v);w.mnd=mmIso(d).slice(0,7);}
+if(!fpRepOk(w,w.rep))w.rep="";
+fpTegn(true);
+if(k==="hva"&&v==="annet"){const f=fpRoot().querySelector('[data-w="text"]');if(f)f.focus({preventScroll:true});}
+}
+function fpForhaand(){
+if(!getMovementMember().id||mmIso(viewedDate||new Date())!==fpIdag())return null;
+const m=fpAdd(fpIdag(),1),a=fpPaa(m).filter(x=>x.nr===1&&x.x.rep!=="uke")[0];if(!a)return null;
+fpCss();mmFont();const c=document.createElement("button");c.type="button";c.className="fp-kort";
+c.innerHTML=`<em class="fp-i" style="background:${fpHva(a.x).c}">${mmIcon(fpHva(a.x).i)}</em><span><small>Fasten begynner i morgen</small><b>${mmEsc(fpNavn(a.x))}, ${fpDager(a.av)}</b></span>${mmIcon("chevron_right")}`;
+c.addEventListener("click",fpOpen);return c;
+}
+function fpDeepLink(){
+const S=fpS();if(S.link||!getMovementMember().id)return;
+if(!/[?&]faste=1/.test(location.search)){S.link=true;return;}
+if(root.classList.contains("dpp-syncing"))return;
+S.link=true;
+try{const u=new URL(location.href);u.searchParams.delete("faste");history.replaceState(null,"",u.pathname+u.search+u.hash);}catch(e){}
+setTimeout(fpOpen,0);
+}
+function fpCss(){
+if(document.getElementById("fpCss"))return;
+const f=document.createElement("link");f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap";document.head.appendChild(f);
+const st=document.createElement("style");st.id="fpCss";
+st.textContent=`
+#fpRoot,.fp-kort{--g:#2f5d46;--g2:#e6f0e9;--mut:#5b6d65;--line:#e2e5dd;--pap:#faf6ef;--ser:Fraunces,"Iowan Old Style",Palatino,Georgia,serif;color:#17302a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:left}
+#fpRoot *,.fp-kort *{box-sizing:border-box}
+#fpRoot button{appearance:none;-webkit-appearance:none;border:0;background:none;margin:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit;min-height:0;box-shadow:none;letter-spacing:normal;text-transform:none;touch-action:manipulation}
+#fpRoot button:disabled{cursor:default}#fpRoot button:focus-visible{outline:3px solid #9cc4ae;outline-offset:2px}#fpRoot .fp-rull:focus{outline:none}
+#fpRoot .material-icons-round,.fp-kort .material-icons-round{font-family:"Material Icons Round";font-style:normal;font-weight:400;font-size:22px;line-height:1;width:1em;height:1em;overflow:hidden;white-space:nowrap;flex:none;display:inline-block;-webkit-font-feature-settings:"liga";font-feature-settings:"liga"}
+#fpRoot h2,#fpRoot h3{font-family:var(--ser);font-weight:600;letter-spacing:-.01em;text-wrap:balance;margin:0;color:inherit;text-transform:none}#fpRoot p{margin:0}
+#fpRoot{position:fixed;inset:0;z-index:9997;display:none;align-items:flex-end;justify-content:center;background:rgba(25,30,28,.55)}#fpRoot.show{display:flex}
+#fpRoot .fp-sheet{width:100%;max-width:480px;height:calc(100% - 56px);background:var(--pap);border-radius:28px 28px 0 0;overflow:hidden;display:flex}
+#fpRoot .fp-rull{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#fpRoot .fp-rund{width:44px;height:44px;border-radius:50%;background:#fff;color:#17302a;display:grid;place-items:center;flex:none;border:1px solid var(--line)}#fpRoot .fp-rund:disabled{opacity:.35}
+#fpRoot .fp-hero{position:relative;min-height:262px;padding:80px 22px 46px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background:#3a2c1c center/cover}#fpRoot .fp-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,28,14,.15),rgba(40,28,14,.5) 45%,rgba(34,24,13,.93))}#fpRoot .fp-hero>*{position:relative}
+#fpRoot .fp-hero .fp-rund{position:absolute;top:18px;left:18px;border:0}#fpRoot .fp-hero p{font-size:15px;color:#f4ebdf;margin-bottom:5px}#fpRoot .fp-hero h2{font-size:29px;line-height:1.16;color:#fff;overflow-wrap:anywhere}#fpRoot .fp-hero small{font-size:14.5px;color:#f4ebdf;margin-top:8px}
+.fp-pr{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}.fp-pr i{width:13px;height:13px;border-radius:50%;border:2px solid rgba(255,255,255,.75)}.fp-pr i.ok{background:#ffd685;border-color:#ffd685}.fp-pr i.n{box-shadow:0 0 0 3px rgba(255,255,255,.35)}.fp-pr.mange{gap:5px}.fp-pr.mange i{width:10px;height:10px}
+#fpRoot .fp-ark{position:relative;background:var(--pap);border-radius:28px 28px 0 0;margin-top:-26px;padding:24px 20px calc(34px + env(safe-area-inset-bottom))}#fpRoot .fp-ark>h3{font-size:22px;margin:30px 2px 10px}#fpRoot .fp-ark>h3:first-child{margin-top:0}
+#fpRoot .fp-in{padding:18px 20px 0}#fpRoot .fp-in h2{font-size:24px;line-height:1.2;margin:32px 0 13px}#fpRoot .fp-nav+h2{margin-top:18px}#fpRoot .fp-in h3{font-size:18px;margin:20px 0 10px}
+.fp-nav{display:flex;align-items:center;gap:13px;font-size:15.5px;font-weight:600;color:var(--mut)}#fpRoot .fp-u{font-size:15px;line-height:1.5;color:var(--mut);margin:10px 2px 0}#fpRoot .fp-ark>h3+.fp-u{margin:-4px 2px 12px}#fpRoot .fp-forst{font-size:16.5px;margin:0 2px}
+.fp-hva{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}#fpRoot .fp-hva button{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px 6px 12px;text-align:center;font-size:14px;font-weight:600;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:94px}.fp-hva .fp-i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--f);background:color-mix(in srgb,var(--f) 13%,#fff);font-style:normal}#fpRoot .fp-hva .on{border-color:var(--f);box-shadow:inset 0 0 0 1px var(--f)}.fp-hva .on .fp-i{background:var(--f);color:#fff}
+.fp-ch{display:flex;flex-wrap:wrap;gap:8px}#fpRoot .fp-ch button{min-height:44px;padding:0 16px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-size:15px;font-weight:600}#fpRoot .fp-ch button.on{background:var(--g);border-color:var(--g);color:#fff}#fpRoot .fp-ch button:disabled{opacity:.38}#fpRoot .fp-len{display:grid;grid-template-columns:repeat(3,1fr)}#fpRoot .fp-len button{padding:0;text-align:center}
+.fp-boks{background:#fff;border:1px solid var(--line);border-radius:20px;padding:15px 16px;margin-top:12px}.fp-boks small{display:block;font-size:14px;font-weight:600;color:var(--mut);margin-bottom:8px}.fp-boks .fp-ch+small{margin-top:15px}
+.fp-kl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0;font-size:15.5px;font-weight:600}#fpRoot .fp-kl input{font:inherit;font-size:17px;border:1.5px solid var(--line);border-radius:14px;padding:9px 12px;min-height:46px;background:#fff;color:#17302a;margin:0;width:auto}
+.fp-obs{display:flex;gap:10px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}.fp-obs .material-icons-round{color:#9a5b00}#fpRoot .fp-obs p{font-size:14px;line-height:1.5;color:#4d5a53}
+.fp-steg{display:flex;align-items:center;justify-content:space-between;margin-top:11px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:7px}#fpRoot .fp-steg button{width:52px;height:52px;border-radius:15px;background:var(--g2);color:var(--g);display:grid;place-items:center}#fpRoot .fp-steg button:disabled{opacity:.4}.fp-steg span{font-size:16px;color:var(--mut);font-weight:600}#fpRoot .fp-steg .material-icons-round{color:var(--g)}.fp-steg b{font-family:var(--ser);font-size:30px;font-weight:600;color:#17302a;margin-right:7px}
+.fp-kal{background:#fff;border:1px solid var(--line);border-radius:22px;padding:12px 12px 14px}.fp-kh{display:flex;align-items:center;justify-content:space-between}.fp-kh b{font-family:var(--ser);font-size:18px;font-weight:600}.fp-uk,.fp-dg{display:grid;grid-template-columns:repeat(7,1fr)}.fp-uk{margin:10px 0 3px;font-size:13px;font-weight:600;color:var(--mut);text-align:center}
+#fpRoot .fp-dg button{position:relative;height:44px;display:grid;place-items:center;font-size:16px;font-weight:500}.fp-dg span{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center}#fpRoot .fp-dg button:disabled{color:#a9b3ad}.fp-dg .idag span{box-shadow:inset 0 0 0 1.5px var(--g)}.fp-dg .gj span{background:var(--g2)}
+.fp-dg .inn:before{content:"";position:absolute;top:3px;bottom:3px;left:0;right:0;background:#cfe3d6}.fp-dg .inn.f:before{left:50%}.fp-dg .inn.t:before{right:50%}#fpRoot .fp-dg .inn.f span,#fpRoot .fp-dg .inn.t span{background:var(--g);color:#fff}.fp-dg em{position:absolute;bottom:2px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
+#fpRoot .fp-inp{width:100%;border:1.5px solid var(--line);border-radius:16px;padding:14px 15px;font:inherit;font-size:17px;line-height:1.45;background:#fff;color:#17302a;margin:0;box-shadow:none;display:block;resize:none}#fpRoot .fp-hva+.fp-inp{margin-top:11px}#fpRoot .fp-inp:focus{outline:none;border-color:var(--g)}
+#fpRoot .fp-fot{position:sticky;bottom:0;margin:22px -20px 0;padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:var(--pap);border-top:1px solid var(--line)}.fp-sum{display:flex;gap:9px;align-items:baseline;font-size:14.5px;line-height:1.35;color:var(--mut)}.fp-sum b{font-family:var(--ser);font-size:18px;font-weight:600;color:#17302a;white-space:nowrap}
+#fpRoot .fp-send{width:100%;min-height:56px;border-radius:18px;background:var(--g);color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:20px}#fpRoot .fp-fot .fp-send{margin-top:10px}#fpRoot .fp-send:disabled{background:#d9dfd9;color:#55635c}#fpRoot .fp-send.ok{background:var(--g2);color:#1b3c2e}
+#fpRoot .fp-lys{display:block;width:100%;min-height:48px;text-align:center;font-size:15.5px;font-weight:600;color:var(--g);margin-top:8px}.fp-to{display:flex;gap:8px}
+.fp-aar{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}#fpRoot .fp-aar button{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 10px 11px;display:flex;flex-direction:column;justify-content:flex-start;min-height:104px}.fp-aar b{display:block;font-size:14px;font-weight:600;margin-bottom:7px}.fp-aar span{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.fp-aar i{aspect-ratio:1;border-radius:50%;background:#e8ebe4}.fp-aar i.t{background:none}.fp-aar i.n{box-shadow:0 0 0 1.5px #fff,0 0 0 3px #17302a}
+.fp-liste{display:flex;flex-direction:column;gap:9px}#fpRoot .fp-liste>*{display:flex;align-items:center;gap:13px;width:100%;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 13px;min-height:68px}.fp-liste .fp-i,.fp-kort .fp-i{width:42px;height:42px;border-radius:14px;background:var(--f);color:#fff;display:grid;place-items:center;flex:none;font-style:normal}.fp-liste span:not(.material-icons-round){flex:1;min-width:0}.fp-liste b{display:block;font-size:16.5px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.fp-liste small{display:block;font-size:14px;line-height:1.4;color:var(--mut);margin-top:2px}#fpRoot .fp-liste>*>.material-icons-round{color:var(--mut)}#fpRoot .fp-liste button.fp-av{min-height:44px;padding:0 6px;font-size:15px;font-weight:600;color:var(--g)}
+.fp-per div{display:flex;align-items:center;justify-content:space-between;font-size:15.5px;min-height:46px}#fpRoot .fp-per{padding:4px 6px 4px 16px;max-height:290px;overflow-y:auto}.fp-per div+div{border-top:1px solid var(--line)}#fpRoot .fp-per button{width:44px;height:44px;display:grid;place-items:center;color:var(--mut)}
+#fpRoot .fp-sp p{font-size:15.5px;line-height:1.5}.fp-sp div{display:flex;gap:9px;margin-top:13px}#fpRoot .fp-sp button{flex:1;min-height:48px;border-radius:14px;text-align:center;font-weight:600;background:var(--g2);color:#1b3c2e}#fpRoot .fp-sp button.ja{background:var(--g);color:#fff}
+#fpRoot .fp-ark>.fp-boks:first-child{margin-top:0}#fpRoot .fp-why p{font-family:var(--ser);font-size:20px;line-height:1.4;overflow-wrap:anywhere}.fp-rad{display:flex;gap:12px;font-size:15.5px;line-height:1.5}.fp-rad .material-icons-round{color:#9a5b00}
+#fpRoot .fp-ord{background:#fdf0d8;border-color:#f3dfb8}#fpRoot .fp-ord small{color:#7a4a00}#fpRoot .fp-ord p{font-family:var(--ser);font-size:20px;line-height:1.38}.fp-ord>span{display:block;margin-top:9px;font-size:15.5px;line-height:1.5;color:#5b4a2c}#fpRoot .fp-ferdig{text-align:center}#fpRoot .fp-ferdig .material-icons-round{font-size:34px;color:#c98a14}#fpRoot .fp-ferdig h3{font-size:22px;margin:6px 0 6px}#fpRoot .fp-ferdig p{font-size:15.5px;line-height:1.5;color:#4d5a53}
+button.fp-kort{appearance:none;-webkit-appearance:none;display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:11px 13px;min-height:66px;background:#fff;border:1px solid var(--line);border-radius:20px;font-size:16px;cursor:pointer;box-shadow:none}.fp-kort span:not(.material-icons-round){flex:1;min-width:0}.fp-kort small{display:block;font-size:13.5px;font-weight:600;color:var(--g)}.fp-kort b{display:block;font-family:var(--ser);font-size:17px;font-weight:600;line-height:1.25;color:#17302a}.fp-kort>.material-icons-round{color:var(--mut)}
+@media (prefers-reduced-motion:no-preference){#fpRoot.show .fp-hero{animation:fpInn .35s ease both}@keyframes fpInn{from{opacity:.4}to{opacity:1}}}
 `;
 document.head.appendChild(st);
 }
@@ -28961,7 +29324,7 @@ if(dv===today)return"i dag "+hm;
 if(dv===toDateValue(addDays(new Date(),-1)))return"i går "+hm;
 return d.toLocaleDateString("nb-NO",{day:"numeric",month:"short"})+" "+hm;
 }
-window.tlSitatHode=(s)=>{let q=String(s||"").replace(/^Svar på: /,""),k="Du skrev";if(/^«Fullført: /.test(q)){k="Du fullførte";q="«"+q.slice(11);}else if(/^«Matbildet ditt/.test(q)){k="Bildet ditt";q=q.replace(/^«Matbildet ditt\s*·?\s*/,"«");}return`<b>${k}</b>${escapeExHtml(q)}`;};
+window.tlSitatHode=(s)=>{let q=String(s||"").replace(/^Svar på: /,""),k="Du skrev";if(/^«Fullført: /.test(q)){k="Du fullførte";q="«"+q.slice(11);if(/^«(Delte appen|Kopierte lenken til appen)/.test(q)){k="Du delte appen";q="";}}else if(/^«Matbildet ditt/.test(q)){k="Bildet ditt";q=q.replace(/^«Matbildet ditt\s*·?\s*/,"«");}return`<b>${k}</b>${escapeExHtml(q)}`;};
 function tlDag(evs,i){
 const d=new Date(evs[i].at),f=i?new Date(evs[i-1].at):null;
 if(isNaN(d)||(f&&!isNaN(f)&&toDateValue(f)===toDateValue(d)))return"";
@@ -28973,7 +29336,7 @@ const m=/^Svar på: «([\s\S]*)»$/.exec(String(ev.intro||"")),p=ev.re;
 if(!m&&!p)return"";
 let q=m?m[1]:String(p.meal_title||"Matbilde"),k="Skrev";
 if(p||/^Matbildet ditt/.test(q)){k="Bildet";q=q.replace(/^Matbildet ditt\s*·?\s*/,"")||"Matbilde";}
-else if(/^Fullført: /.test(q)){k="Fullførte";q=q.slice(10);}
+else if(/^Fullført: /.test(q)){k="Fullførte";q=q.slice(10);if(/^(Delte appen|Kopierte lenken til appen)/.test(q)){k="Delte appen";q="";}}
 return`<div class="tl-sit">${p&&p.thumb?`<img src="${escapeExHtml(p.thumb)}" alt="">`:""}<div><b>${k}</b>${escapeExHtml(q)}</div></div>`;
 }
 function openCoachConversations(openKey){
@@ -30285,8 +30648,38 @@ setTimeout(add,800);
 })();
 </script>
 
-<section class="tl-more"><h3>Mer for deg</h3><div class="tl-tiles"><a class="tl-tile" data-nav href="kurs.html" style="background-image:url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=70')"><span><b>Kurs</b><small>Små steg, sammen med Gud</small></span></a><a class="tl-tile" data-nav href="verd.html" style="background-image:url('bilder/m-76cfb4c270f9.jpg')"><span><b>Verd å vite</b><small>Artikler og kunnskap</small></span></a></div><a class="tl-delrad" data-nav href="del.html"><span class="ms">ios_share</span><span><b>Del appen</b><small>Kjenner du noen som vil like den?</small></span><span class="ms p">chevron_right</span></a></section>
+<section class="tl-del"><span class="ms i">volunteer_activism</span><h3>Kjenner du noen som vil like appen?</h3><p>Send den til en venn eller en i familien.</p><div><button type="button" class="go" data-del-app><span class="ms">ios_share</span>Del appen</button><a data-nav href="del.html"><span class="ms">qr_code_2</span>QR-kode</a></div><small data-del-info>Kjetil får vite at du har delt, ikke hvem du sender til.</small></section>
+<section class="tl-more"><h3>Mer for deg</h3><div class="tl-tiles"><a class="tl-tile" data-nav href="kurs.html" style="background-image:url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=70')"><span><b>Kurs</b><small>Små steg, sammen med Gud</small></span></a><a class="tl-tile" data-nav href="verd.html" style="background-image:url('bilder/m-76cfb4c270f9.jpg')"><span><b>Verd å vite</b><small>Artikler og kunnskap</small></span></a></div></section>
 <div style="height:84px"></div><script>
+(function(){
+var U="https://app.tro-og-livsstil.no/",T="Hei! Jeg bruker appen Tro & Livsstil. Den gir inspirasjon til tro, helse og gode vaner i hverdagen. Kanskje noe for deg også?";
+var K="tl_delt_ko",mid=(window.MVT_memberData||{}).id||"",coach=false;
+try{coach=!!(JSON.parse(localStorage.getItem("tl_coach_link_v1")||"null")||{}).is_coach;}catch(e){}
+if(coach)document.querySelectorAll("[data-del-info]").forEach(function(x){x.hidden=true;});
+function send(){
+var q=null;try{q=JSON.parse(localStorage.getItem(K)||"null");}catch(e){}
+if(!q||!mid||q.id!==mid)return;
+if(Date.now()-q.at>2*864e5){try{localStorage.removeItem(K);}catch(e){}return;}
+fetch("https://cpqbdorxilssxylkqdkt.supabase.co/rest/v1/rpc/tl_app_shared",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd",Authorization:"Bearer sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd","Content-Type":"application/json"},body:JSON.stringify({p_member_id:mid,p_how:q.how})})
+.then(function(r){if(r.ok)localStorage.removeItem(K);}).catch(function(){});
+}
+function delt(how){if(coach||!mid)return;try{localStorage.setItem(K,JSON.stringify({id:mid,how:how,at:Date.now()}));}catch(e){}send();}
+function gammel(s){var a=document.createElement("textarea");a.value=s;a.style.cssText="position:fixed;top:0;opacity:0";document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}a.remove();return ok;}
+function vis(el,s){if(!el)return;if(!el.dataset.t)el.dataset.t=el.innerHTML;el.textContent=s;clearTimeout(el._t);el._t=setTimeout(function(){el.innerHTML=el.dataset.t;},2600);}
+function kopier(s,el,ferdig){
+var ok=function(){vis(el,ferdig);delt("kopi");},reserve=function(){if(gammel(s))ok();else vis(el,"app.tro-og-livsstil.no");};
+try{navigator.clipboard.writeText(s).then(ok,reserve);}catch(e){reserve();}
+}
+window.tlDelKopi=function(el){kopier(U,el,"Lenken er kopiert");};
+window.tlDelApp=function(el){
+var reserve=function(){kopier(T+" "+U,el,"Kopiert – lim inn");};
+if(!navigator.share)return reserve();
+try{navigator.share({title:"Tro & Livsstil",text:T,url:U}).then(function(){vis(el,"Takk for at du deler");delt("sendt");},function(e){if(!e||(e.name!=="AbortError"&&e.name!=="InvalidStateError"))reserve();});}catch(e){reserve();}
+};
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-del-app]");if(b){e.preventDefault();window.tlDelApp(b);}});
+setTimeout(send,3000);
+})();
+</script><script>
 (function(){
 var m=window.MVT_memberData;if(!m||!m.id)return;
 try{var cl=JSON.parse(localStorage.getItem("tl_coach_link_v1")||"null");if(cl&&cl.is_coach)return;}catch(e){}

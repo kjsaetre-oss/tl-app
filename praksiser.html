@@ -1451,6 +1451,7 @@ btn.innerHTML=`
             </span>
             <span class="tbsa-option-arrow">→</span>`;
 btn.addEventListener("click",()=>{
+if(id==="faste"){window.location.href="index.html?faste=1"+(window.TL_PT_HASH||location.hash||"");return;}
 state.practiceId=id;
 state.detail="";
 state.days=[];

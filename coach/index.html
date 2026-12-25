@@ -5124,6 +5124,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
             <span class="cdi-fact">🔁 ${escapeHtml(p.frequency || 'weekly')}</span>
             ${p.days && p.days.length ? `<span class="cdi-fact">📅 ${escapeHtml(coachDaysListLabel(p.days))}</span>` : ''}
           </div>
+          ${p.id === 'praksis-faste' && Array.isArray(p.fasts) && p.fasts.length ? `<h4 class="cdi-subhead">Planlagte fasteperioder</h4><div class="cdi-exercise-list">${p.fasts.map(x => { const i = dateValueFromDate(new Date()), l = (x.p || []).filter(q => q.t >= i), q = l[0], d = v => v.split('-').reverse().join('.'); return q ? `<div class="cdi-exercise"><span>${escapeHtml(fasteNavn(x))}</span><span class="cdi-exercise-meta">${d(q.f)}${q.t !== q.f ? '–' + d(q.t) : ''}${l.length > 1 ? ' • ' + l.length + ' ganger' : ''}</span></div>` : ''; }).join('')}</div>` : ''}
           <h4 class="cdi-subhead">Kundens egne punkter</h4>
           <div class="cdi-exercise-list">
             ${entries.length ? entries.map(e => `
@@ -14605,8 +14606,21 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
     // ✓-knapp: kryss av / fjern avhuking for denne dagen rett fra dashbordet
     const ddTick = (kind, ref, done) => `<button type="button" class="dd-check${done ? ' on' : ''}" data-dd-tick="${escapeHtml(kind + '|' + ref)}" title="${done ? 'Fjern avhuking' : 'Kryss av som gjort'}" aria-pressed="${done ? 'true' : 'false'}">✓</button>`;
 
+    // Faste (2026-12-25, helse/faste-app.js): hva kunden faster fra. Grunnen kunden skriver (why), vises bevisst ikke her.
+    function fasteNavn(x){
+      const H = { enkel: 'Med enkel mat', sott: 'Uten søtt og snacks', skjerm: 'Uten skjerm', some: 'Uten sosiale medier' };
+      if (x.what === 'mat') return x.how === 'maaltid' ? 'Uten ' + (x.meal || 'lunsj') : x.how === 'kveld' ? 'Uten mat til kl. ' + String(x.eat || '18:00').replace(':', '.') : 'Uten mat';
+      return H[x.what] || 'Uten ' + (x.text || 'noe eget');
+    }
+    function fasteDager(p){ return Math.round((new Date(p.t + 'T12:00:00') - new Date(p.f + 'T12:00:00')) / 864e5) + 1; }
+    function fastePaaDag(p, dv){
+      const ut = [];
+      (p && Array.isArray(p.fasts) ? p.fasts : []).forEach(x => (x && Array.isArray(x.p) ? x.p : []).forEach(q => { if (q.f <= dv && dv <= q.t) { const n = fasteDager(q); ut.push(fasteNavn(x) + (n > 1 ? `, dag ${fasteDager({ f: q.f, t: dv })} av ${n}` : '')); } }));
+      return ut.join(' + ');
+    }
     function ddReadOnlyRow(item, date, tag){
       const meta = getCoachItemMeta(item);
+      if (!tag && item.rawProgram && item.rawProgram.id === 'praksis-faste') tag = escapeHtml(fastePaaDag(item.rawProgram, dateValueFromDate(date)));
       const done = isCoachItemDoneOnDate(item, date);
       const tick = item.rawDevotional ? ddTick('d', item.rawDevotional.id, done) : item.rawStretch ? ddTick('s', item.rawStretch.id, done) : item.rawProgram ? ddTick('p', item.rawProgram.id, done) : '';
       return `<div class="dd-item ro${done ? ' done' : ''}"><div class="dd-row">${tick}<div class="dd-item-head"><span>${meta.icon}</span><b>${escapeHtml(getHabitItemLabel(item) || meta.label)}</b>${tag ? `<em>${tag}</em>` : ''}<span class="dd-st">${done ? '✓ gjort' : ''}</span></div></div></div>`;
