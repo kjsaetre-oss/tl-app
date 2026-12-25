@@ -754,14 +754,15 @@ transform: translateX(100%); transition: transform .24s cubic-bezier(.2,.8,.2,1)
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
 <style>
-.tl-del { margin: 22px 16px 0; padding: 22px 20px 18px; border-radius: 22px; background: linear-gradient(150deg, #3a6f55, #1f3a2e); color: #fff; font-family: Inter, -apple-system, sans-serif; text-align: center; }
-.tl-del .i { font-size: 30px; color: #ffd685; } .tl-del h3 { margin: 8px 0 4px; font: 400 24px/1.2 "DM Serif Display", Georgia, serif; color: #fff; }
-.tl-del p { margin: 0 0 16px; font-size: 15px; line-height: 1.45; color: #e3eee7; }
-.tl-del div { display: flex; gap: 10px; }
-.tl-del button, .tl-del a { flex: 1; min-height: 50px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; font: 700 16px Inter, sans-serif; text-decoration: none; cursor: pointer; }
-.tl-del button { flex: 1.5; border: 0; background: #fff; color: #1f3a2e; } .tl-del a { border: 1px solid rgba(255,255,255,.45); color: #fff; font-weight: 600; font-size: 15px; }
-.tl-del button:active { background: #e7f2eb; } .tl-del div .ms { font-size: 20px; }
-.tl-del small { display: block; margin-top: 14px; font-size: 13px; line-height: 1.4; color: #cfe0d6; }
+.tl-del { position: relative; display: flex; align-items: flex-end; min-height: 330px; margin: 22px 16px 0; border-radius: 28px; overflow: hidden; background: #4a3520 url("https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=70") 62% 30%/cover; color: #fff; font-family: Inter, -apple-system, sans-serif; }
+.tl-del:before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(196,120,48,.34), rgba(120,72,30,.1) 40%, rgba(48,30,14,.62) 66%, rgba(38,24,12,.93)); }
+.tl-del .t { position: relative; width: 100%; padding: 22px 20px 20px; box-sizing: border-box; }
+.tl-del h3 { margin: 0 0 16px; font: 400 27px/1.16 "DM Serif Display", Georgia, serif; color: #fff; text-align: left; text-wrap: balance; }
+.tl-del .k { display: flex; gap: 10px; }
+.tl-del button, .tl-del a { min-height: 54px; box-sizing: border-box; margin: 0; display: flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 27px; font: 600 16.5px Inter, sans-serif; text-decoration: none; cursor: pointer; }
+.tl-del button { flex: 1; background: #fff; color: #2b2015; } .tl-del button:active { background: #f3e9dc; }
+.tl-del a { flex: 0 0 54px; background: rgba(255,255,255,.2); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; } .tl-del .ms { font-size: 22px; }
+.tl-del button:focus-visible, .tl-del a:focus-visible { outline: 3px solid #ffd685; outline-offset: 2px; }
 .tl-more { margin: 26px 0 0; }
 .tl-more h3 { margin: 0 16px 12px; font: 700 20px/1.2 Inter, -apple-system, sans-serif; color: #15201b; }
 .tl-share { position: fixed; left: 14px; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 84px); z-index: 9000; display: flex; align-items: center; gap: 12px;
@@ -30648,14 +30649,13 @@ setTimeout(add,800);
 })();
 </script>
 
-<section class="tl-del"><span class="ms i">volunteer_activism</span><h3>Kjenner du noen som vil like appen?</h3><p>Send den til en venn eller en i familien.</p><div><button type="button" class="go" data-del-app><span class="ms">ios_share</span>Del appen</button><a data-nav href="del.html"><span class="ms">qr_code_2</span>QR-kode</a></div><small data-del-info>Kjetil får vite at du har delt, ikke hvem du sender til.</small></section>
+<section class="tl-del" aria-labelledby="tlDelH"><div class="t"><h3 id="tlDelH">Del appen med en du er glad i</h3><div class="k"><button type="button" class="go" data-del-app><span class="ms">ios_share</span>Del appen</button><a data-nav href="del.html" aria-label="Vis QR-kode"><span class="ms">qr_code_2</span></a></div></div></section>
 <section class="tl-more"><h3>Mer for deg</h3><div class="tl-tiles"><a class="tl-tile" data-nav href="kurs.html" style="background-image:url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=70')"><span><b>Kurs</b><small>Små steg, sammen med Gud</small></span></a><a class="tl-tile" data-nav href="verd.html" style="background-image:url('bilder/m-76cfb4c270f9.jpg')"><span><b>Verd å vite</b><small>Artikler og kunnskap</small></span></a></div></section>
 <div style="height:84px"></div><script>
 (function(){
 var U="https://app.tro-og-livsstil.no/",T="Hei! Jeg bruker appen Tro & Livsstil. Den gir inspirasjon til tro, helse og gode vaner i hverdagen. Kanskje noe for deg også?";
 var K="tl_delt_ko",mid=(window.MVT_memberData||{}).id||"",coach=false;
 try{coach=!!(JSON.parse(localStorage.getItem("tl_coach_link_v1")||"null")||{}).is_coach;}catch(e){}
-if(coach)document.querySelectorAll("[data-del-info]").forEach(function(x){x.hidden=true;});
 function send(){
 var q=null;try{q=JSON.parse(localStorage.getItem(K)||"null");}catch(e){}
 if(!q||!mid||q.id!==mid)return;
