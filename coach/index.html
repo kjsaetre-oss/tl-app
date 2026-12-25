@@ -4688,6 +4688,13 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
       if(!raw) return [];
       try{ const p = typeof raw === 'string' ? JSON.parse(raw) : raw; return Array.isArray(p?.weeklyCheckins) ? p.weeklyCheckins.slice().sort((a, b) => String(b.week).localeCompare(String(a.week))) : []; }catch{ return []; }
     }
+    // Ukesblikket (2026-12-25, helse/uke-app.js) deler lagringsplass med ukesinnsjekken, men har egne felter
+    const erUkesblikk = x => !!x && x.kind === 'ukesblikk';
+    function ukesblikkCards(list){
+      const N = { aand: 'Ånd', sjel: 'Sjel', kropp: 'Kropp' }, dm = d => pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1), tekst = a => escapeHtml((Array.isArray(a) ? a : []).join(', '));
+      return list.map(u => { const d = parseDateValue(u.week), e = d ? new Date(d) : null; if (e) e.setDate(e.getDate() + 6); const v = u.valg || {}, r = (l, t) => t ? `<div style="margin-top:6px;"><b>${l}:</b> ${t}</div>` : '';
+        return `<div class="rc-card" style="display:block;margin-bottom:10px;"><strong>Ukesblikket${d ? ', ' + dm(d) + '–' + dm(e) : ''}</strong>${r('Ga liv', tekst(u.liv))}${r('Tappet', tekst(u.tap))}${r('Takker Gud for', escapeHtml(u.takk || ''))}${Object.keys(N).map(k => r(N[k], escapeHtml(v[k] || ''))).join('')}</div>`; }).join('');
+    }
     function extractSleepLogs(raw){
       if(!raw) return [];
       try{ const p = typeof raw === 'string' ? JSON.parse(raw) : raw; return Array.isArray(p?.sleepLogs) ? p.sleepLogs.filter(x => x && x.date).sort((a, b) => String(b.date).localeCompare(String(a.date))) : []; }catch{ return []; }
@@ -12775,7 +12782,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       const c = getSelectedCustomer();
       if (!box) return;
       if (!c) { box.innerHTML = '<div class="placeholder">Velg en kunde.</div>'; return; }
-      const list = c.weeklyCheckins || [];
+      const list = (c.weeklyCheckins || []).filter(x => !erUkesblikk(x));
       // Søvnlogg (state_json.sleepLogs): kundens egne netter fra Livsstil → Søvn i vanekalenderen
       const sl = c.sleepLogs || [];
       let sleepHtml = '';
@@ -12794,7 +12801,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         </div>`;
       }
       // Aktivitetslogg (state_json.activityLogs): kundens egne + aktiviteter coachen legger inn herfra
-      sleepHtml = coachActivityCard(c) + sleepHtml;
+      sleepHtml = ukesblikkCards((c.weeklyCheckins || []).filter(erUkesblikk).slice(0, 8)) + coachActivityCard(c) + sleepHtml;
       box.onclick = e => coachActivityClick(e, c);
       // Ukesinnsjekken er slått av i appen (CHECKIN_ENABLED) – uten gamle svar vises bare aktivitet og søvn
       if (!list.length) { box.innerHTML = sleepHtml; return; }
@@ -12957,7 +12964,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         const photos = photoBy[mid] || [];
         if (photos.length) { const waiting = photos.filter(r => r.wants_feedback !== false && !r.coach_reaction && !r.coach_comment).length; chips.push(`📷 ${photos.length} matbilde${photos.length === 1 ? '' : 'r'}${waiting ? ` · ${waiting} venter på svar` : ''}`); score += 3 * photos.length; }
         (c.activityLogs || []).filter(a => !a.planned && (!a.fromCoach || a.doneAt) && (a.doneAt || a.createdAt || '') >= sinceIso).slice(0, 5).forEach(a => { chips.push(`${escapeHtml(a.emoji || '⚽')} ${escapeHtml(a.label || 'Aktivitet')} ${Number(a.minutes) || 0} min`); score += 2; });
-        (c.weeklyCheckins || []).filter(ci => (ci.updatedAt || ci.createdAt || '') >= sinceIso).forEach(ci => { chips.push(`📝 Ukesinnsjekk: ⚡${ci.energy} 🌙${ci.sleep} ☀️${ci.mood}${ci.hard ? ' · vanskelig: «' + escapeHtml(String(ci.hard).slice(0, 60)) + '»' : ''}`); score += 5; });
+        (c.weeklyCheckins || []).filter(ci => (ci.updatedAt || ci.createdAt || '') >= sinceIso).forEach(ci => { if (erUkesblikk(ci)) { chips.push('🗓️ Har delt Ukesblikket'); score += 5; return; } chips.push(`📝 Ukesinnsjekk: ⚡${ci.energy} 🌙${ci.sleep} ☀️${ci.mood}${ci.hard ? ' · vanskelig: «' + escapeHtml(String(ci.hard).slice(0, 60)) + '»' : ''}`); score += 5; });
         return { c, chips, score };
       });
       const active = rows.filter(r => r.chips.length).sort((a, b) => (GROUP_RANK[getCustomerGroup(a.c)] - GROUP_RANK[getCustomerGroup(b.c)]) || (b.score - a.score));
