@@ -1482,7 +1482,7 @@ if(G.saved&&G.text){var h2=put(h,"div");put(h2,"span","","🎯 "+G.text);}
 var e=put(s,"button","fv","Velg verdiene på nytt");e.type="button";e.addEventListener("click",function(){x.ferdig=false;x.spurt=true;x.fase=1;saveSoon();again();var st=box.querySelector(".step");if(st)st.scrollIntoView({block:"start"});});
 }
 function renderStep(i){
-var s=put(box,"div","step"),d=DAYS[i];
+var s=put(box,"div","step"),d=DAYS[i];s.setAttribute("data-tl-dag",i);
 if(d.step==="iam"){
 put(s,"p","","Skriv én setning om hvem du er, ut fra verset. Den følger deg gjennom hele kurset.");
 field(s,"Jeg er …","jeger","Jeg er Guds barn, elsket før jeg får til noe",true);
@@ -1778,7 +1778,92 @@ var forsok=0,vent=setInterval(function(){if(member().id){clearInterval(vent);ini
 }
 })();
 </script>
+<div id="tlRom" hidden></div>
+<style>
+#tlRom { max-width:600px; margin:18px auto 40px; padding:0 14px; font-family:Inter,-apple-system,sans-serif; color:#16302a; }
+#tlRom * { box-sizing:border-box; }
+#tlRom .kort { background:#fff; border:1px solid #e8e3d6; border-radius:24px; padding:18px; box-shadow:0 14px 34px -22px rgba(15,42,32,.45); }
+#tlRom small { display:block; font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:#9a7b35; }
+#tlRom h3 { margin:6px 0 10px; font:700 21px/1.25 "Iowan Old Style",Palatino,Georgia,serif; }
+#tlRom p { margin:0 0 12px; font-size:14.5px; line-height:1.5; color:#4d5f56; }
+#tlRom textarea, #tlRom input[type=text] { width:100%; border:1px solid #ddd6c6; border-radius:14px; padding:11px 13px; font:16px Inter,sans-serif; color:inherit; background:#fbf8f1; }
+#tlRom button.hoved { width:100%; margin-top:10px; border:0; border-radius:999px; padding:14px; background:#2f6650; color:#fff; font:800 15px Inter,sans-serif; }
+#tlRom button.hoved[disabled] { opacity:.55; }
+#tlRom label { display:flex; gap:8px; align-items:center; margin-top:8px; font-size:13.5px; color:#667a70; }
+#tlRom .svar { border-top:1px solid #eee9dd; padding:12px 0 0; margin-top:12px; }
+#tlRom .svar b { font-size:14px; } #tlRom .svar span { font-size:12px; color:#8a958f; margin-left:6px; }
+#tlRom .svar p { margin:4px 0 8px; font-size:15px; color:#16302a; white-space:pre-wrap; overflow-wrap:anywhere; }
+#tlRom .kom { margin:0 0 6px 12px; font-size:13.5px; line-height:1.45; }
+#tlRom .rad { display:flex; gap:8px; align-items:center; }
+#tlRom .rad input[type=text] { flex:1; min-width:0; padding:8px 12px; font-size:16px; }
+#tlRom .re { flex:none; border:0; border-radius:999px; background:#f4f1ec; padding:8px 12px; font:700 13px Inter,sans-serif; color:#16302a; }
+#tlRom .re.on { background:#e6efe8; color:#24503b; }
+#tlRom a.alle { display:block; text-align:center; margin-top:14px; font-weight:800; font-size:14px; color:#2f6650; text-decoration:none; }
+</style>
 <script>
+(function(){
+var URL="https://cpqbdorxilssxylkqdkt.supabase.co",KEY="sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd",COURSE="kurs-mmm",Q=["Hva rørte ved deg da du skulle skrive «Jeg er …»?","Hva har du fått ansvar for, som du vil ta godt vare på?","Hva ønsker du at de andre skal be om for deg når du skal velge mål?","Hvorfor er målet ditt viktig for deg?","Hvilket lite steg vil du ta først?","Hva hjelper deg å begynne igjen når du snubler?","Hva er du takknemlig for etter denne uka?"];
+var m=window.MVT_memberData||{},ME=m.id||"",box=document.getElementById("tlRom");
+if(!ME||!box)return;
+var day=1,joined=false,posts=[],seq=0;
+function rpc(n,a){
+return fetch(URL+"/rest/v1/rpc/"+n,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(a)})
+.then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function draw(){
+box.hidden=false;
+if(!joined){
+box.innerHTML='<div class="kort"><small>Kursrommet</small><h3>Gå kurset sammen med andre</h3><p>Her kan du svare på ett spørsmål hver dag og lese hva de andre deler. Bare de som er med på kurset, og Kjetil, ser det. Fornavnet ditt vises, men du kan svare anonymt. Det som deles her, blir her.</p><button class="hoved" data-bli>Bli med</button></div>';
+return;
+}
+var keep=box.querySelector("textarea"),txt=keep&&keep.getAttribute("data-dag")===String(day)?keep.value:"";
+box.innerHTML='<div class="kort"><small>Kursrommet · dag '+day+'</small><h3>'+esc(Q[day-1])+'</h3>'+
+'<textarea rows="3" maxlength="2000" data-dag="'+day+'" placeholder="Noen få ord holder …">'+esc(txt)+'</textarea>'+
+'<label><input type="checkbox" data-anon> Svar uten navn (bare Kjetil ser hvem du er)</label><button class="hoved" data-del>Del svaret</button>'+
+posts.map(function(p){
+var on=(p.my_reactions||[]).indexOf("heart")>=0,n=(p.reactions||{}).heart||0;
+return'<div class="svar"><b>'+esc(p.author)+'</b><span>'+new Date(p.created_at).toLocaleDateString("nb-NO",{day:"numeric",month:"short"})+'</span><p>'+esc(p.body)+'</p>'+
+(p.comments||[]).map(function(c){return'<div class="kom"><b>'+esc(c.author)+'</b> '+esc(c.body)+'</div>';}).join("")+
+'<form class="rad" data-kom="'+p.id+'"><button type="button" class="re'+(on?" on":"")+'" data-hjerte="'+p.id+'">❤️ '+(n||"")+'</button><input type="text" maxlength="1000" placeholder="Skriv en kommentar …"></form></div>';
+}).join("")+
+'<a class="alle" data-nav href="forum.html?rom='+COURSE+'">Se hele kursrommet i Fellesskap ›</a></div>';
+}
+function load(){
+var mine=++seq;
+rpc("tl_course_feed",{p_member_id:ME,p_course:COURSE,p_day:day}).then(function(d){
+if(mine!==seq||!d||!d.ok)return;
+joined=!!d.joined;posts=d.posts||[];draw();
+}).catch(function(){});
+}
+box.addEventListener("click",function(e){
+var b=e.target.closest("[data-bli]");
+if(b){b.disabled=true;rpc("tl_course_join",{p_member_id:ME,p_course:COURSE}).then(function(ok){if(ok)load();else b.disabled=false;}).catch(function(){b.disabled=false;});return;}
+var del=e.target.closest("[data-del]");
+if(del){
+var t=box.querySelector("textarea"),v=t.value.trim();if(!v){t.focus();return;}
+del.disabled=true;
+rpc("tl_course_post",{p_member_id:ME,p_course:COURSE,p_day:day,p_body:v,p_anonymous:box.querySelector("[data-anon]").checked})
+.then(function(p){t.value="";posts.unshift(p);draw();}).catch(function(){del.disabled=false;});
+return;
+}
+var h=e.target.closest("[data-hjerte]");
+if(h)rpc("tl_forum_react",{p_member_id:ME,p_post_id:h.getAttribute("data-hjerte"),p_emoji:"heart"}).then(load).catch(function(){});
+});
+box.addEventListener("submit",function(e){
+var f=e.target.closest("[data-kom]");if(!f)return;e.preventDefault();
+var i=f.querySelector("input"),v=i.value.trim();if(!v)return;i.disabled=true;
+rpc("tl_forum_comment",{p_member_id:ME,p_post_id:f.getAttribute("data-kom"),p_body:v}).then(load).catch(function(){i.disabled=false;});
+});
+function sync(){
+var s=document.querySelector("[data-tl-dag]");if(!s)return;
+var d=Math.min(Q.length,Number(s.getAttribute("data-tl-dag"))+1);
+if(d!==day){day=d;posts=[];load();}
+}
+new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});
+sync();load();
+})();
+</script><script>
 (function(){
 var COURSE="kurs-mmm",BOX="#tl-mmm";
 var URL="https://cpqbdorxilssxylkqdkt.supabase.co",KEY="sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd";
