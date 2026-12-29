@@ -2605,6 +2605,10 @@ body.view-msg #msgView{ display:block; }
 .customer-item .wk-dots i.on{ background:#7fd39b; } .customer-item .wk-dots i.seen{ background:rgba(127,211,155,.4); }
 .customer-item .wk-dots i:last-child{ outline:1.5px solid rgba(255,255,255,.6); outline-offset:1.5px; }
 .fo-card h2 small{ font-size:.8rem; color:#7b8a82; font-weight:700; margin-left:6px; font-family:inherit; }
+.ng-row{ border-top:1px solid #f0ece2; padding:10px 0; } .ng-row:first-of-type{ border-top:0; }
+.ng-head button{ border:0; background:none; padding:0; font:inherit; font-weight:700; color:inherit; cursor:pointer; } .ng-head small{ display:block; opacity:.7; }
+.ng-row textarea{ width:100%; box-sizing:border-box; margin:6px 0; padding:8px 10px; border:1px solid #ddd6c6; border-radius:10px; font:inherit; resize:vertical; }
+.ng-btns{ display:flex; gap:8px; flex-wrap:wrap; }
 .fo-row{ border-top:1px solid #f0ece2; } .fo-row:first-of-type{ border-top:0; }
 .fo-row .td-row{ border-top:0; } .fo-row.one .fo-av{ background:#fff3dd; color:#8a5200; }
 .fo-av{ font-size:.82rem; font-weight:900; color:#2f6f5a; }
@@ -16973,7 +16977,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
 
     // ===== «I dag»-siden (2026-11-27): det som venter på coachen, samlet for alle kunder =====
     var TD_VERSES = [['Oppmuntre derfor hverandre og bygg hverandre opp.', '1 TESS 5,11'], ['Alt makter jeg i ham som gjør meg sterk.', 'FIL 4,13'], ['Dette er dagen som Herren har gjort. La oss juble og glede oss på den!', 'SAL 118,24'], ['Bær hverandres byrder, og oppfyll på den måten Kristi lov.', 'GAL 6,2']];
-    var tdShownOnce = false, tdSeq = 0, tdPhotos = [];
+    var tdShownOnce = false, tdSeq = 0, tdPhotos = [], nudgeOk = false;
     function showToday(){ document.body.classList.add('view-today'); tdFetchAt = 0; renderToday(); }
     // Fart (2026-12-08): bytte av kundetype tegner på nytt uten å hente alt på nytt (ferskt i 30 s)
     var tdFetchAt = 0, tdAllPhotos = [];
@@ -17086,6 +17090,117 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       if (b.dataset.cs === 'plan') document.getElementById('planMeetingBtn')?.click();
     });
     document.addEventListener('click', e => { document.querySelectorAll('details.act-more[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('.act-menu .btn')) d.open = false; }); });
+    // ===== «Lenge siden sist» (2026-12-29): forslag til melding til kunder som ikke har vært inne. Kjetil godkjenner hver. =====
+    const NUDGE_DAYS = 10, NUDGE_PAUSE = 30, NUDGE_TPL = 'savnet';
+    const NUDGE_Q = {
+      felles: [
+        'Jeg kom til å tenke på deg. Hvordan har du det for tiden?',
+        'Hva har gitt deg glede de siste dagene?',
+        'Er det noe du går og tenker på for tiden? Svar gjerne med bare noen få ord.',
+        'Hva trenger du mest av akkurat nå: ro, energi eller fellesskap?',
+        'Hvis du skulle gjøre én god ting for deg selv denne uka, hva ville det vært?',
+        'Hvordan har uka di vært, på en skala fra 1 til 10?',
+        'Hva ser du fram til de neste ukene?',
+        'Er det noe jeg kan hjelpe deg med akkurat nå?',
+        'Har du fått tid til noe du liker i det siste?'
+      ],
+      tl: [
+        'Hvordan har du det for tiden, i ånd, sjel og kropp?',
+        'Er det noe du vil jeg skal be for?',
+        'Hva er du takknemlig for i dag?',
+        'Er det et bibelvers eller en tanke som har fulgt deg i det siste?',
+        'Hvor har du funnet hvile i det siste?'
+      ],
+      pt: [
+        'Hvordan kjennes kroppen for tiden?',
+        'Hva slags bevegelse har du mest lyst på akkurat nå?',
+        'Skal vi justere planen så den passer bedre med hverdagen din?',
+        'Hvordan har søvnen og energien vært?'
+      ],
+      bt: [
+        'Hvordan går det med bordtennisen for tiden?',
+        'Er det noe i spillet ditt du har lyst til å få bedre tak på?',
+        'Har du noen kamper eller turneringer du tenker på?'
+      ]
+    };
+    var nudgeHist = {}, nudgeDraft = {}, nudgeSent = {};
+    async function nudgeLoad(){
+      const since = new Date(Date.now() - 365 * 864e5).toISOString();
+      const hist = {};
+      const add = (c, at, q) => { if (!c) return; (hist[c.id] = hist[c.id] || []).push({ at: String(at || ''), q: String(q || '') }); };
+      const [a, b] = await Promise.all([
+        sb.from('tl_popup_log').select('customer_id,member_id,sent_at,content').not('content->>nudge', 'is', null).gte('sent_at', since).limit(1000),
+        sb.from('tl_email_log').select('customer_id,opened_at,body').eq('template_id', NUDGE_TPL).gte('opened_at', since).limit(1000)
+      ]);
+      if (a.error) throw a.error;
+      (a.data || []).forEach(r => add(customers.find(c => String(c.id) === String(r.customer_id) || (r.member_id && getMemberId(c) === String(r.member_id))), r.sent_at, r.content && r.content.text));
+      (b.data || []).forEach(r => add(customers.find(c => String(c.id) === String(r.customer_id)), r.opened_at, r.body));
+      nudgeHist = hist;
+    }
+    // Aldri samme spørsmål to ganger til samme kunde før alle er brukt
+    function nudgePick(c, skip){
+      const pool = NUDGE_Q.felles.concat(NUDGE_Q[kTypeOf(c)] || []);
+      const used = (nudgeHist[c.id] || []).map(h => h.q);
+      let free = pool.filter(q => !used.some(u => u.includes(q)));
+      if (!free.length) free = pool;
+      let h = 0; String(c.id).split('').forEach(ch => h = (h * 31 + ch.charCodeAt(0)) >>> 0);
+      return free[(h + Math.floor(Date.now() / 864e5) + (skip || 0)) % free.length];
+    }
+    const nudgeMail = c => /\S+@\S+\.\S+/.test(String(c.email || ''));
+    function nudgeRows(list){
+      const today = dateValueFromDate(new Date()), limit = dateValueFromDate(new Date(Date.now() - NUDGE_DAYS * 864e5));
+      const pause = new Date(Date.now() - NUDGE_PAUSE * 864e5).toISOString();
+      return list.map(c => ({ c, last: tdLastActive(c) })).filter(({ c, last }) => {
+        if (nudgeSent[c.id]) return true;
+        if (!last || last > limit) return false;
+        if ((nudgeHist[c.id] || []).some(h => h.at >= pause)) return false;
+        const nx = fuNext(c); if (nx && nx > today) return false;
+        const g = (msg.convs || []).find(x => x.key === 'c:' + c.id);
+        if (g && g.events.some(e => e.open)) return false;
+        return !!(getMemberId(c) || nudgeMail(c));
+      }).sort((a, b) => String(b.last).localeCompare(String(a.last))).map(({ c, last }) => {
+        const days = Math.round((parseDateValue(today) - parseDateValue(last || today)) / 864e5);
+        const id = escapeHtml(c.id);
+        const head = `<div class="ng-head"><button type="button" data-td="open" data-c="${id}">${escapeHtml(c.name)}</button>${kBadge(c)}<small>Sist inne for ${days} dager siden · ${c.appInstall ? 'har appen' : 'har ikke appen'}</small></div>`;
+        if (nudgeSent[c.id]) return `<div class="ng-row">${head}<div class="td-sent">✓ ${nudgeSent[c.id]}</div></div>`;
+        const d = nudgeDraft[c.id] || (nudgeDraft[c.id] = { skip: 0, text: nudgePick(c, 0) });
+        const mailFirst = !c.appInstall && nudgeMail(c);
+        const appBtn = getMemberId(c) ? `<button type="button" class="td-btn${mailFirst ? '' : ' main'}" data-nudge="app" data-c="${id}">Send i appen</button>` : '';
+        const mailBtn = nudgeMail(c) ? `<button type="button" class="td-btn${mailFirst || !appBtn ? ' main' : ''}" data-nudge="mail" data-c="${id}">Send e-post</button>` : '';
+        return `<div class="ng-row">${head}<textarea rows="2" data-ng-text="${id}" aria-label="Melding til ${escapeHtml(tdFirst(c))}">${escapeHtml(d.text)}</textarea><div class="ng-btns">${appBtn}${mailBtn}<button type="button" class="td-btn" data-nudge="new" data-c="${id}">Nytt spørsmål</button></div></div>`;
+      });
+    }
+    function nudgeCard(list){
+      const rows = nudgeRows(list);
+      return rows.length ? `<div class="td-card ng-card"><h2>Lenge siden sist <small>${rows.length} ${rows.length === 1 ? 'kunde' : 'kunder'}</small></h2>${rows.slice(0, 5).join('')}${rows.length > 5 ? `<div class="td-empty">+ ${rows.length - 5} til når disse er sendt.</div>` : ''}</div>` : '';
+    }
+    document.addEventListener('input', e => {
+      const t = e.target.closest && e.target.closest('textarea[data-ng-text]');
+      if (t && nudgeDraft[t.dataset.ngText]) nudgeDraft[t.dataset.ngText].text = t.value;
+    });
+    document.addEventListener('click', async e => {
+      const b = e.target.closest('#todayView [data-nudge]'); if (!b || b.disabled) return;
+      const c = customers.find(x => String(x.id) === b.dataset.c), d = c && nudgeDraft[c.id];
+      if (!d) return;
+      const row = b.closest('.ng-row'), area = row.querySelector('textarea');
+      if (b.dataset.nudge === 'new') { d.skip++; d.text = nudgePick(c, d.skip); area.value = d.text; return; }
+      const text = area.value.trim(); if (!text) { area.focus(); return; }
+      if (b.dataset.nudge === 'mail') {
+        const m = { subject: 'Jeg tenkte på deg', body: `Hei ${tdFirst(c)}!\n\n${text}\n\nHilsen Kjetil` };
+        window.location.href = `mailto:${encodeURIComponent(c.email.trim())}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body.replace(/\n/g, '\r\n'))}`;
+        logEmail(c, { id: NUDGE_TPL, name: 'Lenge siden sist' }, m);
+        nudgeSent[c.id] = 'E-posten er åpnet – trykk Send i e-postprogrammet';
+      } else {
+        row.querySelectorAll('button').forEach(x => x.disabled = true);
+        try {
+          await msgSend({ key: 'c:' + c.id, name: c.name, c, mid: getMemberId(c), events: [] }, text, { nudge: true });
+          nudgeSent[c.id] = 'Meldingen er sendt';
+        } catch (err) { row.querySelectorAll('button').forEach(x => x.disabled = false); alert('Kunne ikke sende: ' + (err && err.message || err)); return; }
+      }
+      (nudgeHist[c.id] = nudgeHist[c.id] || []).push({ at: new Date().toISOString(), q: text });
+      row.querySelectorAll('textarea,.ng-btns').forEach(x => x.remove());
+      row.insertAdjacentHTML('beforeend', `<div class="td-sent">✓ ${nudgeSent[c.id]}</div>`);
+    });
     async function renderToday(){
       const box = document.getElementById('todayView');
       if (!box) return;
@@ -17111,6 +17226,8 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
         } catch (e) { console.warn('I dag, bilder:', e); }
         // Meldinger hentes samme sted som «💬 Meldinger», så det som er avsluttet der, er borte her også
         try { await msgLoad(); } catch (e) { console.warn('I dag, meldinger:', e); }
+        // Uten historikken vet vi ikke hvem som nylig har fått melding – da vises ingen forslag
+        try { await nudgeLoad(); nudgeOk = true; } catch (e) { nudgeOk = false; console.warn('I dag, lenge siden sist:', e); }
         tdFetchAt = Date.now();
       }
       tdPhotos = tdAllPhotos.filter(r => byMid.has(String(r.member_id)) && !r.coach_reaction && !r.coach_comment);
@@ -17190,7 +17307,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
               : '<div class="td-card td-calm"><h2>Alle er fulgt opp i dag 🌿</h2><div class="td-empty">Ingen trenger deg akkurat nå. Nye meldinger og bilder dukker opp her.</div></div>';
             const typeCard = (() => { try { return tdTypeCard(list); } catch (e) { console.warn('Typekort:', e); return ''; } })();
             const right = card('Samtaler i dag', meetRows) + card('Verdt å feire 🎉', cheerRows);
-            return `<div class="td-cols"><div>${left}</div><div>${right}${typeCard}`;
+            return `<div class="td-cols"><div>${left}${nudgeOk ? nudgeCard(list) : ''}</div><div>${right}${typeCard}`;
           })()
         + `</div></div>
           <details class="td-more"><summary>⋯ Mer</summary><div class="td-links">${[['weekSummaryBtn', 'Uka samlet'], ['topSidenSistBtn', 'Siden sist'], ['topPopupsBtn', 'Popuper til alle']].map(([id, l]) => `<button type="button" class="td-btn" data-td="top" data-top="${id}">${l}</button>`).join('')}</div></details>`;
@@ -17561,7 +17678,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       if (error) throw error;
       const i = msg.tasks.findIndex(x => x && x.id === t.id); if (i >= 0) msg.tasks[i] = t; else msg.tasks.push(t);
     }
-    async function msgSend(g, text){
+    async function msgSend(g, text, extra){
       const now = new Date().toISOString();
       const openTasks = g.events.filter(e => e.open && e.task).map(e => e.task);
       const latest = openTasks[openTasks.length - 1];
@@ -17571,6 +17688,7 @@ Er det noe som har vært ekstra fint eller krevende siden sist?</textarea>
       const item = latest
         ? { id: 'coach-reply-' + rid, kind: 'greeting', reply: true, fromCoach: true, text, intro: quoted ? 'Svar på: «' + (quoted.length > 90 ? quoted.slice(0, 90) + '…' : quoted) + '»' : '', lines: [], button: '👍 Takk', coachUpdatedAt: now }
         : { id: 'coach-greeting-' + rid, kind: 'greeting', tone: 'note', fromCoach: true, hello: `Hei, ${msgFirst(g.name)}!`, text, intro: '', lines: [], button: '👍', quick: ['Takk! 🙏', 'Skal bli 👍'], write: 'Svar meg her …', coachUpdatedAt: now };
+      if (extra) Object.assign(item, extra);
       const logRow = { coach_user_id: currentUser?.id, customer_id: g.c ? g.c.id : null, member_id: mid, kind: latest ? 'reply' : 'popup', content: item };
       if (msgChatOnly(g.c)) {
         // Bare i chatten (+ varsel på telefonen via push-kunder.sql)
