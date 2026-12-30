@@ -911,10 +911,11 @@ if(!window.TL_TP_OK){document.body.classList.add("tp-missing");location.replace(
 <div class="fx" id="fx">
   <header class="fx-top">
     <small id="fxDate"></small><h1 class="serif">Fellesskap</h1>
-    <div class="fx-seg" id="fxSeg"><button class="on" data-f="alle">Alt</button><button data-f="bonn">Bønnering</button><button data-f="takk">Takk</button><button data-f="mat">Mat</button></div>
+    <div class="fx-seg" id="fxSeg"><button class="on" data-f="bonn">Bønnering</button><button data-f="takk">Takknemlighet</button></div>
     <div class="fx-rooms" id="fxRooms" hidden></div>
   </header>
-  <div class="fx-rings" id="fxRings">
+  
+  <div class="fx-rings" id="fxRings" hidden>
     <button class="fx-ring" data-go="q"><i><b id="fxRingCoach">✦</b></i>Ukens spørsmål</button>
     <button class="fx-ring" data-go="bonn"><i><b style="background:#efe9f8">🙏</b></i>Bønnering</button>
     <button class="fx-ring" data-go="takk"><i><b style="background:#fff3dc">✨</b></i>Seire</button>
@@ -931,11 +932,11 @@ var URL="https://cpqbdorxilssxylkqdkt.supabase.co",KEY="sb_publishable_37LxJJHdY
 var m=window.MVT_memberData||{},ME=m.id||"";
 var $=function(id){return document.getElementById(id);};
 var feedEl=$("fxFeed"),sheet=$("fxSheet"),sheetIn=$("fxSheetIn");
-var S={posts:[],question:null,isCoach:false,me:"",filter:"alle",more:true,rooms:[],roomPosts:[],prayers:null,morePrayers:false,notify:null,notifyTip:""};
+var S={posts:[],question:null,isCoach:false,me:"",filter:"bonn",more:true,rooms:[],roomPosts:[],prayers:null,morePrayers:false,notify:null,notifyTip:""};
 function inRoom(){return S.filter.indexOf("rom:")===0?S.filter.slice(4):"";}
 var EMO={pray:"🙏",heart:"❤️",amen:"🙌",party:"🎉",yum:"😋"};
 var SETS={takk:["party","amen","heart"],mat:["yum","heart"],svar:["heart","amen"],bonn:["heart"]};
-var TAG={bonn:"🙏 Bønneemne",takk:"✨ Takk og seier",mat:"🍲 Matbordet",svar:"✦ Ukens spørsmål"};
+var TAG={bonn:"🙏 Bønneemne",takk:"✨ Takknemlighet",mat:"🍲 Matbordet",svar:"✦ Ukens spørsmål"};
 var COLORS=["#c9876b","#6b8fc9","#9a7bc4","#3d7a5c","#c96b8f","#b59a4c","#5a9aa6","#d08a52"];
 var PH={},phWait=null;
 function phApply(){
@@ -977,7 +978,7 @@ return'<span class="fx-av" style="background:'+color(name)+'"'+(pid?' data-pid="
 function head(p,extra){
 var who=p.anonymous&&p.author!=="Anonym"?esc(p.author)+" · anonymt":esc(p.author);
 return'<div class="fx-head">'+av(p.author,p.is_coach_post,p.anonymous&&p.author==="Anonym",p.anonymous?"":p.id)+'<div class="fx-who"><b>'+who+'</b><small>'+(extra||ago(p.created_at))+'</small></div>'+
-(p.course_id?'<span class="fx-tag">'+(p.course_day?'Dag '+p.course_day:'🎓 Kurset')+'</span>':TAG[p.kind]&&!(p.kind==="bonn"&&S.filter==="bonn")?'<span class="fx-tag">'+TAG[p.kind]+'</span>':'')+((p.mine||S.isCoach)?'<button class="fx-dots" data-menu="'+p.id+'">⋯</button>':'')+'</div>';
+(p.course_id?'<span class="fx-tag">'+(p.course_day?'Dag '+p.course_day:'🎓 Kurset')+'</span>':TAG[p.kind]&&!(p.kind===S.filter)?'<span class="fx-tag">'+TAG[p.kind]+'</span>':'')+((p.mine||S.isCoach)?'<button class="fx-dots" data-menu="'+p.id+'">⋯</button>':'')+'</div>';
 }
 function reacts(p){
 return(SETS[p.kind]||["heart"]).map(function(k){
@@ -996,10 +997,10 @@ return'<div class="fx-com" id="com-'+p.id+'"'+(list||p.open?'':' hidden')+'>'+mo
 function cmBtn(p){return'<button class="fx-cm" data-open-com="'+p.id+'"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'+(p.comment_count||"")+'</button>';}
 function card(p){
 if(p.kind==="bonn"){
-var pr=(p.reactions||{}).pray||0,on=(p.my_reactions||[]).indexOf("pray")>=0;
+var on=(p.my_reactions||[]).indexOf("pray")>=0;
 return'<article class="fx-card fx-pray" data-k="bonn" id="p-'+p.id+'">'+head(p)+'<p class="txt">«'+esc(p.body)+'»</p>'+
-'<button class="fx-pbtn'+(on?' on':'')+'" data-pray="'+p.id+'">'+(on?'✓ Du ber for dette':'🙏 Jeg ber for dette')+'</button>'+
-'<div class="fx-acts"><span class="fx-pcount" id="pc-'+p.id+'">'+prayText(pr)+'</span>'+cmBtn(p)+'</div>'+comments(p)+'</article>';
+'<button class="fx-pbtn'+(on&&!coachMore(p)?' on':'')+'" data-pray="'+p.id+'">'+prayLabel(p)+'</button>'+
+'<div class="fx-acts"><span class="fx-pcount" id="pc-'+p.id+'">'+prayText(prayN(p))+'</span>'+(coachMore(p)?'<button class="fx-more" data-undo="'+p.id+'"'+(on||p.extra?'':' hidden')+'>Angre ett</button>':'')+cmBtn(p)+'</div>'+comments(p)+'</article>';
 }
 if(p.kind==="mat"&&p.image){
 return'<article class="fx-card fx-food" data-k="mat" id="p-'+p.id+'"><div class="img"><img src="'+p.image+'" alt="" loading="lazy">'+head(p).replace('<span class="fx-tag">'+TAG.mat+'</span>','')+'</div>'+
@@ -1056,19 +1057,34 @@ var on=S.notify&&pushOn();
 return'<button class="fx-bell'+(on?" on":"")+'" id="fxBell" aria-pressed="'+on+'"><svg viewBox="0 0 24 24"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.100-1.600-5.600-4.500-6.300V4a1.500 1.500 0 0 0-3 0v.7C7.600 5.400 6 7.900 6 11v5l-2 2v1h16v-1z"/></svg>'+(on?"Du får varsel ved nye bønneemner":"Varsle meg ved nye bønneemner")+'</button>'+(S.notifyTip?"<em>"+S.notifyTip+"</em>":"");
 }
 function prayText(n){return n?n+" er med og ber":"Bli den første som ber";}
+function prayN(p){return((p.reactions||{}).pray||0)+(p.extra||0);}
+function coachMore(p){return S.isCoach&&p.extra!==undefined;}
+function prayLabel(p){var on=(p.my_reactions||[]).indexOf("pray")>=0;return on?(coachMore(p)?"🙏 Legg til en som ber":"✓ Du ber for dette"):"🙏 Jeg ber for dette";}
+function paintPray(id){
+var p=find(id),el=$("p-"+id);if(!p||!el)return;
+var on=(p.my_reactions||[]).indexOf("pray")>=0,b=el.querySelector("[data-pray]"),u=el.querySelector("[data-undo]");
+b.classList.toggle("on",on&&!coachMore(p));b.textContent=prayLabel(p);$("pc-"+id).textContent=prayText(prayN(p));if(u)u.hidden=!on&&!p.extra;
+}
+function extra(id,delta){
+var p=find(id);if(!p)return;
+p.extra=Math.max(0,(p.extra||0)+delta);paintPray(id);
+rpc("tl_prayer_extra_add",{p_member_id:ME,p_post_id:id,p_delta:delta},2).then(function(d){if(!d||!d.ok)p.extra=Math.max(0,p.extra-delta);paintPray(id);})
+.catch(function(){p.extra=Math.max(0,p.extra-delta);paintPray(id);});
+}
 function render(){
-$("fxRings").hidden=!!inRoom()||S.filter==="bonn";
-$("fxComposeT").textContent=S.filter==="bonn"?"Nytt bønneemne …":"Del noe med fellesskapet …";
+$("fxRings").hidden=true;
+$("fxComposeT").textContent=S.filter==="bonn"?"Nytt bønneemne …":"Skriv en takk …";
 if(inRoom()){
 feedEl.innerHTML=S.roomPosts.map(card).join("")||'<div class="fx-empty"><b>Ingen har delt noe ennå 🌿</b>Bli den første. Det som deles her, blir her.</div>';
 return;
 }
-var posts=S.filter==="bonn"&&S.prayers?S.prayers:S.posts.filter(function(p){return S.filter==="alle"||p.kind===S.filter;});
+var posts=S.filter==="bonn"&&S.prayers?S.prayers:S.posts.filter(function(p){return p.kind===S.filter;});
 var hero='<section class="fx-phero"><h2>Bønneringen</h2><p>«Bær byrdene for hverandre.»</p><small>Galaterne 6,2</small>'+bell()+'</section>';
-var html=(S.filter==="alle"?qCard():S.filter==="bonn"?hero:"")+posts.map(card).join("");
-if(!posts.length)html+='<div class="fx-empty"><b>'+(S.filter==="alle"?"Bli den første som deler 🌿":"Ingenting her ennå")+'</b>Et bønneemne, en takk, en liten seier eller et bilde av maten – alt er velkomment.</div>';
-else if(S.filter==="bonn"&&S.morePrayers)html+='<button class="fx-more" style="text-align:center;padding:10px" id="fxOlderP">Vis eldre bønneemner</button>';
-else html+=S.more&&S.filter==="alle"?'<button class="fx-more" style="text-align:center;padding:10px" id="fxOlder">Vis eldre innlegg</button>':'<div class="fx-end"><b>Du er à jour 🌿</b>Takk for at du er med</div>';
+var html=(S.filter==="bonn"?hero:"")+posts.map(card).join("");
+if(!posts.length)html+='<div class="fx-empty"><b>'+(S.filter==="bonn"?"Ingen bønneemner ennå 🌿":"Hva er du takknemlig for? 🌿")+'</b>'+(S.filter==="bonn"?"Legg inn det du ønsker forbønn for.":"Del en takk, stor eller liten.")+'</div>';
+if(S.filter==="bonn"&&S.morePrayers)html+='<button class="fx-more" style="text-align:center;padding:10px" id="fxOlderP">Vis eldre bønneemner</button>';
+else if(S.filter==="takk"&&S.more)html+='<button class="fx-more" style="text-align:center;padding:10px" id="fxOlder">Vis eldre innlegg</button>';
+else if(posts.length)html+='<div class="fx-end"><b>Du er à jour 🌿</b>Takk for at du er med</div>';
 feedEl.innerHTML=html;
 }
 function loadRoom(){
@@ -1080,7 +1096,7 @@ S.roomPosts=d.posts||[];render();
 }).catch(function(){});
 }
 function paintRooms(){
-var el=$("fxRooms");el.hidden=!S.rooms.length;
+var el=$("fxRooms");el.hidden=!S.rooms.length||!/[?&]rom=/.test(location.search);
 el.innerHTML=S.rooms.map(function(r){return'<button data-f="rom:'+esc(r.id)+'"'+(S.filter==="rom:"+r.id?' class="on"':"")+'>🎓 '+esc(r.name)+'</button>';}).join("");
 }
 function load(older){
@@ -1125,7 +1141,7 @@ if(out.length<190000){draft.image=out;var pv=$("fxPrev");if(pv){pv.src=out;pv.hi
 img.src=d.image;
 }
 }
-function soon(){feedEl.innerHTML='<div class="fx-empty"><b>Fellesskapet åpner snart 🌿</b>Her kommer bønneemner, takk og små seire fra andre i Tro &amp; Livsstil.</div>';$("fxCompose").hidden=true;}
+function soon(){feedEl.innerHTML='<div class="fx-empty"><b>Fellesskapet åpner snart 🌿</b>Her kommer bønneemner og takk fra andre i Tro &amp; Livsstil.</div>';$("fxCompose").hidden=true;}
 function closed(){feedEl.innerHTML='<div class="fx-empty"><b>Fellesskapet er for deg som er med på et kurs 🌿</b>Bli med på et kurs, så kan du dele og lese sammen med de andre.<br><a data-nav href="kurs.html" style="display:inline-block;margin-top:14px;padding:12px 20px;border-radius:999px;background:#24503b;color:#fff;font-weight:700;text-decoration:none">Se kursene</a></div>';$("fxCompose").hidden=true;$("fxRings").hidden=true;$("fxSeg").hidden=true;}
 function find(id){for(var k=0;S.prayers&&k<S.prayers.length;k++)if(S.prayers[k].id===id)return S.prayers[k];for(var j=0;j<S.roomPosts.length;j++)if(S.roomPosts[j].id===id)return S.roomPosts[j];for(var i=0;i<S.posts.length;i++)if(S.posts[i].id===id)return S.posts[i];return S.question&&S.question.id===id?S.question:null;}
 var draft={kind:"takk",image:null,anon:false};
@@ -1144,13 +1160,8 @@ rpc("tl_course_post",{p_member_id:ME,p_course:id,p_day:null,p_body:text,p_anonym
 }
 function composer(kind){
 if(inRoom())return roomComposer();
-if(!kind&&S.filter==="bonn")kind="bonn";
-var opts=[];
-if(S.isCoach)opts.push(["sporsmal","✦","Ukens spørsmål","Still et nytt spørsmål"]);
-if(S.question)opts.push(["svar","💬","Svar på spørsmålet",S.question.body.slice(0,32)+(S.question.body.length>32?"…":"")]);
-opts.push(["bonn","🙏","Bønneemne","La andre be for deg"],["takk","✨","Takk eller seier","Stort eller lite"],["mat","🍲","Matbordet","Del et bilde av maten"]);
-var keys=opts.map(function(o){return o[0];});
-draft={kind:keys.indexOf(kind)>=0?kind:(S.question?"svar":"takk"),image:null,anon:false};
+var opts=[["bonn","🙏","Bønneemne","La andre be for deg"],["takk","✨","Takknemlighet","Stort eller lite"]];
+draft={kind:kind==="bonn"||kind==="takk"?kind:(S.filter==="takk"?"takk":"bonn"),image:null,anon:false};
 openSheet('<h3>Hva vil du dele?</h3><div class="fx-types">'+opts.map(function(o){
 return'<button data-kind="'+o[0]+'"><span class="e">'+o[1]+'</span>'+o[2]+'<small>'+esc(o[3])+'</small></button>';}).join("")+'</div>'+
 '<textarea id="fxText" maxlength="2000"></textarea>'+
@@ -1195,7 +1206,7 @@ p_question_id:draft.kind==="svar"&&S.question?S.question.id:null})
 closeSheet();
 if(draft.kind==="sporsmal"){load(false);return;}
 if(draft.kind==="svar"&&S.question)S.question.answer_count=(S.question.answer_count||0)+1;
-S.posts.unshift(p);if(p.kind==="bonn"&&S.prayers)S.prayers.unshift(p);S.filter=p.kind==="bonn"?"bonn":"alle";segOn();render();window.scrollTo({top:0,behavior:"smooth"});
+S.posts.unshift(p);if(p.kind==="bonn"&&S.prayers)S.prayers.unshift(p);S.filter=p.kind==="bonn"?"bonn":"takk";segOn();render();window.scrollTo({top:0,behavior:"smooth"});
 })
 .catch(function(){btn.disabled=false;btn.textContent="Del med fellesskapet";});
 }
@@ -1227,18 +1238,20 @@ var p=find(id);if(!p)return;
 var mine=p.my_reactions=p.my_reactions||[],r=p.reactions=p.reactions||{},i=mine.indexOf(k);
 if(i>=0){mine.splice(i,1);r[k]=Math.max(0,(r[k]||1)-1);}else{mine.push(k);r[k]=(r[k]||0)+1;}
 if(btn){btn.classList.toggle("on",i<0);btn.querySelector(".n").textContent=r[k]||"";btn.classList.add("pop");setTimeout(function(){btn.classList.remove("pop");},260);}
-rpc("tl_forum_react",{p_member_id:ME,p_post_id:id,p_emoji:k}).then(function(res){if(!res)return;r[k]=res.count;var c=k==="pray"&&$("pc-"+id);if(c)c.textContent=prayText(res.count);}).catch(function(){});
+rpc("tl_forum_react",{p_member_id:ME,p_post_id:id,p_emoji:k}).then(function(res){if(!res)return;r[k]=res.count;if(k==="pray"&&$("pc-"+id))paintPray(id);}).catch(function(){});
 return i<0;
 }
 feedEl.addEventListener("click",function(e){
 var t=e.target;
 if(t.closest("#fxBell"))return toggleNotify();
 var re=t.closest("[data-re]");if(re)return toggleReact(re.dataset.id,re.dataset.re,re);
+var un=t.closest("[data-undo]");
+if(un){var uid=un.dataset.undo;if((find(uid)||{}).extra)return extra(uid,-1);toggleReact(uid,"pray");return paintPray(uid);}
 var pr=t.closest("[data-pray]");
 if(pr){
-var id=pr.dataset.pray,on=toggleReact(id,"pray"),p=find(id),n=(p.reactions||{}).pray||0;
-pr.classList.toggle("on",on);pr.textContent=on?"✓ Du ber for dette":"🙏 Jeg ber for dette";
-$("pc-"+id).textContent=prayText(n);return;
+var id=pr.dataset.pray,cp=find(id);
+if(cp&&coachMore(cp)&&(cp.my_reactions||[]).indexOf("pray")>=0)return extra(id,1);
+toggleReact(id,"pray");paintPray(id);return;
 }
 var oc=t.closest("[data-open-com]");
 if(oc){var box=$("com-"+oc.dataset.openCom);box.hidden=false;var inp=box.querySelector("input");inp&&inp.focus();return;}
