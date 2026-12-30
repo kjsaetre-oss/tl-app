@@ -802,12 +802,26 @@ backdrop-filter:saturate(1.6) blur(18px); -webkit-backdrop-filter:saturate(1.6) 
 .fx-glass .fx-av { width:34px; height:34px; box-shadow:0 0 0 2px rgba(255,255,255,.6); }
 .fx-q .foot { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:16px; font-size:13px; }
 .fx-cta { border:0; border-radius:999px; padding:12px 18px; background:#fff; color:var(--g); font:700 14px/1 Inter; cursor:pointer; box-shadow:0 8px 20px -8px rgba(0,0,0,.5); }
-.fx-pray { background:linear-gradient(160deg,#f5f0fc 0%,#fff 60%); border:1px solid #ece4f7; }
-.fx-pray .fx-tag { background:var(--lav); color:var(--lavi); }
-.fx-pray p.txt { font:400 20px/1.38 "DM Serif Display",serif; color:#2a2234; }
-.fx-pbtn { width:100%; display:flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:16px; padding:14px; background:var(--lavi); color:#fff; font:700 15px/1 Inter; cursor:pointer; transition:.25s; margin-bottom:10px; }
-.fx-pbtn.on { background:var(--lav); color:var(--lavi); }
-.fx-pcount { font-size:13px; color:var(--lavi); font-weight:600; }
+.fx-phero { position:relative; overflow:hidden; border-radius:28px; padding:26px 22px 22px; text-align:center; color:#f7f1e3;
+background:radial-gradient(120% 90% at 50% -10%,rgba(232,196,122,.42),rgba(232,196,122,0) 55%),linear-gradient(165deg,#1f4a37,#10271e); box-shadow:0 18px 40px -22px rgba(16,39,30,.8); }
+.fx-phero i { display:block; width:46px; height:46px; margin:0 auto 10px; border-radius:50%; display:grid; place-items:center; font-style:normal; font-size:22px; background:rgba(232,196,122,.16); box-shadow:0 0 0 1px rgba(232,196,122,.5),0 0 30px rgba(232,196,122,.45); }
+.fx-phero h2 { margin:0 0 8px; font:400 28px/1.15 "DM Serif Display",Georgia,serif; }
+.fx-phero p { margin:0 auto; max-width:270px; font-size:14px; line-height:1.5; color:rgba(247,241,227,.82); }
+.fx-phero small { display:block; margin-top:10px; font:700 11px/1 Inter; letter-spacing:.12em; text-transform:uppercase; color:#e8c47a; }
+.fx-bell { display:inline-flex; align-items:center; gap:8px; margin-top:16px; border:1px solid rgba(232,196,122,.55); border-radius:999px; padding:11px 16px; background:rgba(255,255,255,.06); color:#f7f1e3; font:600 13px/1 Inter; cursor:pointer; transition:.25s; }
+.fx-bell svg { width:17px; height:17px; fill:currentColor; }
+.fx-bell.on { background:#e8c47a; border-color:#e8c47a; color:#2e2306; }
+.fx-phero em { display:block; margin-top:10px; font-style:normal; font-size:12.5px; color:#e8c47a; }
+.fx-pray { position:relative; background:linear-gradient(180deg,#fffdf8,#fbf5e9); border:1px solid #efe3c8; box-shadow:0 1px 2px rgba(80,60,20,.05),0 16px 34px -22px rgba(80,60,20,.35); }
+.fx-pray::before { content:""; position:absolute; left:28px; right:28px; top:-1px; height:3px; border-radius:0 0 3px 3px; background:linear-gradient(90deg,transparent,#d5ab5c,transparent); }
+.fx-pray .fx-tag { background:#f3e8cf; color:#7a5a17; }
+.fx-pray p.txt { margin:16px 2px 18px; font:400 21px/1.42 "DM Serif Display",Georgia,serif; color:#1d2b23; }
+.fx-pray .fx-av.anon { background:linear-gradient(140deg,#2f6049,#17352a); color:#e8c47a; }
+.fx-av.anon svg { width:19px; height:19px; fill:currentColor; }
+.fx-pbtn { width:100%; display:flex; align-items:center; justify-content:center; gap:9px; border:0; border-radius:999px; padding:15px; background:linear-gradient(180deg,#2c5c45,#1d4332); color:#fdf8ec; font:700 15px/1 Inter; cursor:pointer; transition:transform .15s,box-shadow .35s,background .35s; margin-bottom:12px; box-shadow:0 10px 22px -12px rgba(29,67,50,.9); }
+.fx-pbtn:active { transform:scale(.97); }
+.fx-pbtn.on { background:linear-gradient(180deg,#f8e6b8,#edd08c); color:#4d380b; box-shadow:0 0 0 4px rgba(232,196,122,.22),0 10px 26px -12px rgba(190,140,40,.8); }
+.fx-pcount { font-size:13.5px; color:#7a5a17; font-weight:600; }
 .fx-win { background:linear-gradient(155deg,#fff7e6,#fff 65%); border:1px solid #f6e6c3; }
 .fx-win .fx-tag { background:var(--sun); color:var(--suni); }
 .fx-ans .fx-tag { background:#e8eef7; color:#38598a; }
@@ -861,6 +875,9 @@ font:15px/1.5 Inter,-apple-system,sans-serif; color:#16131a; }
 .fx-sw.on { background:#3d7a5c; } .fx-sw.on::after { left:23px; }
 .fx-send { width:100%; border:0; border-radius:18px; padding:16px; background:#24503b; color:#fff; font:700 16px/1 Inter; cursor:pointer; margin-top:16px; }
 .fx-send[disabled] { opacity:.55; }
+.fx-bonnmode { background:linear-gradient(180deg,#fffdf8,#fbf5e9) !important; }
+.fx-bonnmode textarea { background:#fff; border:1px solid #efe3c8; font-family:"DM Serif Display",Georgia,serif; font-size:19px; }
+.fx-bonnmode .fx-types button.on { border-color:#c9a35b; background:#f6ecd4; }
 .fx-menu button { display:block; width:100%; border:0; background:#f6f3ee; border-radius:16px; padding:15px; font:600 15px Inter; margin-bottom:8px; cursor:pointer; color:#16131a; }
 .fx-menu button.red { color:#b4321f; }
 </style>
@@ -892,18 +909,18 @@ if(!window.TL_TP_OK){document.body.classList.add("tp-missing");location.replace(
 <div class="fx" id="fx">
   <header class="fx-top">
     <small id="fxDate"></small><h1 class="serif">Fellesskap</h1>
-    <div class="fx-seg" id="fxSeg"><button class="on" data-f="alle">Alt</button><button data-f="bonn">Bønn</button><button data-f="takk">Takk</button><button data-f="mat">Mat</button></div>
+    <div class="fx-seg" id="fxSeg"><button class="on" data-f="alle">Alt</button><button data-f="bonn">Bønnering</button><button data-f="takk">Takk</button><button data-f="mat">Mat</button></div>
     <div class="fx-rooms" id="fxRooms" hidden></div>
   </header>
   <div class="fx-rings" id="fxRings">
     <button class="fx-ring" data-go="q"><i><b id="fxRingCoach">✦</b></i>Ukens spørsmål</button>
-    <button class="fx-ring" data-go="bonn"><i><b style="background:#efe9f8">🙏</b></i>Bønn</button>
+    <button class="fx-ring" data-go="bonn"><i><b style="background:#efe9f8">🙏</b></i>Bønnering</button>
     <button class="fx-ring" data-go="takk"><i><b style="background:#fff3dc">✨</b></i>Seire</button>
     <button class="fx-ring" data-go="mat"><i><b style="background:#fde8e0">🍲</b></i>Matbordet</button>
     <button class="fx-ring" data-go="new"><i><b style="background:#e6efe8">✏️</b></i>Del noe</button>
   </div>
   <main class="fx-feed" id="fxFeed"><div class="fx-empty"><b>Et øyeblikk …</b></div></main>
-  <div class="fx-compose" id="fxCompose"><span class="me" id="fxMe">?</span><span class="t">Del noe med fellesskapet …</span><span class="go">+</span></div>
+  <div class="fx-compose" id="fxCompose"><span class="me" id="fxMe">?</span><span class="t" id="fxComposeT">Del noe med fellesskapet …</span><span class="go">+</span></div>
 </div>
 <div class="fx-sheet" id="fxSheet"><div class="in" id="fxSheetIn"></div></div>
 <script>
@@ -912,7 +929,7 @@ var URL="https://cpqbdorxilssxylkqdkt.supabase.co",KEY="sb_publishable_37LxJJHdY
 var m=window.MVT_memberData||{},ME=m.id||"";
 var $=function(id){return document.getElementById(id);};
 var feedEl=$("fxFeed"),sheet=$("fxSheet"),sheetIn=$("fxSheetIn");
-var S={posts:[],question:null,isCoach:false,me:"",filter:"alle",more:true,rooms:[],roomPosts:[]};
+var S={posts:[],question:null,isCoach:false,me:"",filter:"alle",more:true,rooms:[],roomPosts:[],prayers:null,morePrayers:false,notify:null,notifyTip:""};
 function inRoom(){return S.filter.indexOf("rom:")===0?S.filter.slice(4):"";}
 var EMO={pray:"🙏",heart:"❤️",amen:"🙌",party:"🎉",yum:"😋"};
 var SETS={takk:["party","amen","heart"],mat:["yum","heart"],svar:["heart","amen"],bonn:["heart"]};
@@ -952,13 +969,13 @@ return new Date(t).toLocaleDateString("nb-NO",{day:"numeric",month:"long"});
 function color(n){var h=0;String(n||"").split("").forEach(function(c){h=(h*31+c.charCodeAt(0))>>>0;});return COLORS[h%COLORS.length];}
 function av(name,isCoach,anon,pid){
 if(isCoach)return'<span class="fx-av" style="background-image:url(\''+COACH+'\')"></span>';
-if(anon)return'<span class="fx-av" style="background:linear-gradient(135deg,#b9a6d8,#8f6bc4)">?</span>';
+if(anon)return'<span class="fx-av anon"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.3-9.3C1.400 8.200 3.6 5 7 5c2 0 3.7 1 5 2.8C13.300 6 15 5 17 5c3.400 0 5.600 3.200 4.3 6.7C19.500 16.400 12 21 12 21z"/></svg></span>';
 return'<span class="fx-av" style="background:'+color(name)+'"'+(pid?' data-pid="'+esc(pid)+'"':'')+'>'+esc(String(name||"?").charAt(0).toUpperCase())+'</span>';
 }
 function head(p,extra){
 var who=p.anonymous&&p.author!=="Anonym"?esc(p.author)+" · anonymt":esc(p.author);
 return'<div class="fx-head">'+av(p.author,p.is_coach_post,p.anonymous&&p.author==="Anonym",p.anonymous?"":p.id)+'<div class="fx-who"><b>'+who+'</b><small>'+(extra||ago(p.created_at))+'</small></div>'+
-(p.course_id?'<span class="fx-tag">'+(p.course_day?'Dag '+p.course_day:'🎓 Kurset')+'</span>':TAG[p.kind]?'<span class="fx-tag">'+TAG[p.kind]+'</span>':'')+((p.mine||S.isCoach)?'<button class="fx-dots" data-menu="'+p.id+'">⋯</button>':'')+'</div>';
+(p.course_id?'<span class="fx-tag">'+(p.course_day?'Dag '+p.course_day:'🎓 Kurset')+'</span>':TAG[p.kind]&&!(p.kind==="bonn"&&S.filter==="bonn")?'<span class="fx-tag">'+TAG[p.kind]+'</span>':'')+((p.mine||S.isCoach)?'<button class="fx-dots" data-menu="'+p.id+'">⋯</button>':'')+'</div>';
 }
 function reacts(p){
 return(SETS[p.kind]||["heart"]).map(function(k){
@@ -980,7 +997,7 @@ if(p.kind==="bonn"){
 var pr=(p.reactions||{}).pray||0,on=(p.my_reactions||[]).indexOf("pray")>=0;
 return'<article class="fx-card fx-pray" data-k="bonn" id="p-'+p.id+'">'+head(p)+'<p class="txt">«'+esc(p.body)+'»</p>'+
 '<button class="fx-pbtn'+(on?' on':'')+'" data-pray="'+p.id+'">'+(on?'✓ Du ber for dette':'🙏 Jeg ber for deg')+'</button>'+
-'<div class="fx-acts"><span class="fx-pcount" id="pc-'+p.id+'">'+(pr?pr+(pr===1?' ber':' ber')+' for dette':'Bli den første som ber')+'</span>'+cmBtn(p)+'</div>'+comments(p)+'</article>';
+'<div class="fx-acts"><span class="fx-pcount" id="pc-'+p.id+'">'+prayText(pr)+'</span>'+cmBtn(p)+'</div>'+comments(p)+'</article>';
 }
 if(p.kind==="mat"&&p.image){
 return'<article class="fx-card fx-food" data-k="mat" id="p-'+p.id+'"><div class="img"><img src="'+p.image+'" alt="" loading="lazy">'+head(p).replace('<span class="fx-tag">'+TAG.mat+'</span>','')+'</div>'+
@@ -1002,15 +1019,53 @@ return'<section class="fx-q" style="background-image:linear-gradient(180deg,rgba
 '<div class="fx-glass">'+av("",true)+'<div><b>'+esc(q.author)+'</b><br>'+(q.answer_count?'Se hva andre har svart, og del ditt eget.':'Bli den første som svarer!')+'</div></div>'+
 '<div class="foot"><button class="fx-cm" style="color:#fff;margin:0" data-answers="'+q.id+'">💬 '+(q.answer_count||0)+' svar</button><button class="fx-cta" data-new="svar">Del ditt svar</button></div></div></section>';
 }
+function same(list){
+list.forEach(function(p){for(var i=0;i<S.posts.length;i++)if(S.posts[i].id===p.id)S.posts[i]=p;});
+return list;
+}
+function loadPrayers(older){
+var before=older&&S.prayers&&S.prayers.length?S.prayers[S.prayers.length-1].created_at:null;
+rpc("tl_forum_prayers",{p_member_id:ME,p_before:before}).then(function(d){
+if(!d||!d.ok)return;
+var list=same(d.posts||[]);
+S.prayers=older?S.prayers.concat(list):list;
+S.morePrayers=list.length>=30;
+if(S.filter==="bonn")render();
+}).catch(function(){});
+}
+function pushOn(){return!!window.Notification&&Notification.permission==="granted";}
+function loadNotify(){
+rpc("tl_prayer_notify",{p_member_id:ME},2).then(function(d){if(d&&d.ok){S.notify=!!d.on;if(S.filter==="bonn")render();}}).catch(function(){});
+}
+function setNotify(on){
+rpc("tl_prayer_notify",{p_member_id:ME,p_on:on}).then(function(d){if(d&&d.ok){S.notify=!!d.on;S.notifyTip="";render();}}).catch(function(){});
+}
+function toggleNotify(){
+if(S.notify&&pushOn())return setNotify(false);
+var p=window.tlPushEnable?window.tlPushEnable():Promise.resolve(false);
+p.then(function(ok){
+if(ok)return setNotify(true);
+S.notifyTip=window.Notification&&Notification.permission==="denied"?"Slå på varsler for appen i innstillingene på telefonen.":"Legg appen på Hjem-skjermen og åpne den derfra, så kan du få varsel.";render();
+});
+}
+function bell(){
+if(S.notify===null)return"";
+var on=S.notify&&pushOn();
+return'<button class="fx-bell'+(on?" on":"")+'" id="fxBell" aria-pressed="'+on+'"><svg viewBox="0 0 24 24"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.100-1.600-5.600-4.500-6.300V4a1.500 1.500 0 0 0-3 0v.7C7.600 5.400 6 7.900 6 11v5l-2 2v1h16v-1z"/></svg>'+(on?"Du får varsel ved nye bønneemner":"Varsle meg ved nye bønneemner")+'</button>'+(S.notifyTip?"<em>"+S.notifyTip+"</em>":"");
+}
+function prayText(n){return n?n+" er med og ber":"Bli den første som ber";}
 function render(){
-$("fxRings").hidden=!!inRoom();
+$("fxRings").hidden=!!inRoom()||S.filter==="bonn";
+$("fxComposeT").textContent=S.filter==="bonn"?"Nytt bønneemne …":"Del noe med fellesskapet …";
 if(inRoom()){
 feedEl.innerHTML=S.roomPosts.map(card).join("")||'<div class="fx-empty"><b>Ingen har delt noe ennå 🌿</b>Bli den første. Det som deles her, blir her.</div>';
 return;
 }
-var posts=S.posts.filter(function(p){return S.filter==="alle"||p.kind===S.filter;});
-var html=(S.filter==="alle"?qCard():"")+posts.map(card).join("");
+var posts=S.filter==="bonn"&&S.prayers?S.prayers:S.posts.filter(function(p){return S.filter==="alle"||p.kind===S.filter;});
+var hero='<section class="fx-phero"><i>🙏</i><h2>Bønneringen</h2><p>«Bær byrdene for hverandre.»</p><small>Galaterne 6,2</small>'+bell()+'</section>';
+var html=(S.filter==="alle"?qCard():S.filter==="bonn"?hero:"")+posts.map(card).join("");
 if(!posts.length)html+='<div class="fx-empty"><b>'+(S.filter==="alle"?"Bli den første som deler 🌿":"Ingenting her ennå")+'</b>Et bønneemne, en takk, en liten seier eller et bilde av maten – alt er velkomment.</div>';
+else if(S.filter==="bonn"&&S.morePrayers)html+='<button class="fx-more" style="text-align:center;padding:10px" id="fxOlderP">Vis eldre bønneemner</button>';
 else html+=S.more&&S.filter==="alle"?'<button class="fx-more" style="text-align:center;padding:10px" id="fxOlder">Vis eldre innlegg</button>':'<div class="fx-end"><b>Du er à jour 🌿</b>Takk for at du er med</div>';
 feedEl.innerHTML=html;
 }
@@ -1035,11 +1090,13 @@ $("fxCompose").hidden=false;
 S.isCoach=!!d.is_coach;S.me=d.me||"";S.question=d.question;
 S.posts=older?S.posts.concat(d.posts||[]):(d.posts||[]);
 S.more=(d.posts||[]).length>=25;
+if(!older){S.prayers=null;loadPrayers();loadNotify();}else if(S.prayers)same(S.prayers);
 $("fxMe").textContent=(S.me||"?").charAt(0).toUpperCase();
 if(!older){
 S.rooms=d.rooms||[];
 var want=(/[?&]rom=([\w-]+)/.exec(location.search)||[])[1];
 if(want&&!S.asked&&S.rooms.some(function(r){return r.id===want;}))S.filter="rom:"+want;
+if(!S.asked&&/[?&]bonn=1/.test(location.search))S.filter="bonn";
 S.asked=true;paintRooms();segOn();
 }
 if(inRoom())loadRoom();else render();
@@ -1068,9 +1125,9 @@ img.src=d.image;
 }
 function soon(){feedEl.innerHTML='<div class="fx-empty"><b>Fellesskapet åpner snart 🌿</b>Her kommer bønneemner, takk og små seire fra andre i Tro &amp; Livsstil.</div>';$("fxCompose").hidden=true;}
 function closed(){feedEl.innerHTML='<div class="fx-empty"><b>Fellesskapet er for deg som er med på et kurs 🌿</b>Bli med på et kurs, så kan du dele og lese sammen med de andre.<br><a data-nav href="kurs.html" style="display:inline-block;margin-top:14px;padding:12px 20px;border-radius:999px;background:#24503b;color:#fff;font-weight:700;text-decoration:none">Se kursene</a></div>';$("fxCompose").hidden=true;$("fxRings").hidden=true;$("fxSeg").hidden=true;}
-function find(id){for(var j=0;j<S.roomPosts.length;j++)if(S.roomPosts[j].id===id)return S.roomPosts[j];for(var i=0;i<S.posts.length;i++)if(S.posts[i].id===id)return S.posts[i];return S.question&&S.question.id===id?S.question:null;}
+function find(id){for(var k=0;S.prayers&&k<S.prayers.length;k++)if(S.prayers[k].id===id)return S.prayers[k];for(var j=0;j<S.roomPosts.length;j++)if(S.roomPosts[j].id===id)return S.roomPosts[j];for(var i=0;i<S.posts.length;i++)if(S.posts[i].id===id)return S.posts[i];return S.question&&S.question.id===id?S.question:null;}
 var draft={kind:"takk",image:null,anon:false};
-function openSheet(html){sheetIn.innerHTML='<div class="fx-grab"></div>'+html;sheet.classList.add("open");}
+function openSheet(html){sheetIn.classList.remove("fx-bonnmode");sheetIn.innerHTML='<div class="fx-grab"></div>'+html;sheet.classList.add("open");}
 function closeSheet(){sheet.classList.remove("open");}
 function roomComposer(){
 openSheet('<h3>Del med kursrommet</h3><textarea id="fxText" maxlength="2000" placeholder="Skriv noen ord …"></textarea>'+
@@ -1085,6 +1142,7 @@ rpc("tl_course_post",{p_member_id:ME,p_course:id,p_day:null,p_body:text,p_anonym
 }
 function composer(kind){
 if(inRoom())return roomComposer();
+if(!kind&&S.filter==="bonn")kind="bonn";
 var opts=[];
 if(S.isCoach)opts.push(["sporsmal","✦","Ukens spørsmål","Still et nytt spørsmål"]);
 if(S.question)opts.push(["svar","💬","Svar på spørsmålet",S.question.body.slice(0,32)+(S.question.body.length>32?"…":"")]);
@@ -1095,13 +1153,14 @@ openSheet('<h3>Hva vil du dele?</h3><div class="fx-types">'+opts.map(function(o)
 return'<button data-kind="'+o[0]+'"><span class="e">'+o[1]+'</span>'+o[2]+'<small>'+esc(o[3])+'</small></button>';}).join("")+'</div>'+
 '<textarea id="fxText" maxlength="2000"></textarea>'+
 '<div class="fx-photo" id="fxPhoto"><label>📷 Legg til bilde<input type="file" accept="image/*" id="fxFile" hidden></label><img id="fxPrev" hidden alt=""></div>'+
-'<div class="fx-anon" id="fxAnon"><div>Del uten navn<small>Bare Kjetil ser hvem du er</small></div><button class="fx-sw" id="fxSw" type="button" aria-label="Del uten navn"></button></div>'+
+'<div class="fx-anon" id="fxAnon"><div>Del uten navn<small>'+(S.isCoach?'Kundene ser bare «Anonym»':'Bare Kjetil ser hvem du er')+'</small></div><button class="fx-sw" id="fxSw" type="button" aria-label="Del uten navn"></button></div>'+
 '<button class="fx-send" id="fxSend">Del med fellesskapet</button>');
 setKind(draft.kind);
 }
 var PH={sporsmal:"Hva vil du spørre om denne uka?",svar:"Skriv svaret ditt …",bonn:"Hva vil du at andre skal be for?",takk:"Hva er du takknemlig for, eller hva fikk du til?",mat:"Hva laget du? (valgfritt)"};
 function setKind(k){
 draft.kind=k;
+sheetIn.classList.toggle("fx-bonnmode",k==="bonn");
 sheetIn.querySelectorAll("[data-kind]").forEach(function(b){b.classList.toggle("on",b.dataset.kind===k);});
 $("fxText").placeholder=PH[k]||"Skriv noen ord …";
 $("fxAnon").hidden=k!=="bonn";
@@ -1134,7 +1193,7 @@ p_question_id:draft.kind==="svar"&&S.question?S.question.id:null})
 closeSheet();
 if(draft.kind==="sporsmal"){load(false);return;}
 if(draft.kind==="svar"&&S.question)S.question.answer_count=(S.question.answer_count||0)+1;
-S.posts.unshift(p);S.filter="alle";segOn();render();window.scrollTo({top:0,behavior:"smooth"});
+S.posts.unshift(p);if(p.kind==="bonn"&&S.prayers)S.prayers.unshift(p);S.filter=p.kind==="bonn"?"bonn":"alle";segOn();render();window.scrollTo({top:0,behavior:"smooth"});
 })
 .catch(function(){btn.disabled=false;btn.textContent="Del med fellesskapet";});
 }
@@ -1166,17 +1225,18 @@ var p=find(id);if(!p)return;
 var mine=p.my_reactions=p.my_reactions||[],r=p.reactions=p.reactions||{},i=mine.indexOf(k);
 if(i>=0){mine.splice(i,1);r[k]=Math.max(0,(r[k]||1)-1);}else{mine.push(k);r[k]=(r[k]||0)+1;}
 if(btn){btn.classList.toggle("on",i<0);btn.querySelector(".n").textContent=r[k]||"";btn.classList.add("pop");setTimeout(function(){btn.classList.remove("pop");},260);}
-rpc("tl_forum_react",{p_member_id:ME,p_post_id:id,p_emoji:k}).then(function(res){if(res)r[k]=res.count;}).catch(function(){});
+rpc("tl_forum_react",{p_member_id:ME,p_post_id:id,p_emoji:k}).then(function(res){if(!res)return;r[k]=res.count;var c=k==="pray"&&$("pc-"+id);if(c)c.textContent=prayText(res.count);}).catch(function(){});
 return i<0;
 }
 feedEl.addEventListener("click",function(e){
 var t=e.target;
+if(t.closest("#fxBell"))return toggleNotify();
 var re=t.closest("[data-re]");if(re)return toggleReact(re.dataset.id,re.dataset.re,re);
 var pr=t.closest("[data-pray]");
 if(pr){
 var id=pr.dataset.pray,on=toggleReact(id,"pray"),p=find(id),n=(p.reactions||{}).pray||0;
 pr.classList.toggle("on",on);pr.textContent=on?"✓ Du ber for dette":"🙏 Jeg ber for deg";
-$("pc-"+id).textContent=n?n+" ber for dette":"Bli den første som ber";return;
+$("pc-"+id).textContent=prayText(n);return;
 }
 var oc=t.closest("[data-open-com]");
 if(oc){var box=$("com-"+oc.dataset.openCom);box.hidden=false;var inp=box.querySelector("input");inp&&inp.focus();return;}
@@ -1186,6 +1246,7 @@ var hd=t.closest("[data-hide]");if(hd)return hideComment(hd.dataset.hide,hd);
 var mn=t.closest("[data-menu]");if(mn)return openMenu(mn.dataset.menu);
 var an=t.closest("[data-answers]");if(an)return answers(an.dataset.answers);
 var nw=t.closest("[data-new]");if(nw)return composer(nw.dataset.new);
+if(t.id==="fxOlderP"){t.textContent="Henter …";return loadPrayers(true);}
 if(t.id==="fxOlder"){t.textContent="Henter …";return load(true);}
 });
 feedEl.addEventListener("submit",function(e){
@@ -1199,7 +1260,7 @@ var p=find(id);p.comments=(p.comments||[]).concat([c]);p.comment_count=(p.commen
 function rerender(p){var el=$("p-"+p.id);if(!el)return;var tmp=document.createElement("div");tmp.innerHTML=card(p);el.replaceWith(tmp.firstChild);}
 function hideComment(id,btn){
 rpc("tl_forum_hide",{p_member_id:ME,p_id:id}).then(function(ok){
-if(!ok)return;S.posts.concat(S.roomPosts).forEach(function(p){var n=(p.comments||[]).length;p.comments=(p.comments||[]).filter(function(c){return c.id!==id;});if(p.comments.length!==n){p.comment_count--;p.open=true;rerender(p);}});
+if(!ok)return;S.posts.concat(S.roomPosts,(S.prayers||[]).filter(function(p){return S.posts.indexOf(p)<0;})).forEach(function(p){var n=(p.comments||[]).length;p.comments=(p.comments||[]).filter(function(c){return c.id!==id;});if(p.comments.length!==n){p.comment_count--;p.open=true;rerender(p);}});
 }).catch(function(){});
 }
 function openMenu(id){
@@ -1212,6 +1273,7 @@ if(act!=="hide")return closeSheet();
 rpc("tl_forum_hide",{p_member_id:ME,p_id:id}).then(function(ok){
 closeSheet();if(!ok)return;
 if(S.question&&S.question.id===id){load(false);return;}
+if(S.prayers)S.prayers=S.prayers.filter(function(p){return p.id!==id;});
 S.posts=S.posts.filter(function(p){return p.id!==id;});S.roomPosts=S.roomPosts.filter(function(p){return p.id!==id;});render();
 }).catch(function(){closeSheet();});
 }
