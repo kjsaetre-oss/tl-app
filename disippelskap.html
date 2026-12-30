@@ -750,6 +750,11 @@ transform: translateX(100%); transition: transform .24s cubic-bezier(.2,.8,.2,1)
 #dppCoachConv.tl-full.tl-dark .tlm-media img { border-radius: 14px; max-width: 100%; display: block; margin-top: 4px; }
 #dppCoachConv.tl-full.tl-dark .dpp-conv-row .tlc-btn { color: #9fd9bb; background: #16231e; }
 #dppCoachConv.tl-full.tl-dark .dpp-conv-row .tlc-btn.rec { background: #e0475f; color: #fff; }
+#dppCoachConv.tl-full .dpp-conv-compose { grid-template-columns: minmax(0, 1fr); }
+#dppCoachConv.tl-full .dpp-conv-row { min-width: 0; }
+#dppCoachConv.tl-full .dpp-conv-row textarea { min-width: 0; width: 0; text-overflow: ellipsis; }
+#dppCoachConv.tl-full .dpp-conv-row textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#dppCoachConv.tl-full .dpp-conv-row .dpp-conv-send { flex: none; }
 #dppCoachConv.tl-full.tl-dark .dpp-inbox-done { background: #16231e !important; color: #9fd9bb !important; border-color: #22332b !important; }
 </style>
 <!-- tl-zoom-av: ingen zoom i appen (2026-12-16) -->
