@@ -825,6 +825,8 @@ background:#14261d; text-shadow:0 1px 12px rgba(10,20,14,.55); }
 .fx-pbtn:active { transform:scale(.97); }
 .fx-pbtn.on { background:linear-gradient(180deg,#f8e6b8,#edd08c); color:#4d380b; box-shadow:0 0 0 4px rgba(232,196,122,.22),0 10px 26px -12px rgba(190,140,40,.8); }
 .fx-pcount { font-size:13.5px; color:#7a5a17; font-weight:600; }
+.fx-mine { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:10px 0 0; padding-top:10px; border-top:1px solid #efe3c8; font-size:12.5px; color:#8b8068; }
+.fx-mine button { min-height:36px; border:1px solid #e4cfc4; background:#fff; color:#a23a22; border-radius:999px; padding:7px 14px; font:600 12.5px Inter; cursor:pointer; }
 .fx-win { background:linear-gradient(155deg,#fff7e6,#fff 65%); border:1px solid #f6e6c3; }
 .fx-win .fx-tag { background:var(--sun); color:var(--suni); }
 .fx-ans .fx-tag { background:#e8eef7; color:#38598a; }
@@ -996,12 +998,19 @@ return'<div class="fx-com" id="com-'+p.id+'"'+(list||p.open?'':' hidden')+'>'+mo
 '<form class="fx-write" data-com="'+p.id+'"><input placeholder="Skriv en kommentar …" maxlength="1000" enterkeyhint="send"><button aria-label="Send">↑</button></form></div>';
 }
 function cmBtn(p){return'<button class="fx-cm" data-open-com="'+p.id+'"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'+(p.comment_count||"")+'</button>';}
+var UKER3=21*864e5;
+function fersk(p){return p.kind!=="bonn"||p.course_id||Date.now()-new Date(p.created_at).getTime()<UKER3;}
+function fjern(p){
+if(!p.mine)return"";
+var til=new Date(new Date(p.created_at).getTime()+UKER3).toLocaleDateString("nb-NO",{day:"numeric",month:"long"});
+return'<div class="fx-mine"><span>Ligger ute til '+til+'</span><button type="button" data-fjern="'+p.id+'">Fjern bønneemnet</button></div>';
+}
 function card(p){
 if(p.kind==="bonn"){
 var on=(p.my_reactions||[]).indexOf("pray")>=0;
 return'<article class="fx-card fx-pray" data-k="bonn" id="p-'+p.id+'">'+head(p)+'<p class="txt">«'+esc(p.body)+'»</p>'+
 '<button class="fx-pbtn'+(on&&!coachMore(p)?' on':'')+'" data-pray="'+p.id+'">'+prayLabel(p)+'</button>'+
-'<div class="fx-acts"><span class="fx-pcount" id="pc-'+p.id+'">'+prayText(prayN(p))+'</span>'+(coachMore(p)?'<button class="fx-more" data-undo="'+p.id+'"'+(on||p.extra?'':' hidden')+'>Angre ett</button>':'')+cmBtn(p)+'</div>'+comments(p)+'</article>';
+'<div class="fx-acts"><span class="fx-pcount" id="pc-'+p.id+'">'+prayText(prayN(p))+'</span>'+(coachMore(p)?'<button class="fx-more" data-undo="'+p.id+'"'+(on||p.extra?'':' hidden')+'>Angre ett</button>':'')+cmBtn(p)+'</div>'+(p.course_id?"":fjern(p))+comments(p)+'</article>';
 }
 if(p.kind==="mat"&&p.image){
 return'<article class="fx-card fx-food" data-k="mat" id="p-'+p.id+'"><div class="img"><img src="'+p.image+'" alt="" loading="lazy">'+head(p).replace('<span class="fx-tag">'+TAG.mat+'</span>','')+'</div>'+
@@ -1033,8 +1042,10 @@ rpc("tl_forum_prayers",{p_member_id:ME,p_before:before}).then(function(d){
 if(!d||!d.ok)return;
 var list=same(d.posts||[]);
 S.prayers=older?S.prayers.concat(list):list;
-S.morePrayers=list.length>=30;
+S.morePrayers=list.length>=30&&list.every(fersk);
 if(S.filter==="bonn")render();
+var vis=(/[?&]p=([\w-]+)/.exec(location.search)||[])[1],el=vis&&!S.vist&&$("p-"+vis);
+if(el){S.vist=true;var c=$("com-"+vis);if(c)c.hidden=false;el.scrollIntoView({block:"center"});}
 }).catch(function(){});
 }
 function pushOn(){return!!window.Notification&&Notification.permission==="granted";}
@@ -1079,8 +1090,8 @@ if(inRoom()){
 feedEl.innerHTML=S.roomPosts.map(card).join("")||'<div class="fx-empty"><b>Ingen har delt noe ennå 🌿</b>Bli den første. Det som deles her, blir her.</div>';
 return;
 }
-var posts=S.filter==="bonn"&&S.prayers?S.prayers:S.posts.filter(function(p){return p.kind===S.filter;});
-var hero='<section class="fx-phero"><h2>Bønneringen</h2><p>«Bær byrdene for hverandre.»</p><small>Galaterne 6,2</small>'+bell()+'</section>';
+var posts=(S.filter==="bonn"&&S.prayers?S.prayers:S.posts.filter(function(p){return p.kind===S.filter;})).filter(fersk);
+var hero='<section class="fx-phero"><h2>Bønneringen</h2><p>«Bær byrdene for hverandre.»</p><small>Galaterne 6,2</small>'+bell()+(S.notify?'<em>Du er med. Bønneringen ligger også på Hjem.</em>':'')+'</section>';
 var html=(S.filter==="bonn"?hero:"")+posts.map(card).join("");
 if(!posts.length)html+='<div class="fx-empty"><b>'+(S.filter==="bonn"?"Ingen bønneemner ennå 🌿":"Hva er du takknemlig for? 🌿")+'</b>'+(S.filter==="bonn"?"Legg inn det du ønsker forbønn for.":"Del en takk, stor eller liten.")+'</div>';
 if(S.filter==="bonn"&&S.morePrayers)html+='<button class="fx-more" style="text-align:center;padding:10px" id="fxOlderP">Vis eldre bønneemner</button>';
@@ -1120,6 +1131,7 @@ S.asked=true;paintRooms();segOn();
 }
 if(inRoom())loadRoom();else render();
 if(!older)takeDraft();
+if(!older&&/[?&]ny=bonn/.test(location.search)&&!S.nyApnet){S.nyApnet=true;composer("bonn");}
 }).catch(function(){if(!older){if(!S.posts.length)soon();setTimeout(function(){load(false);},30000);}});
 }
 function takeDraft(){
@@ -1245,6 +1257,11 @@ return i<0;
 feedEl.addEventListener("click",function(e){
 var t=e.target;
 if(t.closest("#fxBell"))return toggleNotify();
+var fj=t.closest("[data-fjern]");
+if(fj){
+if(!fj.dataset.sikker){fj.dataset.sikker="1";fj.textContent="Trykk en gang til for å fjerne";setTimeout(function(){delete fj.dataset.sikker;fj.textContent="Fjern bønneemnet";},4000);return;}
+fj.disabled=true;return menuAct("hide",fj.dataset.fjern);
+}
 var re=t.closest("[data-re]");if(re)return toggleReact(re.dataset.id,re.dataset.re,re);
 var un=t.closest("[data-undo]");
 if(un){var uid=un.dataset.undo;if((find(uid)||{}).extra)return extra(uid,-1);toggleReact(uid,"pray");return paintPray(uid);}
