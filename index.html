@@ -23854,6 +23854,41 @@ back.textContent="‹ Tilbake";
 back.addEventListener("click",onBack);
 sheet.appendChild(back);
 }
+function vkStoppede(wrap){
+const key=x=>(x.name||x.title||"")+"|"+(x.time||"");
+const sett=new Set(data.items.filter(x=>x.type==="habit"&&!x.stoppedFromDate).map(key));
+const liste=data.items.filter(x=>x.type==="habit"&&!x.isBonus&&!x.isVirtualTask&&!x.isVirtualShared&&x.frequency!=="once"&&x.stoppedFromDate&&!sett.has(key(x))&&sett.add(key(x)));
+if(!liste.length)return;
+const box=document.createElement("div");box.id="vkStopped";box.style.marginTop="18px";
+const h=document.createElement("div");h.className="dpp-own-label";h.textContent="Stoppede vaner";box.appendChild(h);
+liste.forEach(item=>{
+const row=document.createElement("div");
+row.style.cssText="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:8px;border-radius:14px;background:#f4efe8;text-align:left";
+const left=document.createElement("div");left.style.cssText="flex:1;min-width:0;color:#1d2a22";
+const navn=document.createElement("strong");navn.textContent=item.name||item.title;navn.style.cssText="display:block;font-size:14px";
+left.appendChild(navn);
+if(item.time){const t=document.createElement("small");t.textContent=item.time;t.style.color="#6d746f";left.appendChild(t);}
+const b=document.createElement("button");b.type="button";b.textContent="Start igjen";b.dataset.start=item.id;
+b.style.cssText="flex:none;border:0;border-radius:999px;padding:10px 14px;background:#24503b;color:#fff;font:600 13px Inter,sans-serif;cursor:pointer";
+b.addEventListener("click",()=>{b.disabled=true;vkStartIgjen(item.id);});
+row.append(left,b);box.appendChild(row);
+});
+wrap.appendChild(box);
+}
+async function vkStartIgjen(id){
+const item=data.items.find(x=>x.id===id);if(!item||!item.stoppedFromDate)return;
+const prev=deepClone(data.items),skjult=new Set(item.deletedDates||[]),idag=toDateValue(new Date());
+const d=parseDateValue(item.stoppedFromDate);
+for(let n=0;d&&n<1500&&toDateValue(d)<idag;n++,d.setDate(d.getDate()+1)){
+const k=toDateValue(d);if(!(item.checks||{})[k])skjult.add(k);
+}
+item.deletedDates=[...skjult];
+item.stoppedFromDate="";
+closeFavoriteWorkoutsModal();
+if(!(await save())){data.items=prev;return;}
+renderList();renderPlanList();renderHabitStats();
+showAdded("Vanen er i gang igjen");
+}
 function openQuickSimple(kind){
 const titles={habit:"Ny vane",todo:"Ny to-do",event:"Ny kalenderavtale"};
 const sheet=favSheet(titles[kind]);
@@ -23902,6 +23937,7 @@ wrap.innerHTML=`
       <div class="dpp-own-msg" aria-live="polite"></div>
       ${kind==="habit"?`<button type="button" class="dpp-quick-more" id="dppQuickToBonus">⭐ Bonusvane – noe ekstra du gjør noen dager ›</button>`:""}`;
 sheet.appendChild(wrap);
+if(kind==="habit")vkStoppede(wrap);
 quickBack(sheet);
 const toBonus=wrap.querySelector("#dppQuickToBonus");
 if(toBonus)toBonus.addEventListener("click",(e)=>{e.stopPropagation();openQuickBonus();});
