@@ -2146,6 +2146,137 @@ setTimeout(function(){i.scrollIntoView({block:"center"});i.focus();},600);
 })();
 </script>
 
+<div id="brHold" hidden><section class="br" id="brKort" hidden aria-labelledby="brH">
+  <div class="br-hode"><button type="button" class="br-kryss" id="brKryss" aria-pressed="false" aria-label="Jeg har bedt i dag"><span aria-hidden="true">✓</span></button>
+  <button type="button" class="br-topp" id="brTopp" aria-expanded="false" aria-controls="brInn"><span class="br-tittel"><small id="brH">Bønneringen</small><b id="brSub"></b></span><span class="br-pil" aria-hidden="true"></span></button></div>
+  <div id="brInn" hidden>
+    <div id="brListe"></div>
+    <div class="br-bunn"><button type="button" class="br-flere" id="brFlere" hidden></button><a data-nav href="forum.html?bonn=1&amp;ny=bonn">+ Del et bønneemne</a></div>
+  </div>
+</section></div>
+<style>
+.br { margin:0 0 14px; border-radius:18px; overflow:hidden; background:#fff; box-shadow:0 12px 26px -16px rgba(10,20,15,.6); font-family:Inter,-apple-system,sans-serif; color:#1d2b23; text-align:left; }
+.br[hidden], .br [hidden] { display:none !important; }
+.br * { box-sizing:border-box; }
+.br-hode { display:flex; align-items:center; min-height:96px; padding:0 0 0 4px; color:#fff; background:linear-gradient(100deg,rgba(14,22,18,.70) 0%,rgba(14,22,18,.38) 55%,rgba(14,22,18,.10) 100%), url("https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=72") center 45%/cover; }
+.br .br-kryss { flex:none; width:54px; height:96px; margin:0; padding:0 0 0 8px; border:0; background:none; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.br-kryss span { width:30px; height:30px; border-radius:50%; border:2px solid rgba(255,255,255,.9); background:rgba(255,255,255,.16); display:flex; align-items:center; justify-content:center; color:transparent; font-size:16px; font-weight:700; line-height:1; transition:background .2s; }
+.br.bedt .br-kryss span { background:#2c5c45; border-color:#fff; color:#fff; }
+.br .br-topp { display:flex; align-items:center; gap:14px; flex:1; min-width:0; min-height:96px; margin:0; padding:16px 18px 16px 8px; border:0; background:none; text-align:left; cursor:pointer; color:#fff; font-family:inherit; }
+.br-tittel { flex:1; min-width:0; display:block; text-shadow:0 1px 8px rgba(0,0,0,.35); }
+.br-tittel small { display:block; margin-bottom:4px; font-size:10.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:rgba(255,255,255,.85); }
+.br-tittel b { display:block; font-size:17px; font-weight:700; color:#fff; }
+.br-pil { flex:none; width:9px; height:9px; border-right:2px solid rgba(255,255,255,.9); border-bottom:2px solid rgba(255,255,255,.9); transform:rotate(45deg); margin:-4px 4px 0 0; }
+.br-topp[aria-expanded="true"] .br-pil { transform:rotate(225deg); margin-top:4px; }
+.br article:first-child { border-top:1px solid #efe3c8; }
+.br article { padding:16px 18px; border-bottom:1px solid #efe3c8; }
+.br .hvem { display:flex; align-items:baseline; gap:8px; font-size:13px; } .br .hvem b { font-weight:700; } .br .hvem small { color:#8b8068; font-size:12px; }
+.br .txt { margin:5px 0 10px; font:400 16.5px/1.4 "DM Serif Display",Georgia,serif; overflow-wrap:anywhere; }
+.br .rad { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.br .be { min-height:40px; border:0; border-radius:999px; padding:9px 16px; background:linear-gradient(180deg,#2c5c45,#1d4332); color:#fdf8ec; font:700 13.5px Inter; cursor:pointer; }
+.br .be.on { background:linear-gradient(180deg,#f8e6b8,#edd08c); color:#4d380b; }
+.br .ant { flex:1; font-size:12.5px; font-weight:600; color:#7a5a17; }
+.br .kom { min-height:40px; display:inline-flex; align-items:center; padding:0 6px; color:#7a7480; font-size:13px; font-weight:600; text-decoration:none; }
+.br .fj { display:block; margin:8px 0 0; min-height:34px; border:0; background:none; padding:0; color:#a23a22; font:600 12.5px Inter; text-decoration:underline; cursor:pointer; }
+.br .tom { padding:18px 20px; font-size:14px; color:#6b6253; }
+.br-bunn { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 18px 8px; }
+.br-bunn a, .br-flere { min-height:44px; display:inline-flex; align-items:center; border:0; background:none; padding:0; color:#1d4332; font:700 14px Inter; text-decoration:none; cursor:pointer; }
+.br-bunn a { margin-left:auto; }
+</style>
+<script>
+(function(){
+var URL="https://cpqbdorxilssxylkqdkt.supabase.co",KEY="sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd",ME=(window.MVT_memberData||{}).id||"";
+var boks=document.getElementById("brKort");if(!boks||!ME)return;
+var liste=document.getElementById("brListe"),flere=document.getElementById("brFlere"),sub=document.getElementById("brSub");
+var topp=document.getElementById("brTopp"),inn=document.getElementById("brInn");
+topp.addEventListener("click",function(){inn.hidden=!inn.hidden;topp.setAttribute("aria-expanded",String(!inn.hidden));});
+var kryss=document.getElementById("brKryss"),BEDT="tl_br_bedt_"+ME;
+function idag(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function harBedt(){try{return localStorage.getItem(BEDT)===idag();}catch(e){return false;}}
+kryss.addEventListener("click",function(){
+var bedt=harBedt();try{if(bedt)localStorage.removeItem(BEDT);else localStorage.setItem(BEDT,idag());}catch(e){}
+if(!bedt){inn.hidden=true;topp.setAttribute("aria-expanded","false");}
+tegn();
+});
+var hold=document.getElementById("brHold"),obs=null;
+function plasser(){
+var lista=document.getElementById("dppList");if(!lista)return;
+if(!obs){obs=new MutationObserver(plasser);obs.observe(lista,{childList:true,attributes:true,attributeFilter:["data-idag"]});}
+if(lista.dataset.idag!=="1"){if(boks.parentNode!==hold)hold.appendChild(boks);return;}
+var vaner=lista.querySelector('.vk-sec[data-sec="Vaner og gjøremål"]');
+if(boks.parentNode===lista&&(vaner?boks.nextElementSibling===vaner:boks===lista.lastElementChild))return;
+lista.insertBefore(boks,vaner);
+}
+setTimeout(plasser,0);
+document.addEventListener("DOMContentLoaded",plasser);
+var posts=null,coach=false,alle=false,hentet=0,UKER3=21*864e5,LAGER="tl_br_"+ME;
+function rpc(name,args){
+return fetch(URL+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args)})
+.then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function dag(t){var d=new Date(t),n=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return n<=0?"i dag":n===1?"i går":n<7?n+" dager siden":d.toLocaleDateString("nb-NO",{day:"numeric",month:"long"});}
+function ber(p){return(p.my_reactions||[]).indexOf("pray")>=0;}
+function antall(p){return((p.reactions||{}).pray||0)+(p.extra||0);}
+function emne(p){
+var hvem=p.anonymous&&p.author!=="Anonym"?p.author+" · anonymt":p.author,on=ber(p),n=antall(p),mer=coach&&p.extra!==undefined;
+return'<article><div class="hvem"><b>'+esc(hvem)+'</b><small>'+dag(p.created_at)+'</small></div><p class="txt">«'+esc(p.body)+'»</p><div class="rad">'+
+'<button type="button" class="be'+(on&&!mer?" on":"")+'" data-be="'+esc(p.id)+'">'+(on?(mer?"🙏 Legg til en som ber":"✓ Du ber for dette"):"🙏 Jeg ber for dette")+'</button>'+
+'<span class="ant">'+(n?n+" er med og ber":"")+'</span><a class="kom" data-nav href="forum.html?bonn=1&amp;p='+esc(p.id)+'" aria-label="Kommentarer">💬 '+(p.comment_count||"")+'</a></div>'+
+(p.mine?'<button type="button" class="fj" data-fj="'+esc(p.id)+'">Fjern bønneemnet</button>':"")+'</article>';
+}
+function tegn(){
+if(!posts){boks.hidden=true;return;}
+var l=posts.filter(function(p){return Date.now()-new Date(p.created_at).getTime()<UKER3;});
+boks.hidden=false;
+var bedt=harBedt();boks.classList.toggle("bedt",bedt);kryss.setAttribute("aria-pressed",String(bedt));
+sub.textContent=bedt?"Du har bedt i dag":!l.length?"«Bær byrdene for hverandre.»":l.length===1?"1 ønsker forbønn":l.length+" ønsker forbønn";
+liste.innerHTML=l.length?(alle?l:l.slice(0,2)).map(emne).join(""):'<div class="tom">Ingen bønneemner akkurat nå. Legg gjerne inn det du ønsker forbønn for.</div>';
+flere.hidden=l.length<=2;flere.textContent=alle?"Vis færre":"Vis alle "+l.length;
+}
+function husk(){try{if(posts)sessionStorage.setItem(LAGER,JSON.stringify({p:posts,c:coach}));else sessionStorage.removeItem(LAGER);}catch(e){}}
+function hent(){
+hentet=Date.now();
+rpc("tl_prayer_notify",{p_member_id:ME}).then(function(d){
+if(!d||!d.ok)return;
+if(!d.on){posts=null;husk();return tegn();}
+return Promise.all([rpc("tl_forum_prayers",{p_member_id:ME,p_before:null}),rpc("tl_forum_feed",{p_member_id:ME,p_before:null}).catch(function(){return null;})]).then(function(r){
+if(!r[0]||!r[0].ok)return;
+posts=r[0].posts||[];coach=!!(r[1]&&r[1].is_coach);husk();tegn();
+});
+}).catch(function(){});
+}
+function finn(id){for(var i=0;posts&&i<posts.length;i++)if(posts[i].id===id)return posts[i];}
+liste.addEventListener("click",function(e){
+var b=e.target.closest("[data-be]");
+if(b){
+var p=finn(b.dataset.be);if(!p)return;
+if(coach&&p.extra!==undefined&&ber(p)){
+p.extra++;tegn();husk();
+rpc("tl_prayer_extra_add",{p_member_id:ME,p_post_id:p.id,p_delta:1}).then(function(d){if(!d||!d.ok){p.extra--;tegn();}}).catch(function(){p.extra--;tegn();});
+return;
+}
+var r=p.reactions=p.reactions||{},mine=p.my_reactions=p.my_reactions||[],i=mine.indexOf("pray"),for_=r.pray||0;
+if(i>=0){mine.splice(i,1);r.pray=Math.max(0,for_-1);}else{mine.push("pray");r.pray=for_+1;}
+tegn();husk();
+rpc("tl_forum_react",{p_member_id:ME,p_post_id:p.id,p_emoji:"pray"}).then(function(res){if(res){r.pray=res.count;tegn();husk();}}).catch(hent);
+return;
+}
+var f=e.target.closest("[data-fj]");
+if(f){
+if(!f.dataset.sikker){f.dataset.sikker="1";f.textContent="Trykk en gang til for å fjerne";setTimeout(function(){delete f.dataset.sikker;f.textContent="Fjern bønneemnet";},4000);return;}
+f.disabled=true;
+rpc("tl_forum_hide",{p_member_id:ME,p_id:f.dataset.fj}).then(function(ok){if(ok){posts=posts.filter(function(p){return p.id!==f.dataset.fj;});husk();tegn();}}).catch(hent);
+}
+});
+flere.addEventListener("click",function(){alle=!alle;tegn();});
+try{var c=JSON.parse(sessionStorage.getItem(LAGER)||"null");if(c){posts=c.p;coach=c.c;tegn();}}catch(e){}
+hent();
+window.addEventListener("pageshow",function(e){if(e.persisted)hent();});
+document.addEventListener("visibilitychange",function(){if(document.hidden)return;tegn();if(Date.now()-hentet>60000)hent();});
+})();
+</script>
+
 <style id="tl-zoom-av">
 *{touch-action:manipulation}
 @supports (-webkit-touch-callout:none){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important}}
@@ -10237,6 +10368,7 @@ if(mealPhotoRange)loadMealPhotos();
 renderFavoriteEntry();
 updateWeeklyShoppingListButtonVisibility();
 list.innerHTML="";
+list.dataset.idag=toDateValue(viewedDate)===toDateValue(new Date())?"1":"";
 const shiftBanner=window.TL_STANDALONE?null:vkShiftBanner();
 if(shiftBanner)list.appendChild(shiftBanner);
 try{const vdd=vdDay();if(vdd)list.appendChild(vdd);vdDeepLink();}catch(e){console.warn("Verdier:",e);}
@@ -30770,125 +30902,6 @@ setTimeout(add,800);
 })();
 </script>
 
-
-<section class="br" id="brKort" hidden aria-labelledby="brH">
-  <div class="br-hode"><button type="button" class="br-kryss" id="brKryss" aria-pressed="false" aria-label="Jeg har bedt i dag"><span aria-hidden="true">✓</span></button>
-  <button type="button" class="br-topp" id="brTopp" aria-expanded="false" aria-controls="brInn"><span class="br-bilde"></span><span class="br-tittel"><b id="brH">Bønneringen</b><small id="brSub"></small></span><span class="br-pil" aria-hidden="true"></span></button></div>
-  <div id="brInn" hidden>
-    <div id="brListe"></div>
-    <div class="br-bunn"><button type="button" class="br-flere" id="brFlere" hidden></button><a data-nav href="forum.html?bonn=1&amp;ny=bonn">+ Del et bønneemne</a></div>
-  </div>
-</section>
-<style>
-.br { margin:14px 16px 0; border-radius:20px; overflow:hidden; background:#fff; box-shadow:0 1px 2px rgba(22,19,26,.05),0 12px 28px -18px rgba(22,19,26,.3); font-family:Inter,-apple-system,sans-serif; color:#1d2b23; text-align:left; }
-.br[hidden], .br [hidden] { display:none !important; }
-.br * { box-sizing:border-box; }
-.br-hode { display:flex; align-items:center; }
-.br .br-kryss { flex:none; width:52px; height:60px; margin:0; padding:0 0 0 10px; border:0; background:none; display:flex; align-items:center; justify-content:center; cursor:pointer; }
-.br-kryss span { width:28px; height:28px; border-radius:50%; border:2px solid #b9c4bd; display:flex; align-items:center; justify-content:center; color:transparent; font-size:16px; font-weight:700; line-height:1; transition:background .2s,border-color .2s; }
-.br.bedt { background:#f1f6f2; } .br.bedt .br-kryss span { background:#2c5c45; border-color:#2c5c45; color:#fff; } .br.bedt .br-tittel small { color:#2c5c45; font-weight:600; }
-.br .br-topp { display:flex; align-items:center; gap:14px; flex:1; min-width:0; margin:0; padding:12px 16px 12px 8px; border:0; background:none; text-align:left; cursor:pointer; color:inherit; font-family:inherit; }
-.br-bilde { flex:0 0 52px; height:52px; border-radius:14px; background:url("https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=200&q=70") center/cover; }
-.br-tittel { flex:1; min-width:0; display:block; } .br-tittel b { display:block; font-size:16px; font-weight:700; } .br-tittel small { display:block; margin-top:2px; font-size:13px; color:#7a7480; }
-.br-pil { flex:none; width:9px; height:9px; border-right:2px solid #a29c92; border-bottom:2px solid #a29c92; transform:rotate(45deg); margin:-4px 4px 0 0; }
-.br-topp[aria-expanded="true"] .br-pil { transform:rotate(225deg); margin-top:4px; }
-.br article:first-child { border-top:1px solid #efe3c8; }
-.br article { padding:16px 18px; border-bottom:1px solid #efe3c8; }
-.br .hvem { display:flex; align-items:baseline; gap:8px; font-size:13px; } .br .hvem b { font-weight:700; } .br .hvem small { color:#8b8068; font-size:12px; }
-.br .txt { margin:5px 0 10px; font:400 16.5px/1.4 "DM Serif Display",Georgia,serif; overflow-wrap:anywhere; }
-.br .rad { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.br .be { min-height:40px; border:0; border-radius:999px; padding:9px 16px; background:linear-gradient(180deg,#2c5c45,#1d4332); color:#fdf8ec; font:700 13.5px Inter; cursor:pointer; }
-.br .be.on { background:linear-gradient(180deg,#f8e6b8,#edd08c); color:#4d380b; }
-.br .ant { flex:1; font-size:12.5px; font-weight:600; color:#7a5a17; }
-.br .kom { min-height:40px; display:inline-flex; align-items:center; padding:0 6px; color:#7a7480; font-size:13px; font-weight:600; text-decoration:none; }
-.br .fj { display:block; margin:8px 0 0; min-height:34px; border:0; background:none; padding:0; color:#a23a22; font:600 12.5px Inter; text-decoration:underline; cursor:pointer; }
-.br .tom { padding:18px 20px; font-size:14px; color:#6b6253; }
-.br-bunn { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 18px 8px; }
-.br-bunn a, .br-flere { min-height:44px; display:inline-flex; align-items:center; border:0; background:none; padding:0; color:#1d4332; font:700 14px Inter; text-decoration:none; cursor:pointer; }
-.br-bunn a { margin-left:auto; }
-</style>
-<script>
-(function(){
-var URL="https://cpqbdorxilssxylkqdkt.supabase.co",KEY="sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd",ME=(window.MVT_memberData||{}).id||"";
-var boks=document.getElementById("brKort");if(!boks||!ME)return;
-var liste=document.getElementById("brListe"),flere=document.getElementById("brFlere"),sub=document.getElementById("brSub");
-var topp=document.getElementById("brTopp"),inn=document.getElementById("brInn");
-topp.addEventListener("click",function(){inn.hidden=!inn.hidden;topp.setAttribute("aria-expanded",String(!inn.hidden));});
-var kryss=document.getElementById("brKryss"),BEDT="tl_br_bedt_"+ME;
-function idag(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
-function harBedt(){try{return localStorage.getItem(BEDT)===idag();}catch(e){return false;}}
-kryss.addEventListener("click",function(){
-var bedt=harBedt();try{if(bedt)localStorage.removeItem(BEDT);else localStorage.setItem(BEDT,idag());}catch(e){}
-if(!bedt){inn.hidden=true;topp.setAttribute("aria-expanded","false");}
-tegn();
-});
-var posts=null,coach=false,alle=false,hentet=0,UKER3=21*864e5,LAGER="tl_br_"+ME;
-function rpc(name,args){
-return fetch(URL+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args)})
-.then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});
-}
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function dag(t){var d=new Date(t),n=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return n<=0?"i dag":n===1?"i går":n<7?n+" dager siden":d.toLocaleDateString("nb-NO",{day:"numeric",month:"long"});}
-function ber(p){return(p.my_reactions||[]).indexOf("pray")>=0;}
-function antall(p){return((p.reactions||{}).pray||0)+(p.extra||0);}
-function emne(p){
-var hvem=p.anonymous&&p.author!=="Anonym"?p.author+" · anonymt":p.author,on=ber(p),n=antall(p),mer=coach&&p.extra!==undefined;
-return'<article><div class="hvem"><b>'+esc(hvem)+'</b><small>'+dag(p.created_at)+'</small></div><p class="txt">«'+esc(p.body)+'»</p><div class="rad">'+
-'<button type="button" class="be'+(on&&!mer?" on":"")+'" data-be="'+esc(p.id)+'">'+(on?(mer?"🙏 Legg til en som ber":"✓ Du ber for dette"):"🙏 Jeg ber for dette")+'</button>'+
-'<span class="ant">'+(n?n+" er med og ber":"")+'</span><a class="kom" data-nav href="forum.html?bonn=1&amp;p='+esc(p.id)+'" aria-label="Kommentarer">💬 '+(p.comment_count||"")+'</a></div>'+
-(p.mine?'<button type="button" class="fj" data-fj="'+esc(p.id)+'">Fjern bønneemnet</button>':"")+'</article>';
-}
-function tegn(){
-if(!posts){boks.hidden=true;return;}
-var l=posts.filter(function(p){return Date.now()-new Date(p.created_at).getTime()<UKER3;});
-boks.hidden=false;
-var bedt=harBedt();boks.classList.toggle("bedt",bedt);kryss.setAttribute("aria-pressed",String(bedt));
-sub.textContent=bedt?"Du har bedt i dag":!l.length?"«Bær byrdene for hverandre.»":l.length===1?"1 ønsker forbønn":l.length+" ønsker forbønn";
-liste.innerHTML=l.length?(alle?l:l.slice(0,2)).map(emne).join(""):'<div class="tom">Ingen bønneemner akkurat nå. Legg gjerne inn det du ønsker forbønn for.</div>';
-flere.hidden=l.length<=2;flere.textContent=alle?"Vis færre":"Vis alle "+l.length;
-}
-function husk(){try{if(posts)sessionStorage.setItem(LAGER,JSON.stringify({p:posts,c:coach}));else sessionStorage.removeItem(LAGER);}catch(e){}}
-function hent(){
-hentet=Date.now();
-rpc("tl_prayer_notify",{p_member_id:ME}).then(function(d){
-if(!d||!d.ok)return;
-if(!d.on){posts=null;husk();return tegn();}
-return Promise.all([rpc("tl_forum_prayers",{p_member_id:ME,p_before:null}),rpc("tl_forum_feed",{p_member_id:ME,p_before:null}).catch(function(){return null;})]).then(function(r){
-if(!r[0]||!r[0].ok)return;
-posts=r[0].posts||[];coach=!!(r[1]&&r[1].is_coach);husk();tegn();
-});
-}).catch(function(){});
-}
-function finn(id){for(var i=0;posts&&i<posts.length;i++)if(posts[i].id===id)return posts[i];}
-liste.addEventListener("click",function(e){
-var b=e.target.closest("[data-be]");
-if(b){
-var p=finn(b.dataset.be);if(!p)return;
-if(coach&&p.extra!==undefined&&ber(p)){
-p.extra++;tegn();husk();
-rpc("tl_prayer_extra_add",{p_member_id:ME,p_post_id:p.id,p_delta:1}).then(function(d){if(!d||!d.ok){p.extra--;tegn();}}).catch(function(){p.extra--;tegn();});
-return;
-}
-var r=p.reactions=p.reactions||{},mine=p.my_reactions=p.my_reactions||[],i=mine.indexOf("pray"),for_=r.pray||0;
-if(i>=0){mine.splice(i,1);r.pray=Math.max(0,for_-1);}else{mine.push("pray");r.pray=for_+1;}
-tegn();husk();
-rpc("tl_forum_react",{p_member_id:ME,p_post_id:p.id,p_emoji:"pray"}).then(function(res){if(res){r.pray=res.count;tegn();husk();}}).catch(hent);
-return;
-}
-var f=e.target.closest("[data-fj]");
-if(f){
-if(!f.dataset.sikker){f.dataset.sikker="1";f.textContent="Trykk en gang til for å fjerne";setTimeout(function(){delete f.dataset.sikker;f.textContent="Fjern bønneemnet";},4000);return;}
-f.disabled=true;
-rpc("tl_forum_hide",{p_member_id:ME,p_id:f.dataset.fj}).then(function(ok){if(ok){posts=posts.filter(function(p){return p.id!==f.dataset.fj;});husk();tegn();}}).catch(hent);
-}
-});
-flere.addEventListener("click",function(){alle=!alle;tegn();});
-try{var c=JSON.parse(sessionStorage.getItem(LAGER)||"null");if(c){posts=c.p;coach=c.c;tegn();}}catch(e){}
-hent();
-window.addEventListener("pageshow",function(e){if(e.persisted)hent();});
-document.addEventListener("visibilitychange",function(){if(document.hidden)return;tegn();if(Date.now()-hentet>60000)hent();});
-})();
-</script>
 <section class="tl-del" aria-labelledby="tlDelH"><div class="t"><h3 id="tlDelH">Del appen med en du er glad i</h3><div class="k"><button type="button" class="go" data-del-app><span class="ms">ios_share</span>Del appen</button><a data-nav href="del.html" aria-label="Vis QR-kode"><span class="ms">qr_code_2</span></a></div></div></section>
 <section class="tl-more"><h3>Mer for deg</h3><div class="tl-tiles"><a class="tl-tile" data-nav href="kurs.html" style="background-image:url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=70')"><span><b>Kurs</b><small>Små steg, sammen med Gud</small></span></a><a class="tl-tile" data-nav href="verd.html" style="background-image:url('bilder/m-76cfb4c270f9.jpg')"><span><b>Verd å vite</b><small>Artikler og kunnskap</small></span></a></div></section>
 <div style="height:84px"></div><script>
