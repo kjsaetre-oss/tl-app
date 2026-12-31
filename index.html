@@ -23854,10 +23854,10 @@ back.textContent="‹ Tilbake";
 back.addEventListener("click",onBack);
 sheet.appendChild(back);
 }
-function vkStoppede(wrap){
+function vkStoppede(wrap,velg){
 const key=x=>(x.name||x.title||"")+"|"+(x.time||"");
 const sett=new Set(data.items.filter(x=>x.type==="habit"&&!x.stoppedFromDate).map(key));
-const liste=data.items.filter(x=>x.type==="habit"&&!x.isBonus&&!x.isVirtualTask&&!x.isVirtualShared&&x.frequency!=="once"&&x.stoppedFromDate&&!sett.has(key(x))&&sett.add(key(x)));
+const liste=data.items.filter(x=>x.type==="habit"&&!x.isBonus&&!x.isVirtualTask&&!x.isVirtualShared&&x.frequency!=="once"&&x.stoppedFromDate&&!x.erstattet&&!sett.has(key(x))&&sett.add(key(x)));
 if(!liste.length)return;
 const box=document.createElement("div");box.id="vkStopped";box.style.marginTop="18px";
 const h=document.createElement("div");h.className="dpp-own-label";h.textContent="Stoppede vaner";box.appendChild(h);
@@ -23870,24 +23870,33 @@ left.appendChild(navn);
 if(item.time){const t=document.createElement("small");t.textContent=item.time;t.style.color="#6d746f";left.appendChild(t);}
 const b=document.createElement("button");b.type="button";b.textContent="Start igjen";b.dataset.start=item.id;
 b.style.cssText="flex:none;border:0;border-radius:999px;padding:10px 14px;background:#24503b;color:#fff;font:600 13px Inter,sans-serif;cursor:pointer";
-b.addEventListener("click",()=>{b.disabled=true;vkStartIgjen(item.id);});
+b.addEventListener("click",()=>velg(item));
 row.append(left,b);box.appendChild(row);
 });
 wrap.appendChild(box);
 }
-async function vkStartIgjen(id){
-const item=data.items.find(x=>x.id===id);if(!item||!item.stoppedFromDate)return;
-const prev=deepClone(data.items),skjult=new Set(item.deletedDates||[]),idag=toDateValue(new Date());
+function vkUkedager(x){
+if(x.frequency==="monthly")return"";
+const d=(x.days||[]).length?x.days:[getWeekdayKeyFromDate(parseDateValue(x.anchorDate||x.createdDate)||new Date())];
+return[...d].sort().join(",");
+}
+async function vkStartIgjen(gammel,valg){
+const item=data.items.find(x=>x.id===gammel.id);if(!item||!item.stoppedFromDate)return;
+if(item.frequency!==valg.frequency||vkUkedager(item)!==vkUkedager(valg)){
+item.erstattet=true;
+return quickSaveItem({...valg,type:"habit",createdDate:toDateValue(new Date()),endTime:"",duration:item.duration??null,
+deletedDates:[],stoppedFromDate:"",colorClass:item.colorClass||"",isBonus:false},"✅ Vanen er i gang igjen");
+}
+const skjult=new Set(item.deletedDates||[]),idag=toDateValue(new Date());
 const d=parseDateValue(item.stoppedFromDate);
 for(let n=0;d&&n<1500&&toDateValue(d)<idag;n++,d.setDate(d.getDate()+1)){
 const k=toDateValue(d);if(!(item.checks||{})[k])skjult.add(k);
 }
-item.deletedDates=[...skjult];
-item.stoppedFromDate="";
+Object.assign(item,{name:valg.name,title:"",time:valg.time,timeMode:valg.timeMode,deletedDates:[...skjult],stoppedFromDate:""});
 closeFavoriteWorkoutsModal();
-if(!(await save())){data.items=prev;return;}
 renderList();renderPlanList();renderHabitStats();
-showAdded("Vanen er i gang igjen");
+showProgressToast("✅ Vanen er i gang igjen");
+await save();
 }
 function openQuickSimple(kind){
 const titles={habit:"Ny vane",todo:"Ny to-do",event:"Ny kalenderavtale"};
@@ -23937,7 +23946,6 @@ wrap.innerHTML=`
       <div class="dpp-own-msg" aria-live="polite"></div>
       ${kind==="habit"?`<button type="button" class="dpp-quick-more" id="dppQuickToBonus">⭐ Bonusvane – noe ekstra du gjør noen dager ›</button>`:""}`;
 sheet.appendChild(wrap);
-if(kind==="habit")vkStoppede(wrap);
 quickBack(sheet);
 const toBonus=wrap.querySelector("#dppQuickToBonus");
 if(toBonus)toBonus.addEventListener("click",(e)=>{e.stopPropagation();openQuickBonus();});
@@ -23972,6 +23980,23 @@ sumEl.textContent=!freq?"":freq==="daily"?"Vanen kommer hver eneste dag."+from
 :!list.length?"Trykk på dagene vanen skal komme."
 :"Vanen kommer "+(freq==="pick"?"hver ":freq==="biweekly"?"annenhver ":"hver tredje ")+txt+"."+from;
 };
+let igjen=null,tidValgt=false;
+const trykkPaa=(q,v)=>wrap.querySelectorAll('[data-q="'+q+'"] .dpp-quick-chip').forEach(c=>c.classList.toggle("on",c.dataset.v===v));
+if(kind==="habit")vkStoppede(wrap,item=>{
+igjen=item;tidValgt=false;
+nameEl.value=item.name||item.title;
+days.clear();
+const u=vkUkedager(item).split(",").filter(Boolean);
+freq=item.frequency==="monthly"?"monthly":["biweekly","triweekly"].includes(item.frequency)?item.frequency:u.length===7?"daily":"pick";
+if(needsDays(freq))u.forEach(d=>days.add(d));
+timeMode=item.timeMode==="exact"?"":(item.timeMode||"");
+trykkPaa("freq",freq);trykkPaa("time",timeMode);paintDays();paintSum();
+if(daysRow)daysRow.hidden=!needsDays(freq);
+const once=wrap.querySelector('[data-q="freq"] [data-v="once"]');if(once)once.hidden=true;
+const del=wrap.querySelector("#dppQuickShare");if(del){del.checked=false;del.closest("label").hidden=true;}
+saveBtn.textContent="Start vanen igjen";msg.textContent="";
+nameEl.scrollIntoView({block:"center",behavior:"smooth"});
+});
 wrap.addEventListener("click",async(e)=>{
 const chip=e.target.closest(".dpp-quick-chip");
 if(chip){
@@ -23980,7 +24005,7 @@ chip.parentNode.querySelectorAll(".dpp-quick-chip").forEach(c=>c.classList.toggl
 if(chip.parentNode.dataset.q==="freq"){freq=chip.dataset.v;if(daysRow)daysRow.hidden=!needsDays(freq);msg.textContent="";}
 else if(chip.parentNode.dataset.q==="repeat"){repeat=chip.dataset.v;msg.textContent="";}
 else if(chip.parentNode.dataset.q==="day"){dayMode=chip.dataset.v;if(dateEl){dateEl.hidden=dayMode!=="pick";if(dayMode==="pick")dateEl.focus();}paintSave();}
-else timeMode=chip.dataset.v;
+else{timeMode=chip.dataset.v;tidValgt=true;}
 return;
 }
 const wd=e.target.closest("[data-day]");
@@ -23989,6 +24014,15 @@ if(!e.target.closest("#dppQuickSave"))return;
 const name=nameEl.value.trim();
 if(!name){msg.textContent="Skriv hva det gjelder først.";nameEl.focus();return;}
 if(kind==="habit"&&!freq){msg.textContent="Velg hvor ofte først.";return;}
+if(igjen){
+if(needsDays(freq)&&!days.size){msg.textContent="Velg minst én dag.";return;}
+const alle=QUICK_WEEKDAYS.map(([d])=>d);
+saveBtn.disabled=true;
+await vkStartIgjen(igjen,{name,frequency:["biweekly","triweekly","monthly"].includes(freq)?freq:"weekly",
+days:freq==="daily"?alle:needsDays(freq)?alle.filter(d=>days.has(d)):[],anchorDate:quickDayValue(),date:"",
+time:tidValgt?resolveTime(timeMode,""):(igjen.time||""),timeMode:tidValgt?timeMode:(igjen.timeMode||"")});
+return;
+}
 const day=(kind==="todo"||kind==="event")?chosenDay():quickDayValue();
 const shareBox=wrap.querySelector("#dppQuickShare");
 if(shareBox&&shareBox.checked&&vkPartner){
