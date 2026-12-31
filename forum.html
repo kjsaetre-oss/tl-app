@@ -1091,7 +1091,7 @@ feedEl.innerHTML=S.roomPosts.map(card).join("")||'<div class="fx-empty"><b>Ingen
 return;
 }
 var posts=(S.filter==="bonn"&&S.prayers?S.prayers:S.posts.filter(function(p){return p.kind===S.filter;})).filter(fersk);
-var hero='<section class="fx-phero"><h2>Bønneringen</h2><p>«Bær byrdene for hverandre.»</p><small>Galaterne 6,2</small>'+bell()+(S.notify?'<em>Du er med. Bønneringen ligger også på Hjem.</em>':'')+'</section>';
+var hero='<section class="fx-phero"><h2>Bønneringen</h2><p>«Bær byrdene for hverandre.»</p><small>Galaterne 6,2</small>'+bell()+(S.notify?'<em>Du er med.</em>':'')+'</section>';
 var html=(S.filter==="bonn"?hero:"")+posts.map(card).join("");
 if(!posts.length)html+='<div class="fx-empty"><b>'+(S.filter==="bonn"?"Ingen bønneemner ennå 🌿":"Hva er du takknemlig for? 🌿")+'</b>'+(S.filter==="bonn"?"Legg inn det du ønsker forbønn for.":"Del en takk, stor eller liten.")+'</div>';
 if(S.filter==="bonn"&&S.morePrayers)html+='<button class="fx-more" style="text-align:center;padding:10px" id="fxOlderP">Vis eldre bønneemner</button>';
