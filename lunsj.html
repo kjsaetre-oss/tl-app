@@ -108,6 +108,7 @@ var fresh=F.call(this,u,o).then(function(r){
 if(r.ok)r.clone().text().then(function(t){try{if(t.length<900000)localStorage.setItem(key,t);}catch(e){}});
 return r;
 });
+if(/tl_recipes/.test(url))return fresh.then(function(r){return r.ok||!c?r:new Response(c,{status:200,headers:{"Content-Type":"application/json"}});},function(e){if(c)return new Response(c,{status:200,headers:{"Content-Type":"application/json"}});throw e;});
 if(c){fresh.catch(function(){});return Promise.resolve(new Response(c,{status:200,headers:{"Content-Type":"application/json"}}));}
 return fresh;
 }

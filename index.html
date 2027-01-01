@@ -49,6 +49,7 @@ var fresh=F.call(this,u,o).then(function(r){
 if(r.ok)r.clone().text().then(function(t){try{if(t.length<900000)localStorage.setItem(key,t);}catch(e){}});
 return r;
 });
+if(/tl_recipes/.test(url))return fresh.then(function(r){return r.ok||!c?r:new Response(c,{status:200,headers:{"Content-Type":"application/json"}});},function(e){if(c)return new Response(c,{status:200,headers:{"Content-Type":"application/json"}});throw e;});
 if(c){fresh.catch(function(){});return Promise.resolve(new Response(c,{status:200,headers:{"Content-Type":"application/json"}}));}
 return fresh;
 }
@@ -18704,7 +18705,6 @@ function vkLibStamp(key){try{localStorage.setItem(key+"_t",String(Date.now()));}
 function loadSharedRecipes(apply){
 let hasCache=false;
 try{const cached=JSON.parse(localStorage.getItem(RECIPE_CACHE_KEY)||"null");if(Array.isArray(cached)){apply(cached);hasCache=true;}}catch(e){}
-if(hasCache&&vkLibFresh(RECIPE_CACHE_KEY))return;
 setTimeout(()=>fetch(SUPABASE_URL+"/rest/v1/tl_recipes?select=id,kind,title,focus,protein,servings,image,ingredients,steps,active&order=created_at",{
 headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY}
 })
