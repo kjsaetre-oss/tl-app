@@ -10354,7 +10354,9 @@ if(k==="pustlukk"||k==="pustferdig"){clearInterval(fkBreath);fkRoot().querySelec
 if(k==="ferdig"){
 const item=fkItem(fkN);if(!item)return;
 b.disabled=true;clearTimeout(fkTimer);await fkFlush(fkTask);
+const varGjort=fkN<=fkDone(t).length;
 await toggleTaskDayDone(item,ev);if(fkRoot().classList.contains("show"))keep();
+if(!varGjort)setTimeout(()=>{const t2=(data.assignedTasks||[]).find(x=>x&&x.id===fkTask);if(t2&&fkRoot().classList.contains("show")&&fkN<=fkDone(t2).length)fkClose();},1200);
 }
 }
 async function vkEndCourse(item){
@@ -21091,6 +21093,7 @@ try{await hgRpc("tl_himmelglimt_save",{p_member_id:m.id,p_id:q.id,p_date:q.date,
 }else hgFlush().then(()=>{if(hgQueue().length)setTimeout(hgFlush,5000);});
 const item=data.items.find(x=>x.id==="praksis-himmelglimt");
 if(!old&&item&&toDateValue(viewedDate)===q.date&&!isItemDoneOnDate(item,viewedDate))await toggleForDate(item.id);
+if(!old&&item&&activePraksisItem)tlLukkEtterAvhuking(activePraksisItem.id);
 }
 async function hgDelete(id){
 const m=getMovementMember(),g=hgList.find(x=>x.id===id);
@@ -21132,6 +21135,12 @@ activePraksisItem=item;
 renderPraksisModal();
 praksisModalRefs.modal.classList.add("show");
 praksisModalRefs.modal.setAttribute("aria-hidden","false");
+}
+function tlLukkEtterAvhuking(id){
+setTimeout(()=>{
+const m=praksisModalRefs.modal;
+if(m&&m.classList.contains("show")&&activePraksisItem&&activePraksisItem.id===id)closePraksisModal();
+},1200);
 }
 function closePraksisModal(){
 if(!praksisModalRefs.modal)return;
@@ -21217,6 +21226,7 @@ const pid=activePraksisItem.id;
 await toggleForDate(pid);
 activePraksisItem=data.items.find(p=>p.id===pid)||activePraksisItem;
 renderPraksisModal();
+if(isItemDoneOnDate(activePraksisItem,viewedDate))tlLukkEtterAvhuking(pid);
 });
 }
 const WEEKDAY_SHORT={mon:"Man",tue:"Tir",wed:"Ons",thu:"Tor",fri:"Fre",sat:"Lør",sun:"Søn"};
