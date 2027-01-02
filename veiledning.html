@@ -802,6 +802,8 @@ transform: translateX(100%); transition: transform .24s cubic-bezier(.2,.8,.2,1)
 .tl-velg[hidden] { display:none; }
 .tl-velg .ark { width:100%; max-width:520px; box-sizing:border-box; background:#fff; border-radius:28px 28px 0 0; padding:26px 20px calc(18px + env(safe-area-inset-bottom)); text-align:center; }
 .tl-velg b { display:block; font:400 24px/1.2 "DM Serif Display", serif; color:#1c2a22; }
+.tl-velg .ark[hidden], .tl-velg .tl-pk-btn[hidden] { display:none; }
+.tl-velg .ok { display:block; font-size:54px; color:#1f4d38; margin-bottom:8px; }
 .tl-velg small { display:block; margin-top:8px; font:800 13.5px/1.4 Inter, sans-serif; color:#1f4d38; }
 .tl-velg p { margin:10px 0 18px; font:500 14.5px/1.5 Inter, sans-serif; color:#5a5560; }
 .tl-velg .tl-pk-btn { width:100%; box-sizing:border-box; border:0; margin-bottom:10px; cursor:pointer; }
@@ -836,16 +838,33 @@ if(!window.TL_TP_OK){document.body.classList.add("tp-missing");location.replace(
 <a class="tl-fab-top" data-nav href="min-side.html" aria-label="Tilbake"><span class="ms">arrow_back</span></a>
 <div class="tl-app">
 <section class="tl-hero small" style="background-image:url('bilder/m-4855a0b8a739.png')"><h1>1-til-1-veiledning</h1></section><div class="tl-page"><p>Noen ganger trenger du mer enn en app. I 1-til-1-veiledning ser vi på hele livet ditt sammen – troen, helsen, maten og hverdagen – og lager en plan som passer akkurat deg.</p><div class="tl-gratis"><span class="merke">GRATIS</span><b>15 minutters kartleggingssamtale</b><p>Vi tar en prat om hvor du står og hva du ønsker. Helt uforpliktende.</p><a class="tl-pk-btn tl-book" href="#chat" data-tekst="Hei! Jeg ønsker en gratis veiledning.">Book gratis samtale</a></div><h3>Slik foregår det</h3><ol class="tl-steg"><li><span><b>Gratis samtale</b>15 minutter for å bli kjent. Du binder deg ikke til noe.</span></li><li><span><b>Mål og retning</b>Vi ser på helse, mat, trening og hverdag, og setter mål du har lyst til å nå.</span></li><li><span><b>Din plan i appen</b>Trening, måltider, vaner og oppgaver, laget for deg.</span></li><li><span><b>Oppfølging underveis</b>Faste samtaler, meldinger i appen og justeringer når livet endrer seg.</span></li></ol><h3>Velg din oppfølging</h3><div class="tl-pk"><b>Månedlig veiledning</b><div class="pr"><strong>990 kr</strong> i måneden</div><div class="valg"><div><strong>30 min</strong><small>én gang i måneden</small></div></div><ul><li><span class="ms">check_circle</span>Personlig samtale hver måned</li><li><span class="ms">check_circle</span>Din egen plan i appen</li><li><span class="ms">check_circle</span>Oppfølging i appen</li></ul><a class="tl-pk-btn lys tl-kjop" href="https://buy.stripe.com/bJe6oI1azfoedhJ77L8AE01" data-pakke="Månedlig veiledning – 990 kr i måneden" target="_blank" rel="noopener">Velg månedlig</a></div><div class="tl-pk topp"><span class="merke">Tettest oppfølging</span><b>Ukentlig veiledning</b><div class="pr"><strong>1 990 kr</strong> i måneden</div><div class="valg"><div><strong>15 min</strong><small>hver uke</small></div><em>eller</em><div><strong>30 min</strong><small>annenhver uke</small></div></div><ul><li><span class="ms">check_circle</span>Du velger samtaleformen som passer deg</li><li><span class="ms">check_circle</span>Din egen plan i appen</li><li><span class="ms">check_circle</span>Tett oppfølging i appen</li></ul><a class="tl-pk-btn tl-kjop" href="https://buy.stripe.com/eVq14o4mL8ZQa5x8bP8AE02" data-pakke="Ukentlig veiledning – 1 990 kr i måneden" target="_blank" rel="noopener">Velg ukentlig</a></div><div class="tl-par"><span class="merke">FOR PAR</span><b>Veiledning for par</b><div class="pris">Samme pris for dere to: 990 eller 1 990 kr i måneden</div><p>Det er ofte mer effektivt å ta veiledningen sammen. Dere får de samme samtalene, drar i samme retning, og det er lettere å holde på gode vaner når begge er med – ved middagsbordet, på tur og i hverdagen ellers.</p><p>Velg pakken over, og send meg en melding om at dere er to.</p><a class="tl-pk-btn tl-book" href="#chat" data-tekst="Hei! Vi er to og ønsker en gratis veiledning for par.">Book gratis samtale for to</a></div><p class="tl-small">Usikker på hva som passer? <a class="tl-book" href="#chat" data-tekst="Hei! Jeg ønsker en gratis veiledning.">Book en gratis samtale på 15 minutter.</a></p><p class="tl-small">Veiledningen er coaching, ikke behandling. Har du alvorlige helseplager, er fastlegen rett sted å starte.</p></div><div class="tl-velg" id="tlVelg" hidden role="dialog" aria-modal="true" aria-labelledby="tlVelgT">
-  <div class="ark"><b id="tlVelgT">Vil du ha en gratis veiledning først?</b><small id="tlVelgP"></small>
+  <div class="ark" id="tlVelgArk"><b id="tlVelgT">Vil du ha en gratis veiledning først?</b><small id="tlVelgP"></small>
   <p>15 minutter, helt uforpliktende. Så finner vi ut hva som passer, før du betaler noe.</p>
   <button type="button" class="tl-pk-btn" id="tlVelgSamtale">Jeg ønsker en gratis veiledning</button>
   <a class="tl-pk-btn lys" id="tlVelgBetal" target="_blank" rel="noopener">Nei, gå til betaling</a>
-  <button type="button" class="avbryt" id="tlVelgLukk">Avbryt</button></div></div>
+  <button type="button" class="avbryt" id="tlVelgLukk">Avbryt</button></div>
+  <div class="ark" id="tlVelgOk" hidden><span class="ms ok">check_circle</span><b id="tlOkT">Sender …</b><p id="tlOkP"></p>
+  <button type="button" class="tl-pk-btn" id="tlOkChat">Åpne chatten</button><button type="button" class="avbryt" id="tlOkLukk">Lukk</button></div></div>
 <script>
 (function(){
 var v=document.getElementById("tlVelg");
+function $(id){return document.getElementById(id);}
 function lukk(){v.hidden=true;document.documentElement.style.overflow="";}
+function vis(ok){v.hidden=false;$("tlVelgArk").hidden=ok;$("tlVelgOk").hidden=!ok;document.documentElement.style.overflow="hidden";}
 function samtale(tekst){
+var m=window.MVT_memberData||{},coach=false;
+try{coach=!!(JSON.parse(localStorage.getItem("tl_coach_link_v1")||"null")||{}).is_coach;}catch(e){}
+$("tlOkT").textContent="Sender …";$("tlOkP").textContent="";$("tlOkChat").hidden=true;vis(true);
+if(coach){$("tlOkT").textContent="Slik ser kunden det";$("tlOkP").textContent="Du er logget inn som coach, så ingenting blir sendt. En kunde får sendt: «"+tekst+"»";return;}
+var cid="veil"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+fetch("https://cpqbdorxilssxylkqdkt.supabase.co/rest/v1/rpc/tl_chat_send",{method:"POST",headers:{apikey:"sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd",Authorization:"Bearer sb_publishable_37LxJJHdYNa8HpqDOVKpVw_0fJlfDmd","Content-Type":"application/json"},
+body:JSON.stringify({p_member_id:m.id,p_member_name:m.name||"",p_text:tekst,p_client_id:cid})})
+.then(function(r){
+if(!r.ok)throw new Error(r.status);
+$("tlOkT").textContent="Sendt til Kjetil";$("tlOkP").textContent="Jeg svarer deg i chatten så snart jeg kan, så avtaler vi tidspunkt.";$("tlOkChat").hidden=false;
+}).catch(function(){lukk();chatSend(tekst);});
+}
+function chatSend(tekst){
 lukk();if(window.ptOpenChat)window.ptOpenChat();
 var n=0,t=setInterval(function(){
 var f=document.querySelector(".ptc-in");
@@ -860,12 +879,13 @@ e.preventDefault();e.stopPropagation();
 v.dataset.pakke=k.dataset.pakke;
 document.getElementById("tlVelgP").textContent=k.dataset.pakke;
 document.getElementById("tlVelgBetal").href=k.href;
-v.hidden=false;document.documentElement.style.overflow="hidden";
+vis(false);
 },true);
 document.getElementById("tlVelgSamtale").onclick=function(){samtale("Hei! Jeg ønsker en gratis veiledning ("+v.dataset.pakke+").");};
 document.addEventListener("click",function(e){var b=e.target.closest(".tl-book");if(!b)return;e.preventDefault();e.stopPropagation();samtale(b.dataset.tekst);},true);
 document.getElementById("tlVelgBetal").addEventListener("click",function(){setTimeout(lukk,100);});
-document.getElementById("tlVelgLukk").onclick=lukk;
+$("tlVelgLukk").onclick=lukk;$("tlOkLukk").onclick=lukk;
+$("tlOkChat").onclick=function(){lukk();if(window.ptOpenChat)window.ptOpenChat();};
 v.addEventListener("click",function(e){if(e.target===v)lukk();});
 })();
 </script>
