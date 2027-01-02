@@ -760,14 +760,41 @@ transform: translateX(100%); transition: transform .24s cubic-bezier(.2,.8,.2,1)
 #dppCoachConv.tl-full.tl-dark .dpp-inbox-done { background: #16231e !important; color: #9fd9bb !important; border-color: #22332b !important; }
 </style>
 <style>
-.tl-pk { background:#fff; border-radius:18px; padding:18px 18px 16px; margin:12px 0; box-shadow:0 8px 22px -18px rgba(29,24,34,.5); }
-.tl-pk b { display:block; font:400 22px/1.2 "DM Serif Display", serif; color:#1d1822; }
-.tl-pk .pr { font:700 15px/1.4 Inter, sans-serif; color:#2f5d46; margin:4px 0 6px; }
-.tl-pk p { margin:0 0 12px; }
-.tl-btn { display:inline-block; border:0; border-radius:999px; background:#2f5d46; color:#fff; padding:11px 20px; font:600 15px/1 Inter, sans-serif; text-decoration:none; cursor:pointer; }
-.tl-btn.ghost { background:#e8efe9; color:#2f5d46; }
-.tl-steps { padding-left:20px; } .tl-steps li { margin:0 0 10px; }
-.tl-small { font-size:13px; color:#6b6470; }
+.tl-hero.small { min-height:230px !important; padding-top:calc(env(safe-area-inset-top) + 20px) !important; padding-bottom:16px !important; align-content:end !important; background-color:#19161d; background-size:auto 100% !important; background-position:center bottom !important; background-repeat:no-repeat !important; }
+.tl-page h3 { text-align:center; margin-top:34px; }
+.tl-gratis { position:relative; margin:-6px 0 8px; padding:24px 20px 20px; border-radius:24px; text-align:center; background:linear-gradient(160deg,#fff9ea,#fbefd0); border:1.5px solid #e3bd6a; box-shadow:0 18px 38px -26px rgba(120,86,16,.6); }
+.tl-gratis .merke { display:inline-block; background:#1f4d38; color:#f4d693; font:800 11px/1 Inter, sans-serif; letter-spacing:.12em; border-radius:999px; padding:8px 13px; }
+.tl-gratis b { display:block; margin:12px 0 6px; font:400 25px/1.2 "DM Serif Display", serif; color:#1c2a22; }
+.tl-gratis p { margin:0 0 16px; font:500 14.5px/1.5 Inter, sans-serif; color:#5a5138; }
+.tl-steg { list-style:none; margin:0; padding:0; counter-reset:s; }
+.tl-steg li { counter-increment:s; display:flex; gap:14px; align-items:flex-start; background:#fff; border-radius:18px; padding:15px 16px; margin:10px 0; font:500 14.5px/1.5 Inter, sans-serif; color:#4a4650; box-shadow:0 10px 26px -22px rgba(29,24,34,.6); }
+.tl-steg li::before { content:counter(s); flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:#1f4d38; color:#f4d693; font:800 14px Inter, sans-serif; }
+.tl-steg b { display:block; color:#1c2a22; font-weight:800; }
+.tl-pk { background:#fff; border-radius:26px; padding:24px 20px 20px; margin:16px 0; text-align:center; box-shadow:0 18px 40px -28px rgba(29,24,34,.6); }
+.tl-pk .merke { display:inline-block; background:#e3bd6a; color:#2c2006; font:800 11px/1 Inter, sans-serif; letter-spacing:.06em; border-radius:999px; padding:8px 13px; margin-bottom:12px; }
+.tl-pk b { display:block; font:400 25px/1.2 "DM Serif Display", serif; color:#1c2a22; }
+.tl-pk .pr { font:500 13.5px/1.4 Inter, sans-serif; color:#6d6a60; margin:8px 0 16px; }
+.tl-pk .pr strong { display:block; font:800 42px/1.05 Inter, sans-serif; color:#1f4d38; letter-spacing:-.03em; }
+.tl-pk .valg { display:flex; align-items:stretch; margin-bottom:18px; }
+.tl-pk .valg div { flex:1; background:#f6f1e7; border-radius:18px; padding:16px 6px; }
+.tl-pk .valg strong { display:block; font:800 24px/1.1 Inter, sans-serif; color:#1c2a22; }
+.tl-pk .valg small { display:block; margin-top:4px; font:600 12.5px/1.3 Inter, sans-serif; color:#6d6a60; }
+.tl-pk .valg em { flex:none; align-self:center; z-index:1; width:38px; height:38px; margin:0 -9px; border-radius:50%; display:grid; place-items:center; background:#1f4d38; color:#fff; border:3px solid #fff; font:800 11.5px Inter, sans-serif; font-style:normal; }
+.tl-pk ul { list-style:none; margin:0 0 18px; padding:0; text-align:left; }
+.tl-pk li { display:flex; gap:10px; align-items:flex-start; margin:0 0 9px; font:500 14.5px/1.4 Inter, sans-serif; color:#2a2530; }
+.tl-pk li .ms { font-size:20px; color:#1f4d38; flex:none; }
+.tl-pk.topp { background:linear-gradient(165deg,#26603f,#173a2a); color:#fff; box-shadow:0 22px 44px -24px rgba(23,58,42,.85); }
+.tl-pk.topp b { color:#fff; }
+.tl-pk.topp .pr { color:#cfe0d6; } .tl-pk.topp .pr strong { color:#f4d693; }
+.tl-pk.topp .valg div { background:rgba(255,255,255,.12); }
+.tl-pk.topp .valg strong { color:#fff; } .tl-pk.topp .valg small { color:#cfe0d6; }
+.tl-pk.topp .valg em { background:#e3bd6a; color:#2c2006; border-color:#1f4d38; }
+.tl-pk.topp li { color:#fff; } .tl-pk.topp li .ms { color:#f4d693; }
+.tl-pk-btn { display:block; text-align:center; border-radius:999px; background:#1f4d38; color:#fff !important; padding:15px 20px; font:800 15.5px/1.2 Inter, sans-serif; text-decoration:none; }
+.tl-pk-btn.lys { background:transparent; border:1.5px solid #1f4d38; color:#1f4d38 !important; }
+.tl-pk.topp .tl-pk-btn { background:#e3bd6a; color:#2c2006 !important; }
+.tl-small { font-size:13px; color:#6b6470; text-align:center; }
+.tl-small a { color:#1f4d38; font-weight:700; }
 </style>
 <!-- tl-zoom-av: ingen zoom i appen (2026-12-16) -->
 <style id="tl-zoom-av">
@@ -794,7 +821,7 @@ if(!window.TL_TP_OK){document.body.classList.add("tp-missing");location.replace(
 </script>
 <a class="tl-fab-top" data-nav href="min-side.html" aria-label="Tilbake"><span class="ms">arrow_back</span></a>
 <div class="tl-app">
-<section class="tl-hero small" style="background-image:url('bilder/m-4855a0b8a739.png')"><h1>1-til-1-veiledning</h1></section><div class="tl-page"><p>Noen ganger trenger du mer enn en app. I 1-til-1-veiledning ser vi på hele livet ditt sammen – troen, helsen, maten og hverdagen – og lager en plan som passer akkurat deg.</p><p><a class="tl-btn ghost" href="#chat" onclick="event.preventDefault(); window.ptOpenChat && window.ptOpenChat();">Book en uforpliktende samtale</a></p><h3>Slik foregår det</h3><ol class="tl-steps"><li><b>Uforpliktende samtale.</b> Vi tar en prat om hvor du står og hva du ønsker. Du binder deg ikke til noe.</li><li><b>Kartlegging og mål.</b> Vi ser på helse, mat, trening og hverdag, og setter mål du har lyst til å nå.</li><li><b>Din plan i appen.</b> Trening, måltider, vaner og oppgaver legges rett inn i appen – laget for deg.</li><li><b>Oppfølging underveis.</b> Faste samtaler, meldinger i appen og justeringer når livet endrer seg.</li></ol><h3>Oppfølging</h3><div class="tl-pk"><b>Ukentlig veiledning</b><div class="pr">2000 kr i måneden</div><p>Samtale hver uke, din egen plan i appen og tett oppfølging med meldinger underveis.</p><a class="tl-btn" href="https://buy.stripe.com/7sY00k6uT1xodhJ1Nr8AE00" target="_blank" rel="noopener">Velg ukentlig veiledning</a></div><p class="tl-small">Har du fått en rabattkode fra Kjetil, skriver du den inn når du betaler.</p><p class="tl-small">Veiledningen er coaching, ikke behandling. Har du alvorlige helseplager, er fastlegen rett sted å starte.</p></div>
+<section class="tl-hero small" style="background-image:url('bilder/m-4855a0b8a739.png')"><h1>1-til-1-veiledning</h1></section><div class="tl-page"><p>Noen ganger trenger du mer enn en app. I 1-til-1-veiledning ser vi på hele livet ditt sammen – troen, helsen, maten og hverdagen – og lager en plan som passer akkurat deg.</p><div class="tl-gratis"><span class="merke">GRATIS</span><b>15 minutters kartleggingssamtale</b><p>Vi tar en prat om hvor du står og hva du ønsker. Helt uforpliktende.</p><a class="tl-pk-btn" href="#chat" onclick="event.preventDefault(); window.ptOpenChat && window.ptOpenChat();">Book gratis samtale</a></div><h3>Slik foregår det</h3><ol class="tl-steg"><li><span><b>Gratis samtale</b>15 minutter for å bli kjent. Du binder deg ikke til noe.</span></li><li><span><b>Mål og retning</b>Vi ser på helse, mat, trening og hverdag, og setter mål du har lyst til å nå.</span></li><li><span><b>Din plan i appen</b>Trening, måltider, vaner og oppgaver, laget for deg.</span></li><li><span><b>Oppfølging underveis</b>Faste samtaler, meldinger i appen og justeringer når livet endrer seg.</span></li></ol><h3>Velg din oppfølging</h3><div class="tl-pk"><b>Månedlig veiledning</b><div class="pr"><strong>990 kr</strong> i måneden</div><div class="valg"><div><strong>30 min</strong><small>én gang i måneden</small></div></div><ul><li><span class="ms">check_circle</span>Personlig samtale hver måned</li><li><span class="ms">check_circle</span>Din egen plan i appen</li><li><span class="ms">check_circle</span>Oppfølging i appen</li></ul><a class="tl-pk-btn lys" href="#chat" onclick="event.preventDefault(); window.ptOpenChat && window.ptOpenChat();">Velg månedlig</a></div><div class="tl-pk topp"><span class="merke">Tettest oppfølging</span><b>Ukentlig veiledning</b><div class="pr"><strong>1 990 kr</strong> i måneden</div><div class="valg"><div><strong>15 min</strong><small>hver uke</small></div><em>eller</em><div><strong>30 min</strong><small>annenhver uke</small></div></div><ul><li><span class="ms">check_circle</span>Du velger samtaleformen som passer deg</li><li><span class="ms">check_circle</span>Din egen plan i appen</li><li><span class="ms">check_circle</span>Tett oppfølging i appen</li></ul><a class="tl-pk-btn" href="#chat" onclick="event.preventDefault(); window.ptOpenChat && window.ptOpenChat();">Velg ukentlig</a></div><p class="tl-small">Usikker på hva som passer? <a href="#chat" onclick="event.preventDefault(); window.ptOpenChat && window.ptOpenChat();">Book en gratis samtale på 15 minutter.</a></p><p class="tl-small">Veiledningen er coaching, ikke behandling. Har du alvorlige helseplager, er fastlegen rett sted å starte.</p></div>
 </div>
 <nav class="tl-nav" aria-label="Meny"><a href="index.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hjem</a><a href="helse.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg>Min Helse</a><a href="forum.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Fellesskap</a><a href="om-oss.html" data-nav class=""><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v4h1"/></svg>Om oss</a><a href="min-side.html" data-nav class="on"><svg class="tl-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Min side</a></nav>
 <script>
