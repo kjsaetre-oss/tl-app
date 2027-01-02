@@ -818,6 +818,7 @@ background:#14261d; text-shadow:0 1px 12px rgba(10,20,14,.55); }
 .fx-phero em { display:block; margin-top:10px; font-style:normal; font-size:12.5px; color:#e8c47a; }
 .fx-pray { position:relative; background:linear-gradient(180deg,#fffdf8,#fbf5e9); border:1px solid #efe3c8; box-shadow:0 1px 2px rgba(80,60,20,.05),0 16px 34px -22px rgba(80,60,20,.35); }
 .fx-pray::before { content:""; position:absolute; left:28px; right:28px; top:-1px; height:3px; border-radius:0 0 3px 3px; background:linear-gradient(90deg,transparent,#d5ab5c,transparent); }
+.fx-hvem { margin:8px 2px 0; font:600 12.5px/1.45 Inter, sans-serif; color:#1f4d38; }
 .fx-pray .fx-tag { background:#f3e8cf; color:#7a5a17; }
 .fx-pray p.txt { margin:16px 2px 18px; font:400 21px/1.42 "DM Serif Display",Georgia,serif; color:#1d2b23; }
 .fx-pray .fx-av.anon { background:linear-gradient(140deg,#2f6049,#17352a); color:#e8c47a; }
@@ -1011,7 +1012,7 @@ if(p.kind==="bonn"){
 var on=(p.my_reactions||[]).indexOf("pray")>=0;
 return'<article class="fx-card fx-pray" data-k="bonn" id="p-'+p.id+'">'+head(p)+'<p class="txt">«'+esc(p.body)+'»</p>'+
 '<button class="fx-pbtn'+(on&&!coachMore(p)?' on':'')+'" data-pray="'+p.id+'">'+prayLabel(p)+'</button>'+
-'<div class="fx-acts"><span class="fx-pcount" id="pc-'+p.id+'">'+prayText(prayN(p))+'</span>'+(coachMore(p)?'<button class="fx-more" data-undo="'+p.id+'"'+(on||p.extra?'':' hidden')+'>Angre ett</button>':'')+cmBtn(p)+'</div>'+(p.course_id?"":fjern(p))+comments(p)+'</article>';
+'<div class="fx-acts"><span class="fx-pcount" id="pc-'+p.id+'">'+prayText(prayN(p))+'</span>'+(coachMore(p)?'<button class="fx-more" data-undo="'+p.id+'"'+(on||p.extra?'':' hidden')+'>Angre ett</button>':'')+cmBtn(p)+'</div>'+hvemBer(p)+(p.course_id?"":fjern(p))+comments(p)+'</article>';
 }
 if(p.kind==="mat"&&p.image){
 return'<article class="fx-card fx-food" data-k="mat" id="p-'+p.id+'"><div class="img"><img src="'+p.image+'" alt="" loading="lazy">'+head(p).replace('<span class="fx-tag">'+TAG.mat+'</span>','')+'</div>'+
@@ -1072,6 +1073,9 @@ return'<button class="fx-bell'+(on?" on":"")+'" id="fxBell" aria-pressed="'+on+'
 function prayText(n){return n?n+" er med og ber":"Bli den første som ber";}
 function prayN(p){return((p.reactions||{}).pray||0)+(p.extra||0);}
 function coachMore(p){return S.isCoach&&p.extra!==undefined;}
+var NAVN={};
+function hvemBer(p){var n=NAVN[p.id];return S.isCoach&&n&&n.length?'<div class="fx-hvem">Ber: '+n.map(esc).join(", ")+'</div>':"";}
+function hentNavn(){if(S.isCoach)rpc("tl_prayer_names",{p_member_id:ME}).then(function(d){if(d){NAVN=d;render();}}).catch(function(){});}
 function prayLabel(p){var on=(p.my_reactions||[]).indexOf("pray")>=0;return on?(coachMore(p)?"🙏 Legg til en som ber":"✓ Du ber for dette"):"🙏 Jeg ber for dette";}
 function paintPray(id){
 var p=find(id),el=$("p-"+id);if(!p||!el)return;
@@ -1118,7 +1122,7 @@ return rpc("tl_forum_feed",{p_member_id:ME,p_before:before}).then(function(d){
 if(d&&d.closed){closed();return;}
 if(!d||!d.ok){soon();return;}
 $("fxCompose").hidden=false;
-S.isCoach=!!d.is_coach;S.me=d.me||"";S.question=d.question;
+S.isCoach=!!d.is_coach;S.me=d.me||"";S.question=d.question;hentNavn();
 S.posts=older?S.posts.concat(d.posts||[]):(d.posts||[]);
 S.more=(d.posts||[]).length>=25;
 if(!older){S.prayers=null;loadPrayers();loadNotify();}else if(S.prayers)same(S.prayers);

@@ -2179,6 +2179,7 @@ setTimeout(function(){i.scrollIntoView({block:"center"});i.focus();},600);
 .br .ant { flex:1; font-size:12.5px; font-weight:600; color:#7a5a17; }
 .br .kom { min-height:40px; display:inline-flex; align-items:center; padding:0 6px; color:#7a7480; font-size:13px; font-weight:600; text-decoration:none; }
 .br .fj { display:block; margin:8px 0 0; min-height:34px; border:0; background:none; padding:0; color:#a23a22; font:600 12.5px Inter; text-decoration:underline; cursor:pointer; }
+.br .hvemb { margin:7px 0 0; font:600 12.5px/1.45 Inter, sans-serif; color:#1f4d38; }
 .br .tom { padding:18px 20px; font-size:14px; color:#6b6253; }
 .br-bunn { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 18px 8px; }
 .br-bunn a, .br-flere { min-height:44px; display:inline-flex; align-items:center; border:0; background:none; padding:0; color:#1d4332; font:700 14px Inter; text-decoration:none; cursor:pointer; }
@@ -2219,11 +2220,13 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function dag(t){var d=new Date(t),n=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return n<=0?"i dag":n===1?"i går":n<7?n+" dager siden":d.toLocaleDateString("nb-NO",{day:"numeric",month:"long"});}
 function ber(p){return(p.my_reactions||[]).indexOf("pray")>=0;}
 function antall(p){return((p.reactions||{}).pray||0)+(p.extra||0);}
+var NAVN={};
+function hvemBer(p){var n=NAVN[p.id];return coach&&n&&n.length?'<div class="hvemb">Ber: '+n.map(esc).join(", ")+'</div>':"";}
 function emne(p){
 var hvem=p.anonymous&&p.author!=="Anonym"?p.author+" · anonymt":p.author,on=ber(p),n=antall(p),mer=coach&&p.extra!==undefined;
 return'<article><div class="hvem"><b>'+esc(hvem)+'</b><small>'+dag(p.created_at)+'</small></div><p class="txt">«'+esc(p.body)+'»</p><div class="rad">'+
 '<button type="button" class="be'+(on&&!mer?" on":"")+'" data-be="'+esc(p.id)+'">'+(on?(mer?"🙏 Legg til en som ber":"✓ Du ber for dette"):"🙏 Jeg ber for dette")+'</button>'+
-'<span class="ant">'+(n?n+" er med og ber":"")+'</span><a class="kom" data-nav href="forum.html?bonn=1&amp;p='+esc(p.id)+'" aria-label="Kommentarer">💬 '+(p.comment_count||"")+'</a></div>'+
+'<span class="ant">'+(n?n+" er med og ber":"")+'</span><a class="kom" data-nav href="forum.html?bonn=1&amp;p='+esc(p.id)+'" aria-label="Kommentarer">💬 '+(p.comment_count||"")+'</a></div>'+hvemBer(p)+
 (p.mine?'<button type="button" class="fj" data-fj="'+esc(p.id)+'">Fjern bønneemnet</button>':"")+'</article>';
 }
 function tegn(){
@@ -2244,6 +2247,7 @@ if(!d.on){posts=null;husk();return tegn();}
 return Promise.all([rpc("tl_forum_prayers",{p_member_id:ME,p_before:null}),rpc("tl_forum_feed",{p_member_id:ME,p_before:null}).catch(function(){return null;})]).then(function(r){
 if(!r[0]||!r[0].ok)return;
 posts=r[0].posts||[];coach=!!(r[1]&&r[1].is_coach);husk();tegn();
+if(coach)rpc("tl_prayer_names",{p_member_id:ME}).then(function(n){if(n){NAVN=n;tegn();}}).catch(function(){});
 });
 }).catch(function(){});
 }
